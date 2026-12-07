@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="bn" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ব্লগ | AURORA CYBER</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&family=Orbitron:wght@600;700;800;900&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        emerald: { 950: '#022c22', 900: '#064e3b', 800: '#065f46', 500: '#10b981', 400: '#34d399' },
+                        gold: { 400: '#fbbf24', 500: '#f59e0b', 600: '#d97706' },
+                        dark: { 950: '#050a0f', 900: '#0f172a', 800: '#1e293b', 700: '#334155' }
+                    },
+                    fontFamily: { sans: ['Hind Siliguri', 'sans-serif'], tech: ['Orbitron', 'sans-serif'] },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'float': 'float 4s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        float: { '0%, 100%': { transform: 'translateY(0px)' }, '50%': { transform: 'translateY(-12px)' } }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        html, body { background-color: #050a0f; color: #f8fafc; }
+        body { font-family: 'Hind Siliguri', sans-serif; overflow-x: hidden; background-color: #050a0f; }
+
+        .glass-panel { background: rgba(15, 23, 42, 0.92); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(255, 255, 255, 0.08); }
+        .glass-panel-glow { background: rgba(15, 23, 42, 0.96); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(16, 185, 129, 0.3); box-shadow: 0 0 30px rgba(16, 185, 129, 0.15); }
+        .text-gradient-gold { background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 50%, #10b981 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+        .tilt-card { transform-style: preserve-3d; perspective: 1000px; transition: transform 0.15s ease-out, box-shadow 0.15s ease-out; will-change: transform; }
+        .tilt-content { transform: translateZ(30px); }
+        .flare-overlay { pointer-events: none; background: radial-gradient(circle at var(--x, 50%) var(--y, 50%), rgba(255, 255, 255, 0.12) 0%, transparent 60%); }
+
+        .click-ripple { position: absolute; border-radius: 50%; background: rgba(16, 185, 129, 0.4); transform: scale(0); animation: ripple-animation 0.6s linear; pointer-events: none; }
+        @keyframes ripple-animation { to { transform: scale(4); opacity: 0; } }
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #050a0f; }
+        ::-webkit-scrollbar-thumb { background: #10b981; border-radius: 3px; }
+
+        #cursorCanvas { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 9999; }
+        #readingProgress { position: fixed; top: 0; left: 0; height: 3px; background: linear-gradient(90deg, #10b981, #f59e0b); z-index: 10000; width: 0%; transition: width 0.1s linear; }
+
+        /* ===== BLOG CARD ===== */
+        .blog-card {
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            overflow: hidden;
+        }
+        .blog-card:hover {
+            transform: translateY(-6px);
+            border-color: rgba(16, 185, 129, 0.6);
+            box-shadow: 0 20px 40px rgba(16, 185, 129, 0.15);
+        }
+        .blog-card .blog-image {
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .blog-card:hover .blog-image {
+            transform: scale(1.08);
+        }
+
+        /* Featured blog card */
+        .featured-blog-card {
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+        }
+        .featured-blog-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(245, 158, 11, 0.5);
+            box-shadow: 0 25px 50px rgba(245, 158, 11, 0.15);
+        }
+
+        /* Category tab */
+        .blog-tab {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .blog-tab:hover {
+            border-color: rgba(16, 185, 129, 0.5);
+        }
+        .blog-tab.active {
+            background: #10b981;
+            color: #050a0f;
+            border-color: #10b981;
+            box-shadow: 0 0 20px rgba(16, 185, 129, 0.3);
+        }
+
+        /* Blog reveal */
+        .blog-reveal { animation: blogReveal 0.5s cubic-bezier(0.4, 0, 0.2, 1) both; }
+        @keyframes blogReveal { from { opacity: 0; transform: translateY(20px) scale(0.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
+
+        /* Category badge */
+        .cat-badge { transition: all 0.3s ease; }
+        .blog-card:hover .cat-badge { transform: scale(1.05); }
+
+        /* Read time indicator */
+        .read-time { transition: all 0.3s ease; }
+        .blog-card:hover .read-time { color: #34d399; }
+
+        /* Arrow slide */
+        .read-more-arrow { transition: transform 0.3s ease; }
+        .blog-card:hover .read-more-arrow { transform: translateX(4px); }
+
+        /* Tag cloud */
+        .tag-cloud-btn {
+            transition: all 0.25s ease;
+        }
+        .tag-cloud-btn:hover {
+            background: rgba(16, 185, 129, 0.15);
+            border-color: rgba(16, 185, 129, 0.5);
+            transform: translateY(-2px);
+        }
+
+        /* Empty state */
+        .empty-float { animation: emptyFloat 3s ease-in-out infinite; }
+        @keyframes emptyFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+
+        /* Newsletter input */
+        .newsletter-input {
+            transition: all 0.3s ease;
+        }
+        .newsletter-input:focus {
+            border-color: #10b981;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15), 0 0 25px rgba(16, 185, 129, 0.1);
+        }
+
+        /* Search input */
+        .blog-search-input {
+            transition: all 0.3s ease;
+        }
+        .blog-search-input:focus {
+            border-color: #10b981;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15), 0 0 25px rgba(16, 185, 129, 0.1);
+        }
+
+        /* Success pop */
+        .success-pop { animation: successPop 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        @keyframes successPop { from { opacity: 0; transform: scale(0.8); } to { opacity: 1; transform: scale(1); } }
+
+        /* Toast */
+        .toast { animation: toastIn 0.35s cubic-bezier(0.4, 0, 0.2, 1); }
+        @keyframes toastIn { from { opacity: 0; transform: translateX(100px); } to { opacity: 1; transform: translateX(0); } }
+        .toast-out { animation: toastOut 0.35s ease forwards; }
+        @keyframes toastOut { to { opacity: 0; transform: translateX(100px); } }
+
+        /* Line clamp */
+        .line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .line-clamp-3 { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+
+        /* Sidebar sticky */
+        .sidebar-sticky { position: sticky; top: 1.5rem; }
+
+        /* Author avatar */
+        .author-avatar { transition: all 0.3s ease; }
+        .blog-card:hover .author-avatar { box-shadow: 0 0 15px rgba(16, 185, 129, 0.4); }
+
+        /* Featured highlight */
+        .featured-highlight {
+            position: relative;
+        }
+        .featured-highlight::before {
+            content: '';
+            position: absolute;
+            inset: -2px;
+            background: linear-gradient(135deg, #10b981, #f59e0b, #34d399);
+            border-radius: 1.5rem;
+            z-index: -1;
+            opacity: 0.3;
+            filter: blur(12px);
+            animation: featuredGlow 2s ease-in-out infinite alternate;
+        }
+        @keyframes featuredGlow {
+            from { opacity: 0.2; }
+            to { opacity: 0.5; }
+        }
+    </style>
+</head>
+<body class="selection:bg-emerald-500 selection:text-slate-950 relative">
+
+    <div id="readingProgress"></div>
+    <canvas id="cursorCanvas"></canvas>
+
+    <script>
+        let soundOn = true;
+        let audioCtx = null;
+        try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { audioCtx = null; }
+
+        function playSound(type) {
+            if (!soundOn || !audioCtx) return;
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain); gain.connect(audioCtx.destination);
+
+            if (type === 'hover') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(320, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(640, audioCtx.currentTime + 0.04);
+                gain.gain.setValueAtTime(0.015, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.04);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.04);
+            } else if (type === 'click') {
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(650, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(220, audioCtx.currentTime + 0.06);
+                gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.06);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.06);
+            } else if (type === 'win') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(440, audioCtx.currentTime);
+                osc.frequency.setValueAtTime(660, audioCtx.currentTime + 0.1);
+                osc.frequency.setValueAtTime(880, audioCtx.currentTime + 0.2);
+                gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.4);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.4);
+            } else if (type === 'pop') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(800, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(1200, audioCtx.currentTime + 0.05);
+                gain.gain.setValueAtTime(0.03, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.05);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.05);
+            } else if (type === 'error') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(200, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(100, audioCtx.currentTime + 0.15);
+                gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.15);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.15);
+            }
+        }
+    </script>
+
+    <div class="fixed top-[-100px] left-[-100px] w-[500px] h-[500px] bg-emerald-600/10 rounded-full blur-[150px] pointer-events-none z-0"></div>
+    <div class="fixed top-1/2 right-[-100px] w-[550px] h-[550px] bg-gold-500/10 rounded-full blur-[170px] pointer-events-none z-0"></div>
+
+    <!-- ==================== MAIN CONTENT: BLOG ==================== -->
+    <main class="relative z-10">
+
+        <!-- HERO -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-6 relative">
+            <div class="text-center max-w-3xl mx-auto">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-950 border border-emerald-500/40 text-emerald-400 text-xs font-bold mb-4">
+                    <i class="fa-solid fa-newspaper text-gold-500"></i>
+                    <span>টেক নিউজ, টিপস ও গাইড</span>
+                </div>
+                <h1 class="text-3xl sm:text-5xl font-black text-white leading-tight">
+                    AURORA <span class="text-gradient-gold">ব্লগ</span>
+                </h1>
+                <p class="text-slate-400 text-sm sm:text-base mt-3 leading-relaxed">
+                    টেকনোলজি, গ্যাজেট রিভিউ, টিপস ও ট্রেন্ডিং নিউজ। সেরা প্রোডাক্ট বেছে নিতে ও প্রযুক্তি বুঝতে আমাদের এক্সপার্টদের লেখা পড়ুন।
+                </p>
+
+                <!-- Quick Stats -->
+                <div class="flex flex-wrap items-center justify-center gap-3 pt-4 text-[11px]">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-950 border border-emerald-500/30 text-emerald-400 font-bold">
+                        <i class="fa-solid fa-file-lines"></i> <span id="totalPostsBadge">৯</span>টি পোস্ট
+                    </span>
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-gold-500/10 border border-gold-500/30 text-gold-400 font-bold">
+                        <i class="fa-solid fa-eye"></i> ৫০ হাজার+ পাঠক
+                    </span>
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-950 border border-emerald-500/30 text-emerald-400 font-bold">
+                        <i class="fa-solid fa-calendar"></i> সাপ্তাহিক আপডেট
+                    </span>
+                </div>
+            </div>
+        </section>
+
+        <!-- FEATURED POST -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <div class="featured-blog-card featured-highlight glass-panel-glow rounded-3xl border border-gold-500/40 overflow-hidden relative" onclick="readBlog(1)">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-0">
+                    <div class="relative h-64 lg:h-auto overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=800&q=80" alt="Featured" class="blog-image w-full h-full object-cover">
+                        <div class="absolute inset-0 bg-gradient-to-r from-transparent to-dark-950/60 lg:bg-gradient-to-r lg:from-transparent lg:to-dark-950"></div>
+                        <span class="absolute top-4 left-4 px-3 py-1 rounded-full bg-gold-500 text-slate-950 text-[10px] font-black shadow-lg">⭐ ফিচার্ড</span>
+                    </div>
+                    <div class="p-6 sm:p-8 lg:p-10 flex flex-col justify-center">
+                        <div class="flex items-center gap-2 mb-3">
+                            <span class="px-2.5 py-1 rounded-full bg-emerald-950 border border-emerald-500/40 text-emerald-400 text-[10px] font-bold">গ্যাজেট রিভিউ</span>
+                            <span class="text-[10px] text-slate-500"><i class="fa-solid fa-clock mr-1"></i>৮ মিনিট পড়া</span>
+                        </div>
+                        <h2 class="text-xl sm:text-3xl font-black text-white leading-tight mb-3">
+                            AURORA CyberWatch Pro X: ২০২৬ সালের সেরা স্মার্টওয়াচ?
+                        </h2>
+                        <p class="text-xs sm:text-sm text-slate-400 leading-relaxed mb-4 line-clamp-3">
+                            দীর্ঘ ৭ দিন ব্যাটারি, ১.৮৫ ইঞ্চি AMOLED ডিসপ্লে, উন্নত হার্ট রেট ও SpO2 সেন্সর — সব মিলিয়ে AURORA CyberWatch Pro X কি সত্যিই এ বছরের সেরা? সম্পূর্ণ রিভিউ।
+                        </p>
+                        <div class="flex items-center gap-3 mb-4">
+                            <div class="w-9 h-9 rounded-full bg-gradient-to-tr from-emerald-500 to-gold-500 flex items-center justify-center text-slate-950 font-black text-xs">ত</div>
+                            <div>
+                                <p class="text-xs font-bold text-white">তানভীর আহমেদ</p>
+                                <p class="text-[10px] text-slate-500">১৫ জানুয়ারি, ২০২৬</p>
+                            </div>
+                        </div>
+                        <button onclick="event.stopPropagation(); readBlog(1)" onmouseenter="playSound('hover')" class="magnetic-btn self-start px-5 py-2.5 bg-gradient-to-r from-emerald-500 to-gold-500 text-slate-950 font-black text-xs rounded-xl shadow-lg shadow-emerald-500/20">
+                            সম্পূর্ণ পড়ুন <i class="fa-solid fa-arrow-right ml-1"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SEARCH + FILTER TABS -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <div class="glass-panel rounded-2xl border border-slate-800 p-4">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <!-- Search -->
+                    <div class="relative flex-1 max-w-md">
+                        <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 text-sm"></i>
+                        <input type="text" id="blogSearch" oninput="filterBlogs()" placeholder="ব্লগ পোস্ট খুঁজুন..." class="blog-search-input w-full pl-11 pr-10 py-3 bg-dark-950 border border-slate-800 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none">
+                        <button id="blogClearBtn" onclick="clearBlogSearch()" onmouseenter="playSound('hover')" class="hidden absolute right-3 top-1/2 -translate-y-1/2 w-6 h-6 rounded-md bg-dark-900 border border-slate-800 text-slate-400 hover:text-emerald-400 flex items-center justify-center">
+                            <i class="fa-solid fa-xmark text-[10px]"></i>
+                        </button>
+                    </div>
+
+                    <!-- Category tabs -->
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="filterByCategory('all', this)" onmouseenter="playSound('hover')" class="blog-tab active px-3 py-1.5 rounded-lg text-[10px] font-bold border border-slate-800 bg-dark-900 text-slate-300 transition">
+                            <i class="fa-solid fa-border-all mr-1"></i> সব
+                        </button>
+                        <button onclick="filterByCategory('review', this)" onmouseenter="playSound('hover')" class="blog-tab px-3 py-1.5 rounded-lg text-[10px] font-bold border border-slate-800 bg-dark-900 text-slate-300 transition">
+                            <i class="fa-solid fa-star mr-1"></i> রিভিউ
+                        </button>
+                        <button onclick="filterByCategory('tips', this)" onmouseenter="playSound('hover')" class="blog-tab px-3 py-1.5 rounded-lg text-[10px] font-bold border border-slate-800 bg-dark-900 text-slate-300 transition">
+                            <i class="fa-solid fa-lightbulb mr-1"></i> টিপস
+                        </button>
+                        <button onclick="filterByCategory('news', this)" onmouseenter="playSound('hover')" class="blog-tab px-3 py-1.5 rounded-lg text-[10px] font-bold border border-slate-800 bg-dark-900 text-slate-300 transition">
+                            <i class="fa-solid fa-newspaper mr-1"></i> নিউজ
+                        </button>
+                        <button onclick="filterByCategory('guide', this)" onmouseenter="playSound('hover')" class="blog-tab px-3 py-1.5 rounded-lg text-[10px] font-bold border border-slate-800 bg-dark-900 text-slate-300 transition">
+                            <i class="fa-solid fa-book mr-1"></i> গাইড
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Result count -->
+                <div class="mt-3 pt-3 border-t border-slate-800 flex items-center justify-between">
+                    <span id="blogCount" class="text-[11px] text-slate-400"><span class="text-emerald-400 font-bold">৯</span>টি পোস্ট পাওয়া গেছে</span>
+                    <span id="activeFilterText" class="text-[10px] text-slate-500"></span>
+                </div>
+            </div>
+        </section>
+
+        <!-- BLOG GRID + SIDEBAR -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-20">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+                <!-- MAIN: Blog Grid -->
+                <div class="lg:col-span-8">
+
+                    <div id="blogsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                        <!-- Rendered by JS -->
+                    </div>
+
+                    <!-- Empty State -->
+                    <div id="emptyState" class="hidden glass-panel rounded-3xl border border-slate-800 p-12 text-center">
+                        <div class="empty-float w-20 h-20 mx-auto rounded-2xl bg-dark-950 border border-slate-800 flex items-center justify-center text-slate-600 text-3xl mb-4">
+                            <i class="fa-solid fa-newspaper"></i>
+                        </div>
+                        <h3 class="font-black text-white text-lg mb-1">কোনো পোস্ট পাওয়া যায়নি!</h3>
+                        <p class="text-xs text-slate-500 mb-4 max-w-sm mx-auto">অন্য কীওয়ার্ড দিয়ে চেষ্টা করুন অথবা ফিল্টার পরিবর্তন করুন।</p>
+                        <button onclick="resetBlogFilters()" onmouseenter="playSound('hover')" class="px-5 py-2.5 bg-emerald-500 text-slate-950 font-black text-xs rounded-xl">
+                            <i class="fa-solid fa-rotate-left mr-1.5"></i> সব ফিল্টার মুছুন
+                        </button>
+                    </div>
+
+                    <!-- Load More -->
+                    <div class="text-center mt-10">
+                        <button id="loadMoreBtn" onclick="loadMore()" onmouseenter="playSound('hover')" class="magnetic-btn inline-flex items-center gap-2 px-8 py-4 bg-dark-950 border border-emerald-500/40 text-emerald-400 font-black text-sm rounded-2xl hover:bg-emerald-500/10 transition">
+                            <i class="fa-solid fa-arrow-down"></i> আরও পোস্ট দেখুন
+                        </button>
+                    </div>
+                </div>
+
+                <!-- SIDEBAR -->
+                <aside class="lg:col-span-4 sidebar-sticky space-y-4">
+
+                    <!-- Newsletter -->
+                    <div class="glass-panel-glow rounded-2xl border border-emerald-500/40 p-5 relative overflow-hidden">
+                        <div class="absolute top-[-30px] right-[-30px] w-32 h-32 bg-emerald-500/20 rounded-full blur-3xl pointer-events-none"></div>
+                        <div class="relative">
+                            <div class="w-12 h-12 rounded-2xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 text-xl mb-3 animate-float">
+                                <i class="fa-solid fa-envelope-open-text"></i>
+                            </div>
+                            <h4 class="font-black text-white text-sm mb-1">নিউজলেটার সাবস্ক্রাইব</h4>
+                            <p class="text-[11px] text-slate-400 leading-relaxed mb-4">সেরা টেক টিপস ও নতুন গ্যাজেট আপডেট সরাসরি আপনার ইমেইলে পান।</p>
+                            <div class="space-y-2">
+                                <input type="email" id="newsletterEmail" placeholder="you@example.com" class="newsletter-input w-full px-4 py-2.5 bg-dark-950 border border-slate-800 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none">
+                                <button onclick="subscribeNewsletter()" onmouseenter="playSound('hover')" class="magnetic-btn w-full py-2.5 bg-gradient-to-r from-emerald-500 to-gold-500 text-slate-950 font-black text-xs rounded-xl shadow-lg shadow-emerald-500/20">
+                                    <i class="fa-solid fa-paper-plane mr-1.5"></i> সাবস্ক্রাইব করুন
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Popular Posts -->
+                    <div class="glass-panel rounded-2xl border border-slate-800 p-5">
+                        <h4 class="font-bold text-white text-sm mb-3 flex items-center gap-2">
+                            <i class="fa-solid fa-fire text-gold-400"></i> জনপ্রিয় পোস্ট
+                        </h4>
+                        <div class="space-y-3" id="popularPostsList">
+                            <!-- Rendered by JS -->
+                        </div>
+                    </div>
+
+                    <!-- Categories -->
+                    <div class="glass-panel rounded-2xl border border-slate-800 p-5">
+                        <h4 class="font-bold text-white text-sm mb-3 flex items-center gap-2">
+                            <i class="fa-solid fa-folder text-emerald-400"></i> ক্যাটাগরি
+                        </h4>
+                        <div class="space-y-1.5">
+                            <button onclick="filterByCategory('review', document.querySelector('.blog-tab:nth-child(2)'))" onmouseenter="playSound('hover')" class="tag-cloud-btn w-full flex items-center justify-between px-3 py-2 rounded-lg bg-dark-950 border border-slate-800 text-xs text-slate-300 hover:text-emerald-400 transition">
+                                <span><i class="fa-solid fa-star mr-1.5 text-gold-400"></i>রিভিউ</span>
+                                <span class="text-[10px] text-slate-500" data-count="review">০</span>
+                            </button>
+                            <button onclick="filterByCategory('tips', document.querySelector('.blog-tab:nth-child(3)'))" onmouseenter="playSound('hover')" class="tag-cloud-btn w-full flex items-center justify-between px-3 py-2 rounded-lg bg-dark-950 border border-slate-800 text-xs text-slate-300 hover:text-emerald-400 transition">
+                                <span><i class="fa-solid fa-lightbulb mr-1.5 text-emerald-400"></i>টিপস</span>
+                                <span class="text-[10px] text-slate-500" data-count="tips">০</span>
+                            </button>
+                            <button onclick="filterByCategory('news', document.querySelector('.blog-tab:nth-child(4)'))" onmouseenter="playSound('hover')" class="tag-cloud-btn w-full flex items-center justify-between px-3 py-2 rounded-lg bg-dark-950 border border-slate-800 text-xs text-slate-300 hover:text-emerald-400 transition">
+                                <span><i class="fa-solid fa-newspaper mr-1.5 text-gold-400"></i>নিউজ</span>
+                                <span class="text-[10px] text-slate-500" data-count="news">০</span>
+                            </button>
+                            <button onclick="filterByCategory('guide', document.querySelector('.blog-tab:nth-child(5)'))" onmouseenter="playSound('hover')" class="tag-cloud-btn w-full flex items-center justify-between px-3 py-2 rounded-lg bg-dark-950 border border-slate-800 text-xs text-slate-300 hover:text-emerald-400 transition">
+                                <span><i class="fa-solid fa-book mr-1.5 text-emerald-400"></i>গাইড</span>
+                                <span class="text-[10px] text-slate-500" data-count="guide">০</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Tags -->
+                    <div class="glass-panel rounded-2xl border border-slate-800 p-5">
+                        <h4 class="font-bold text-white text-sm mb-3 flex items-center gap-2">
+                            <i class="fa-solid fa-tags text-emerald-400"></i> ট্যাগ
+                        </h4>
+                        <div class="flex flex-wrap gap-1.5">
+                            <button onclick="searchTag('স্মার্টওয়াচ')" onmouseenter="playSound('hover')" class="tag-cloud-btn px-2.5 py-1 rounded-full bg-dark-950 border border-slate-800 text-[10px] text-slate-400">স্মার্টওয়াচ</button>
+                            <button onclick="searchTag('ইয়ারবাডস')" onmouseenter="playSound('hover')" class="tag-cloud-btn px-2.5 py-1 rounded-full bg-dark-950 border border-slate-800 text-[10px] text-slate-400">ইয়ারবাডস</button>
+                            <button onclick="searchTag('গেমিং')" onmouseenter="playSound('hover')" class="tag-cloud-btn px-2.5 py-1 rounded-full bg-dark-950 border border-slate-800 text-[10px] text-slate-400">গেমিং</button>
+                            <button onclick="searchTag('চার্জার')" onmouseenter="playSound('hover')" class="tag-cloud-btn px-2.5 py-1 rounded-full bg-dark-950 border border-slate-800 text-[10px] text-slate-400">চার্জার</button>
+                            <button onclick="searchTag('টিপস')" onmouseenter="playSound('hover')" class="tag-cloud-btn px-2.5 py-1 rounded-full bg-dark-950 border border-slate-800 text-[10px] text-slate-400">টিপস</button>
+                            <button onclick="searchTag('ব্লুটুথ')" onmouseenter="playSound('hover')" class="tag-cloud-btn px-2.5 py-1 rounded-full bg-dark-950 border border-slate-800 text-[10px] text-slate-400">ব্লুটুথ</button>
+                            <button onclick="searchTag('টেক নিউজ')" onmouseenter="playSound('hover')" class="tag-cloud-btn px-2.5 py-1 rounded-full bg-dark-950 border border-slate-800 text-[10px] text-slate-400">টেক নিউজ</button>
+                        </div>
+                    </div>
+
+                </aside>
+            </div>
+        </section>
+
+    </main>
+    <!-- ==================== END MAIN CONTENT ==================== -->
+
+    <!-- TOAST -->
+    <div id="toastContainer" class="fixed bottom-6 right-6 z-[60] space-y-2 pointer-events-none"></div>
+
+    <script>
+        // 1. Cursor particle trail
+        const canvas = document.getElementById('cursorCanvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+        window.addEventListener('resize', resizeCanvas); resizeCanvas();
+        window.addEventListener('mousemove', (e) => {
+            for (let i = 0; i < 2; i++) {
+                particles.push({ x: e.clientX, y: e.clientY, size: Math.random() * 4 + 1, color: Math.random() > 0.5 ? '#10b981' : '#f59e0b', alpha: 1, vx: (Math.random() - 0.5) * 1.5, vy: (Math.random() - 0.5) * 1.5 });
+            }
+        });
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach((p, index) => {
+                p.x += p.vx; p.y += p.vy; p.alpha -= 0.025;
+                ctx.save(); ctx.globalAlpha = p.alpha; ctx.fillStyle = p.color;
+                ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+                if (p.alpha <= 0) particles.splice(index, 1);
+            });
+            requestAnimationFrame(animateParticles);
+        }
+        animateParticles();
+
+        // 2. Tilt + Magnetic
+        function initTiltCards() {
+            document.querySelectorAll('.tilt-card').forEach(card => {
+                if (card.dataset.tiltInit === '1') return;
+                card.dataset.tiltInit = '1';
+                card.addEventListener('mousemove', (e) => {
+                    const rect = card.getBoundingClientRect();
+                    const x = e.clientX - rect.left, y = e.clientY - rect.top;
+                    const cx = rect.width / 2, cy = rect.height / 2;
+                    card.style.transform = `perspective(1000px) rotateX(${((y - cy) / cy) * -10}deg) rotateY(${((x - cx) / cx) * 10}deg) scale3d(1.02, 1.02, 1.02)`;
+                    const flare = card.querySelector('.flare-overlay');
+                    if (flare) { flare.style.setProperty('--x', `${(x / rect.width) * 100}%`); flare.style.setProperty('--y', `${(y / rect.height) * 100}%`); }
+                });
+                card.addEventListener('mouseleave', () => { card.style.transform = `perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)`; });
+            });
+        }
+        function initMagneticButtons() {
+            document.querySelectorAll('.magnetic-btn').forEach(btn => {
+                if (btn.dataset.magInit === '1') return;
+                btn.dataset.magInit = '1';
+                btn.addEventListener('mousemove', (e) => {
+                    const rect = btn.getBoundingClientRect();
+                    btn.style.transform = `translate(${(e.clientX - rect.left - rect.width / 2) * 0.25}px, ${(e.clientY - rect.top - rect.height / 2) * 0.25}px)`;
+                });
+                btn.addEventListener('mouseleave', () => { btn.style.transform = `translate(0px, 0px)`; });
+            });
+        }
+
+        // 3. Click ripple
+        window.addEventListener('click', (e) => {
+            playSound('pop');
+            const ripple = document.createElement('div');
+            ripple.className = 'click-ripple';
+            ripple.style.left = `${e.clientX - 20}px`; ripple.style.top = `${e.clientY - 20}px`;
+            ripple.style.width = '40px'; ripple.style.height = '40px';
+            document.body.appendChild(ripple);
+            setTimeout(() => ripple.remove(), 600);
+        });
+
+        // 4. Reading progress
+        window.addEventListener('scroll', () => {
+            const s = window.scrollY, d = document.documentElement.scrollHeight - window.innerHeight;
+            document.getElementById('readingProgress').style.width = `${d > 0 ? (s / d) * 100 : 0}%`;
+        });
+
+        // ============================================================
+        // BLOG SYSTEM
+        // ============================================================
+        const blogs = [
+            { id: 1, category: 'review', catName: 'গ্যাজেট রিভিউ', title: 'AURORA CyberWatch Pro X: ২০২৬ সালের সেরা স্মার্টওয়াচ?', excerpt: 'দীর্ঘ ৭ দিন ব্যাটারি, AMOLED ডিসপ্লে, হার্ট রেট সেন্সর — সব মিলিয়ে AURORA CyberWatch Pro X কি সত্যিই এ বছরের সেরা? সম্পূর্ণ রিভিউ।', img: 'https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=800&q=80', author: 'তানভীর আহমেদ', authorInitial: 'ত', date: '১৫ জানুয়ারি, ২০২৬', readTime: '৮ মিনিট', views: 1240, tags: ['স্মার্টওয়াচ', 'রিভিউ'], featured: true },
+            { id: 2, category: 'tips', catName: 'টিপস', title: 'স্মার্টওয়াচের ব্যাটারি লাইফ বাড়ানোর ৭টি সহজ উপায়', excerpt: 'আপনার স্মার্টওয়াচের ব্যাটারি দ্রুত শেষ হয়ে যাচ্ছে? এই ৭টি সহজ টিপস মেনে চলুন এবং ব্যাটারি লাইফ প্রায় দ্বিগুণ বাড়িয়ে নিন।', img: 'https://images.unsplash.com/photo-1575311373937-040b8e1fd5b6?auto=format&fit=crop&w=800&q=80', author: 'সাদিয়া রহমান', authorInitial: 'স', date: '১২ জানুয়ারি, ২০২৬', readTime: '৫ মিনিট', views: 2100, tags: ['স্মার্টওয়াচ', 'টিপস'] },
+            { id: 3, category: 'news', catName: 'টেক নিউজ', title: '২০২৬ সালে আসছে যেসব নতুন টেকনোলজি', excerpt: 'AI, AR, VR আরও কত কী! ২০২৬ সালে টেক জগতে আসতে চলেছে একগুচ্ছ নতুন প্রযুক্তি। জেনে নিন বিস্তারিত।', img: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=800&q=80', author: 'রাফি আহমেদ', authorInitial: 'র', date: '১০ জানুয়ারি, ২০২৬', readTime: '৬ মিনিট', views: 1800, tags: ['টেক নিউজ'] },
+            { id: 4, category: 'guide', catName: 'গাইড', title: 'সেরা TWS ইয়ারবাডস বেছে নেওয়ার সম্পূর্ণ গাইড', excerpt: 'বাজারে এত ইয়ারবাডস — কোনটা আপনার জন্য সেরা? ANC, ব্যাটারি, সাউন্ড কোয়ালিটি ও দামের তুলনা সহ সম্পূর্ণ গাইড।', img: 'https://images.unsplash.com/photo-1590658268037-6bf12165a8df?auto=format&fit=crop&w=800&q=80', author: 'তানভীর আহমেদ', authorInitial: 'ত', date: '৮ জানুয়ারি, ২০২৬', readTime: '৭ মিনিট', views: 3200, tags: ['ইয়ারবাডস', 'গাইড'] },
+            { id: 5, category: 'review', catName: 'গ্যাজেট রিভিউ', title: 'সাইবারস্পেস মেকানিক্যাল কীবোর্ড: গেমারদের জন্য কতটা সেরা?', excerpt: 'RGB ব্যাকলিট, মেকানিক্যাল সুইচ, ডিউরেবিলিটি — সাইবারস্পেস কীবোর্ড কি সত্যিই গেমারদের প্রথম পছন্দ? বিস্তারিত রিভিউ।', img: 'https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=800&q=80', author: 'রাফি আহমেদ', authorInitial: 'র', date: '৫ জানুয়ারি, ২০২৬', readTime: '৬ মিনিট', views: 1500, tags: ['গেমিং', 'রিভিউ'] },
+            { id: 6, category: 'tips', catName: 'টিপস', title: 'স্মার্টফোন চার্জিংয়ের সময় এই ৫টি ভুল করছেন না তো?', excerpt: 'সারারাত চার্জে রাখা, নকল চার্জার ব্যবহার — এই ছোট ছোট ভুলই আপনার ফোনের ব্যাটারি নষ্ট করে দিচ্ছে। জেনে নিন সঠিক নিয়ম।', img: 'https://images.unsplash.com/photo-1609592424009-88062828b122?auto=format&fit=crop&w=800&q=80', author: 'সাদিয়া রহমান', authorInitial: 'স', date: '৩ জানুয়ারি, ২০২৬', readTime: '৪ মিনিট', views: 4200, tags: ['চার্জার', 'টিপস'] },
+            { id: 7, category: 'news', catName: 'টেক নিউজ', title: 'AURORA-র নতুন Cyber Series লঞ্চ হলো', excerpt: 'আমাদের নতুন Cyber Series-এ আসছে ৫টি নতুন প্রোডাক্ট — স্মার্টওয়াচ থেকে গেমিং গিয়ার। সবকিছু অফিশিয়াল ওয়ারেন্টিসহ।', img: 'https://images.unsplash.com/photo-1546435770-a3e426bf472b?auto=format&fit=crop&w=800&q=80', author: 'তানভীর আহমেদ', authorInitial: 'ত', date: '১ জানুয়ারি, ২০২৬', readTime: '৩ মিনিট', views: 2800, tags: ['টেক নিউজ'] },
+            { id: 8, category: 'guide', catName: 'গাইড', title: 'ক্যাশ অন ডেলিভারি: নিরাপদে অনলাইনে কেনাকাটার টিপস', excerpt: 'অনলাইনে কেনাকাটায় প্রতারণার ঝুঁকি এড়াতে ক্যাশ অন ডেলিভারি কেন সেরা? জানুন বিস্তারিত টিপস ও সতর্কতা।', img: 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=800&q=80', author: 'রাফি আহমেদ', authorInitial: 'র', date: '২৮ ডিসেম্বর, ২০২৫', readTime: '৫ মিনিট', views: 1650, tags: ['গাইড', 'টিপস'] },
+            { id: 9, category: 'review', catName: 'গ্যাজেট রিভিউ', title: 'AURORA BassBoost হেডফোন: বেস প্রেমীদের জন্য স্বর্গ', excerpt: 'গভীর বেস, আরামদায়ক ডিজাইন, ৩০ ঘণ্টা ব্যাটারি — AURORA BassBoost হেডফোন কি সত্যিই বেস প্রেমীদের প্রথম পছন্দ? জেনে নিন।', img: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=800&q=80', author: 'সাদিয়া রহমান', authorInitial: 'স', date: '২৫ ডিসেম্বর, ২০২৫', readTime: '৭ মিনিট', views: 1900, tags: ['ইয়ারবাডস', 'রিভিউ'] }
+        ];
+
+        let currentCategory = 'all';
+        let currentQuery = '';
+        let displayedCount = 6;
+
+        // 5. Update category counts
+        function updateCategoryCounts() {
+            const counts = { all: blogs.length, review: 0, tips: 0, news: 0, guide: 0 };
+            blogs.forEach(b => { if (counts[b.category] !== undefined) counts[b.category]++; });
+            document.querySelectorAll('[data-count]').forEach(el => {
+                el.textContent = counts[el.dataset.count] || 0;
+            });
+            document.getElementById('totalPostsBadge').textContent = blogs.length;
+        }
+
+        // 6. Render blogs
+        function renderBlogs() {
+            const grid = document.getElementById('blogsGrid');
+            const empty = document.getElementById('emptyState');
+            const count = document.getElementById('blogCount');
+            const loadMoreBtn = document.getElementById('loadMoreBtn');
+            const activeText = document.getElementById('activeFilterText');
+
+            const bengaliDigits = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
+            function toBn(num) { return num.toString().split('').map(d => bengaliDigits[parseInt(d)] || d).join(''); }
+
+            let filtered = [...blogs];
+
+            if (currentCategory !== 'all') {
+                filtered = filtered.filter(b => b.category === currentCategory);
+            }
+
+            if (currentQuery) {
+                const q = currentQuery.toLowerCase();
+                filtered = filtered.filter(b =>
+                    b.title.toLowerCase().includes(q) ||
+                    b.excerpt.toLowerCase().includes(q) ||
+                    b.tags.some(t => t.toLowerCase().includes(q))
+                );
+            }
+
+            count.innerHTML = `<span class="text-emerald-400 font-bold">${toBn(filtered.length)}</span>টি পোস্ট পাওয়া গেছে`;
+
+            if (currentQuery) activeText.textContent = `খোঁজা হচ্ছে: "${currentQuery}"`;
+            else if (currentCategory !== 'all') {
+                const names = { review: 'রিভিউ', tips: 'টিপস', news: 'নিউজ', guide: 'গাইড' };
+                activeText.textContent = `ক্যাটাগরি: ${names[currentCategory]}`;
+            }
+            else activeText.textContent = '';
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                empty.classList.remove('hidden');
+                loadMoreBtn.style.display = 'none';
+                return;
+            }
+            empty.classList.add('hidden');
+
+            const displayBlogs = filtered.slice(0, displayedCount);
+
+            grid.innerHTML = displayBlogs.map((b, i) => {
+                const catColors = {
+                    review: { bg: 'bg-gold-500/20', text: 'text-gold-400', border: 'border-gold-500/40', icon: 'fa-star' },
+                    tips: { bg: 'bg-emerald-500/20', text: 'text-emerald-400', border: 'border-emerald-500/40', icon: 'fa-lightbulb' },
+                    news: { bg: 'bg-gold-500/20', text: 'text-gold-400', border: 'border-gold-500/40', icon: 'fa-newspaper' },
+                    guide: { bg: 'bg-emerald-500/20', text: 'text-emerald-400', border: 'border-emerald-500/40', icon: 'fa-book' }
+                };
+                const c = catColors[b.category] || catColors.review;
+
+                return `
+                <article class="blog-card glass-panel rounded-2xl border border-slate-800 overflow-hidden blog-reveal" style="animation-delay: ${i * 0.05}s" onclick="readBlog(${b.id})">
+                    <div class="relative h-44 overflow-hidden">
+                        <img src="${b.img}" alt="${b.title}" class="blog-image w-full h-full object-cover">
+                        <div class="absolute inset-0 bg-gradient-to-t from-dark-950 via-dark-950/20 to-transparent"></div>
+                        <span class="cat-badge absolute top-3 left-3 px-2.5 py-1 rounded-full ${c.bg} border ${c.border} ${c.text} text-[9px] font-bold inline-flex items-center gap-1">
+                            <i class="fa-solid ${c.icon}"></i> ${b.catName}
+                        </span>
+                    </div>
+                    <div class="p-4">
+                        <div class="flex items-center gap-2 mb-2 text-[10px]">
+                            <span class="read-time text-slate-500"><i class="fa-solid fa-clock mr-1"></i>${b.readTime} পড়া</span>
+                            <span class="text-slate-600">•</span>
+                            <span class="text-slate-500"><i class="fa-solid fa-eye mr-1"></i>${toBn(b.views)}</span>
+                        </div>
+                        <h3 class="font-black text-white text-sm leading-snug mb-2 line-clamp-2">${b.title}</h3>
+                        <p class="text-[11px] text-slate-400 leading-relaxed line-clamp-2 mb-3">${b.excerpt}</p>
+                        <div class="flex items-center justify-between pt-3 border-t border-slate-800">
+                            <div class="flex items-center gap-2">
+                                <div class="author-avatar w-7 h-7 rounded-full bg-gradient-to-tr from-emerald-500 to-gold-500 flex items-center justify-center text-slate-950 font-black text-[10px]">${b.authorInitial}</div>
+                                <div>
+                                    <p class="text-[10px] font-bold text-white">${b.author}</p>
+                                    <p class="text-[9px] text-slate-500">${b.date}</p>
+                                </div>
+                            </div>
+                            <span class="text-[10px] font-bold text-emerald-400 inline-flex items-center gap-1">
+                                পড়ুন <i class="fa-solid fa-arrow-right read-more-arrow text-[8px]"></i>
+                            </span>
+                        </div>
+                    </div>
+                </article>`;
+            }).join('');
+
+            if (displayedCount >= filtered.length) loadMoreBtn.style.display = 'none';
+            else loadMoreBtn.style.display = 'inline-flex';
+
+            initTiltCards();
+        }
+
+        // 7. Render popular posts
+        function renderPopularPosts() {
+            const list = document.getElementById('popularPostsList');
+            const bengaliDigits = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
+            function toBn(num) { return num.toString().split('').map(d => bengaliDigits[parseInt(d)] || d).join(''); }
+
+            const popular = [...blogs].sort((a, b) => b.views - a.views).slice(0, 4);
+
+            list.innerHTML = popular.map((b, i) => `
+                <button onclick="readBlog(${b.id})" onmouseenter="playSound('hover')" class="w-full flex items-center gap-3 text-left group">
+                    <span class="text-xl font-tech font-black text-slate-700 group-hover:text-emerald-400 transition w-6 shrink-0">${toBn(i + 1)}</span>
+                    <div class="flex-1 min-w-0">
+                        <p class="text-[11px] font-bold text-white leading-snug line-clamp-2 group-hover:text-emerald-400 transition">${b.title}</p>
+                        <p class="text-[9px] text-slate-500 mt-0.5"><i class="fa-solid fa-eye mr-1"></i>${toBn(b.views)} ভিউ</p>
+                    </div>
+                </button>
+            `).join('');
+        }
+
+        // 8. Filter by category
+        function filterByCategory(cat, btn) {
+            playSound('click');
+            currentCategory = cat;
+            displayedCount = 6;
+            document.querySelectorAll('.blog-tab').forEach(t => {
+                t.classList.remove('active');
+                t.classList.add('bg-dark-900', 'text-slate-300');
+            });
+            if (btn) {
+                btn.classList.add('active');
+                btn.classList.remove('bg-dark-900', 'text-slate-300');
+            }
+            renderBlogs();
+            scrollToBlogs();
+        }
+
+        function scrollToBlogs() {
+            document.getElementById('blogsGrid').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        // 9. Search
+        let searchDebounce;
+        function filterBlogs() {
+            const query = document.getElementById('blogSearch').value.trim();
+            document.getElementById('blogClearBtn').classList.toggle('hidden', !query);
+            clearTimeout(searchDebounce);
+            searchDebounce = setTimeout(() => {
+                currentQuery = query;
+                displayedCount = 6;
+                renderBlogs();
+            }, 150);
+        }
+
+        function clearBlogSearch() {
+            playSound('click');
+            document.getElementById('blogSearch').value = '';
+            document.getElementById('blogClearBtn').classList.add('hidden');
+            currentQuery = '';
+            renderBlogs();
+        }
+
+        function searchTag(tag) {
+            playSound('click');
+            document.getElementById('blogSearch').value = tag;
+            document.getElementById('blogClearBtn').classList.remove('hidden');
+            currentQuery = tag;
+            displayedCount = 6;
+            renderBlogs();
+            scrollToBlogs();
+        }
+
+        function resetBlogFilters() {
+            playSound('click');
+            currentCategory = 'all';
+            currentQuery = '';
+            displayedCount = 6;
+            document.getElementById('blogSearch').value = '';
+            document.getElementById('blogClearBtn').classList.add('hidden');
+            document.querySelectorAll('.blog-tab').forEach(t => {
+                t.classList.remove('active');
+                t.classList.add('bg-dark-900', 'text-slate-300');
+            });
+            document.querySelector('.blog-tab').classList.add('active');
+            renderBlogs();
+        }
+
+        // 10. Load more
+        function loadMore() {
+            playSound('click');
+            displayedCount += 3;
+            renderBlogs();
+        }
+
+        // 11. Read blog
+        function readBlog(id) {
+            playSound('click');
+            const blog = blogs.find(b => b.id === id);
+            if (!blog) return;
+            if (typeof confetti === 'function') confetti({ particleCount: 50, spread: 60, origin: { y: 0.6 }, colors: ['#10b981', '#f59e0b'] });
+            showToast(`"${blog.title}" লোড হচ্ছে...`, 'success');
+            setTimeout(() => {
+                // In real app: navigate to blog detail page
+            }, 500);
+        }
+
+        // 12. Newsletter
+        function subscribeNewsletter() {
+            playSound('click');
+            const email = document.getElementById('newsletterEmail').value.trim();
+            if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                playSound('error');
+                showToast('সঠিক ইমেইল দিন', 'error');
+                return;
+            }
+            playSound('win');
+            if (typeof confetti === 'function') confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 }, colors: ['#10b981', '#f59e0b'] });
+            document.getElementById('newsletterEmail').value = '';
+            showToast('সাবস্ক্রাইব সফল! ধন্যবাদ।', 'success');
+        }
+
+        // 13. Toast
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            const colors = {
+                success: { bg: 'bg-emerald-500/20', border: 'border-emerald-500/50', text: 'text-emerald-300', icon: 'fa-circle-check' },
+                error: { bg: 'bg-rose-500/20', border: 'border-rose-500/50', text: 'text-rose-300', icon: 'fa-circle-exclamation' }
+            };
+            const c = colors[type] || colors.success;
+            toast.className = `toast pointer-events-auto glass-panel-glow rounded-xl border ${c.border} ${c.bg} px-4 py-3 flex items-center gap-2.5 shadow-2xl min-w-[220px]`;
+            toast.innerHTML = `<i class="fa-solid ${c.icon} ${c.text} text-sm"></i><span class="text-xs font-bold text-white">${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.classList.add('toast-out');
+                setTimeout(() => toast.remove(), 350);
+            }, 3000);
+        }
+
+        // Initialize
+        window.addEventListener('DOMContentLoaded', () => {
+            initMagneticButtons();
+            updateCategoryCounts();
+            renderBlogs();
+            renderPopularPosts();
+        });
+    </script>
+</body>
+</html>

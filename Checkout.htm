@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="bn" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>চেকআউট | AURORA CYBER</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&family=Orbitron:wght@600;700;800;900&display=swap" rel="stylesheet">
+
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Canvas Confetti Library -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        emerald: {
+                            950: '#022c22',
+                            900: '#064e3b',
+                            800: '#065f46',
+                            500: '#10b981',
+                            400: '#34d399',
+                        },
+                        gold: {
+                            400: '#fbbf24',
+                            500: '#f59e0b',
+                            600: '#d97706',
+                        },
+                        indigoCustom: {
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                        },
+                        dark: {
+                            950: '#050a0f',
+                            900: '#0f172a',
+                            800: '#1e293b',
+                            700: '#334155',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Hind Siliguri', 'sans-serif'],
+                        tech: ['Orbitron', 'sans-serif']
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'float': 'float 4s ease-in-out infinite',
+                        'glow': 'glow 2s ease-in-out infinite alternate',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-12px)' }
+                        },
+                        glow: {
+                            '0%': { boxShadow: '0 0 15px rgba(16, 185, 129, 0.3)' },
+                            '100%': { boxShadow: '0 0 35px rgba(245, 158, 11, 0.5)' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        html, body {
+            background-color: #050a0f;
+            color: #f8fafc;
+        }
+        body {
+            font-family: 'Hind Siliguri', sans-serif;
+            overflow-x: hidden;
+            background-color: #050a0f;
+        }
+
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.92);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .glass-panel-glow {
+            background: rgba(15, 23, 42, 0.96);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            box-shadow: 0 0 30px rgba(16, 185, 129, 0.15);
+        }
+
+        .text-gradient-gold {
+            background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 50%, #10b981 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .tilt-card {
+            transform-style: preserve-3d;
+            perspective: 1000px;
+            transition: transform 0.15s ease-out, box-shadow 0.15s ease-out;
+        }
+
+        .tilt-content {
+            transform: translateZ(30px);
+        }
+
+        .flare-overlay {
+            pointer-events: none;
+            background: radial-gradient(circle at var(--x, 50%) var(--y, 50%), rgba(255, 255, 255, 0.10) 0%, transparent 60%);
+        }
+
+        .click-ripple {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(16, 185, 129, 0.4);
+            transform: scale(0);
+            animation: ripple-animation 0.6s linear;
+            pointer-events: none;
+        }
+
+        @keyframes ripple-animation {
+            to {
+                transform: scale(4);
+                opacity: 0;
+            }
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #050a0f;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #10b981;
+            border-radius: 3px;
+        }
+
+        #cursorCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 9999;
+        }
+
+        #readingProgress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #10b981, #f59e0b);
+            z-index: 10000;
+            width: 0%;
+            transition: width 0.1s linear;
+        }
+
+        /* Checkout Input */
+        .checkout-input {
+            transition: all 0.3s ease;
+        }
+        .checkout-input:focus {
+            border-color: #10b981;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15), 0 0 25px rgba(16, 185, 129, 0.1);
+        }
+        .checkout-input.error {
+            border-color: #f43f5e;
+            box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.15);
+        }
+        .checkout-input.success {
+            border-color: #10b981;
+        }
+
+        /* Option Card (COD vs Advanced) */
+        .option-card {
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid #334155;
+            background: #050a0f;
+            border-radius: 1rem;
+        }
+        .option-card:hover {
+            border-color: rgba(16, 185, 129, 0.5);
+        }
+        .option-card.selected {
+            border-color: #10b981 !important;
+            background: rgba(2, 44, 34, 0.5) !important;
+            box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.3), 0 0 25px rgba(16, 185, 129, 0.2);
+        }
+
+        /* Payment Method Option */
+        .pay-option {
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid #334155;
+            background: #050a0f;
+            border-radius: 0.75rem;
+        }
+        .pay-option:hover {
+            border-color: rgba(245, 158, 11, 0.5);
+        }
+        .pay-option.selected {
+            border-color: #f59e0b !important;
+            background: rgba(245, 158, 11, 0.08) !important;
+            box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.3), 0 0 20px rgba(245, 158, 11, 0.15);
+        }
+
+        .fade-slide {
+            animation: fadeSlide 0.4s ease;
+        }
+        @keyframes fadeSlide {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .success-pop {
+            animation: successPop 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        @keyframes successPop {
+            from { opacity: 0; transform: scale(0.8); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .copy-btn:hover { color: #34d399; }
+
+        @keyframes pulseDot {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+        .pulse-dot { animation: pulseDot 1.5s infinite; }
+
+        /* Sticky Summary */
+        .order-summary-sticky {
+            position: sticky;
+            top: 1.5rem;
+        }
+    </style>
+</head>
+<body class="overflow-x-hidden selection:bg-emerald-500 selection:text-slate-950 relative">
+
+    <!-- Reading Progress Bar -->
+    <div id="readingProgress"></div>
+
+    <!-- Interactive Cursor Glow Particle Canvas -->
+    <canvas id="cursorCanvas"></canvas>
+
+    <!-- Web Audio API Synthesizer Script -->
+    <script>
+        let soundOn = true;
+        let audioCtx = null;
+        try {
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        } catch (e) {
+            audioCtx = null;
+        }
+
+        function playSound(type) {
+            if (!soundOn || !audioCtx) return;
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            if (type === 'hover') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(320, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(640, audioCtx.currentTime + 0.04);
+                gain.gain.setValueAtTime(0.015, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.04);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.04);
+            } else if (type === 'click') {
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(650, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(220, audioCtx.currentTime + 0.06);
+                gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.06);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.06);
+            } else if (type === 'win') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(440, audioCtx.currentTime);
+                osc.frequency.setValueAtTime(660, audioCtx.currentTime + 0.1);
+                osc.frequency.setValueAtTime(880, audioCtx.currentTime + 0.2);
+                gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.4);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.4);
+            } else if (type === 'pop') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(800, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(1200, audioCtx.currentTime + 0.05);
+                gain.gain.setValueAtTime(0.03, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.05);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.05);
+            } else if (type === 'error') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(200, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(100, audioCtx.currentTime + 0.15);
+                gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.15);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.15);
+            }
+        }
+    </script>
+
+    <!-- Ambient Glow Background Orbs -->
+    <div class="fixed top-[-100px] left-[-100px] w-[500px] h-[500px] bg-emerald-600/10 rounded-full blur-[150px] pointer-events-none z-0"></div>
+    <div class="fixed top-1/2 right-[-100px] w-[550px] h-[550px] bg-gold-500/10 rounded-full blur-[170px] pointer-events-none z-0"></div>
+
+    <!-- ==================== MAIN CONTENT: CHECKOUT ==================== -->
+    <main class="relative z-10">
+
+        <!-- HERO / BREADCRUMB -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-4 relative">
+            <div class="text-center max-w-3xl mx-auto">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-950 border border-emerald-500/40 text-emerald-400 text-xs font-bold mb-4">
+                    <i class="fa-solid fa-lock"></i>
+                    <span>১০০% নিরাপদ চেকআউট</span>
+                </div>
+                <h1 class="text-3xl sm:text-5xl font-black text-white leading-tight tracking-tight">
+                    চেকআউট <span class="text-gradient-gold">সম্পন্ন করুন</span>
+                </h1>
+                <p class="text-slate-400 text-sm sm:text-base mt-3 leading-relaxed">
+                    আপনার অর্ডারটি সম্পন্ন করতে নিচের তথ্যগুলো পূরণ করুন।
+                </p>
+                <div class="flex items-center justify-center gap-2 text-xs text-slate-500 mt-4 font-medium">
+                    <a href="#" onmouseenter="playSound('hover')" class="hover:text-emerald-400 transition">হোম</a>
+                    <i class="fa-solid fa-chevron-right text-[8px]"></i>
+                    <a href="#" onmouseenter="playSound('hover')" class="hover:text-emerald-400 transition">কার্ট</a>
+                    <i class="fa-solid fa-chevron-right text-[8px]"></i>
+                    <span class="text-emerald-400">চেকআউট</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- CHECKOUT MAIN SECTION -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 relative">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+
+                <!-- ==================== LEFT: FORM AREA ==================== -->
+                <div class="lg:col-span-8 space-y-6">
+
+                    <!-- ADDRESS SECTION -->
+                    <div class="glass-panel-glow rounded-3xl p-6 border border-emerald-500/40 relative overflow-hidden">
+                        <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-emerald-500 via-gold-500 to-emerald-400"></div>
+                        <div class="flex items-center gap-3 mb-5 pb-4 border-b border-slate-800">
+                            <div class="w-10 h-10 rounded-2xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center">
+                                <i class="fa-solid fa-location-dot text-emerald-400"></i>
+                            </div>
+                            <div>
+                                <h2 class="text-base font-bold text-white">ডেলিভারি ঠিকানা</h2>
+                                <p class="text-xs text-slate-400">আপনার পণ্য কোথায় পাঠাতে হবে?</p>
+                            </div>
+                        </div>
+
+                        <div class="space-y-4">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-300 mb-1.5">আপনার নাম <span class="text-rose-400">*</span></label>
+                                    <input type="text" id="custName" required placeholder="তানভীর আহমেদ"
+                                        class="checkout-input w-full px-4 py-3 bg-dark-950 border border-slate-800 rounded-xl text-xs text-slate-200 placeholder-slate-500 focus:outline-none" onblur="validateField(this)">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-300 mb-1.5">মোবাইল নম্বর <span class="text-rose-400">*</span></label>
+                                    <input type="tel" id="custPhone" required pattern="[0-9]{11}" maxlength="11" placeholder="01700000000"
+                                        class="checkout-input w-full px-4 py-3 bg-dark-950 border border-slate-800 rounded-xl text-xs text-slate-200 placeholder-slate-500 focus:outline-none" onblur="validateField(this)" oninput="formatPhone(this)">
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-300 mb-1.5">বিভাগ <span class="text-rose-400">*</span></label>
+                                    <select id="custDivision" onchange="updateDeliveryFee(this.value)" required class="checkout-input w-full px-4 py-3 bg-dark-950 border border-slate-800 rounded-xl text-xs text-slate-200 focus:outline-none cursor-pointer appearance-none">
+                                        <option value="dhaka" selected>ঢাকা</option>
+                                        <option value="chittagong">চট্টগ্রাম</option>
+                                        <option value="rajshahi">রাজশাহী</option>
+                                        <option value="khulna">খুলনা</option>
+                                        <option value="sylhet">সিলেট</option>
+                                        <option value="barisal">বরিশাল</option>
+                                        <option value="rangpur">রংপুর</option>
+                                        <option value="mymensingh">ময়মনসিংহ</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-300 mb-1.5">জেলা <span class="text-rose-400">*</span></label>
+                                    <input type="text" id="custDistrict" required placeholder="যেমন: ঢাকা"
+                                        class="checkout-input w-full px-4 py-3 bg-dark-950 border border-slate-800 rounded-xl text-xs text-slate-200 placeholder-slate-500 focus:outline-none" onblur="validateField(this)">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-slate-300 mb-1.5">সম্পূর্ণ ঠিকানা <span class="text-rose-400">*</span></label>
+                                <textarea id="custAddress" required rows="2" placeholder="বাসা/রোড নম্বর, থানা, এলাকা..."
+                                    class="checkout-input w-full px-4 py-3 bg-dark-950 border border-slate-800 rounded-xl text-xs text-slate-200 placeholder-slate-500 focus:outline-none resize-none" onblur="validateField(this)"></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- PAYMENT SECTION -->
+                    <div class="glass-panel-glow rounded-3xl p-6 border border-gold-500/40 relative overflow-hidden">
+                        <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-gold-500 via-emerald-500 to-gold-400"></div>
+
+                        <div class="flex items-center justify-between gap-3 mb-5 pb-4 border-b border-slate-800">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-2xl bg-gold-500/20 border border-gold-500/40 flex items-center justify-center">
+                                    <i class="fa-solid fa-credit-card text-gold-400"></i>
+                                </div>
+                                <div>
+                                    <h2 class="text-base font-bold text-white">পেমেন্ট মেথড</h2>
+                                    <p class="text-xs text-slate-400" id="paymentSubtitle">আপনার পছন্দের পেমেন্ট অপশন বেছে নিন</p>
+                                </div>
+                            </div>
+                            <button id="changePaymentBtn" onclick="resetPaymentSelection()" onmouseenter="playSound('hover')" class="hidden text-[10px] font-bold text-emerald-400 hover:text-emerald-300 transition flex items-center gap-1.5 px-3 py-1.5 bg-emerald-500/10 border border-emerald-500/30 rounded-lg">
+                                <i class="fa-solid fa-rotate-left text-[10px]"></i> পরিবর্তন করুন
+                            </button>
+                        </div>
+
+                        <!-- Main payment options -->
+                        <div id="paymentMainOptions" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <!-- COD Card -->
+                            <label onclick="selectPaymentType('cod')" id="codOptionCard" class="option-card block p-4">
+                                <div class="flex items-center gap-3 mb-2">
+                                    <div class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center">
+                                        <i class="fa-solid fa-money-bill-wave text-emerald-400"></i>
+                                    </div>
+                                    <div class="flex-1">
+                                        <p class="text-sm font-bold text-white">ক্যাশ অন ডেলিভারি</p>
+                                        <p class="text-[10px] text-slate-500">পণ্য হাতে পেয়ে টাকা দিন</p>
+                                    </div>
+                                    <div class="w-5 h-5 rounded-full border-2 border-slate-700 flex items-center justify-center" id="radio-cod"></div>
+                                </div>
+                                <span class="inline-block px-2 py-0.5 bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 text-[9px] font-bold rounded-full">সুবিধাজনক</span>
+                            </label>
+
+                            <!-- Advanced Payment Card -->
+                            <label onclick="selectPaymentType('advanced')" id="advancedOptionCard" class="option-card block p-4 relative overflow-hidden">
+                                <div class="absolute top-0 right-0 bg-gradient-to-r from-gold-500 to-emerald-500 text-slate-950 text-[9px] font-black px-2.5 py-1 rounded-bl-xl">৫% ছাড়!</div>
+                                <div class="flex items-center gap-3 mb-2">
+                                    <div class="w-10 h-10 rounded-xl bg-gold-500/20 border border-gold-500/40 flex items-center justify-center">
+                                        <i class="fa-solid fa-bolt text-gold-400"></i>
+                                    </div>
+                                    <div class="flex-1">
+                                        <p class="text-sm font-bold text-white">অ্যাডভান্সড পেমেন্ট</p>
+                                        <p class="text-[10px] text-slate-500">bKash, Nagad, Rocket, Upay</p>
+                                    </div>
+                                    <div class="w-5 h-5 rounded-full border-2 border-slate-700 flex items-center justify-center" id="radio-advanced"></div>
+                                </div>
+                                <span class="inline-block px-2 py-0.5 bg-gold-500/20 border border-gold-500/40 text-gold-400 text-[9px] font-bold rounded-full">৫% ইনস্ট্যান্ট ছাড়</span>
+                            </label>
+                        </div>
+
+                        <!-- Advanced Payment Section -->
+                        <div id="advancedPaymentSection" class="hidden mt-4">
+
+                            <!-- 5% Discount Banner -->
+                            <div class="fade-slide mb-4 p-4 bg-gradient-to-br from-gold-500/20 via-emerald-500/10 to-transparent border-2 border-gold-500/50 rounded-2xl relative overflow-hidden">
+                                <div class="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-gold-400 via-emerald-400 to-gold-400"></div>
+                                <div class="flex items-start gap-3">
+                                    <div class="w-10 h-10 rounded-xl bg-gold-500/30 border border-gold-500/50 flex items-center justify-center shrink-0 pulse-dot">
+                                        <i class="fa-solid fa-gift text-gold-300 text-base"></i>
+                                    </div>
+                                    <div class="flex-1">
+                                        <p class="text-sm font-black text-gold-300 mb-1">🎉 অ্যাডভান্সড পেমেন্টে ৫% ইনস্ট্যান্ট ছাড়!</p>
+                                        <p class="text-[11px] text-slate-200 leading-relaxed mb-2">
+                                            <strong class="text-gold-300">অগ্রিম পেমেন্ট করলেই</strong> আপনি <strong class="text-gold-300" id="discountAmountText">৳০</strong> ছাড় পাচ্ছেন।
+                                        </p>
+                                        <div class="p-2.5 bg-dark-950/70 border border-gold-500/30 rounded-lg">
+                                            <p class="text-[10px] text-gold-200 leading-relaxed">
+                                                <i class="fa-solid fa-circle-info mr-1"></i>
+                                                <strong>গুরুত্বপূর্ণ:</strong> সম্পূর্ণ বিল অগ্রিম পাঠাতে না পারলেও সমস্যা নেই — <strong class="text-white">শুধু ডেলিভারি চার্জ (৳<span id="deliveryChargeOnly">৭০</span>) অগ্রিম পাঠালেও আপনি সম্পূর্ণ ৫% ছাড় পাবেন!</strong> বাকি টাকা পণ্য হাতে পেয়ে দিতে পারবেন।
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <p class="text-xs font-bold text-slate-300 mb-2">আপনার পেমেন্ট মেথড বেছে নিন:</p>
+                            <div id="paymentMethodList" class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4">
+                                <button onclick="selectMethod('bkash')" data-method="bkash" onmouseenter="playSound('hover')" class="pay-option p-3 text-center">
+                                    <i class="fa-solid fa-mobile-screen text-pink-400 text-lg mb-1"></i>
+                                    <p class="text-xs font-bold text-white">bKash</p>
+                                </button>
+                                <button onclick="selectMethod('nagad')" data-method="nagad" onmouseenter="playSound('hover')" class="pay-option p-3 text-center">
+                                    <i class="fa-solid fa-mobile-screen text-orange-400 text-lg mb-1"></i>
+                                    <p class="text-xs font-bold text-white">Nagad</p>
+                                </button>
+                                <button onclick="selectMethod('rocket')" data-method="rocket" onmouseenter="playSound('hover')" class="pay-option p-3 text-center">
+                                    <i class="fa-solid fa-rocket text-violet-400 text-lg mb-1"></i>
+                                    <p class="text-xs font-bold text-white">Rocket</p>
+                                </button>
+                                <button onclick="selectMethod('upay')" data-method="upay" onmouseenter="playSound('hover')" class="pay-option p-3 text-center">
+                                    <i class="fa-solid fa-mobile-screen text-cyan-400 text-lg mb-1"></i>
+                                    <p class="text-xs font-bold text-white">Upay</p>
+                                </button>
+                            </div>
+
+                            <!-- Payment details -->
+                            <div id="paymentDetails" class="hidden fade-slide">
+                                <div class="mb-4 p-5 bg-gradient-to-br from-emerald-500/10 via-gold-500/10 to-emerald-500/10 border-2 border-emerald-500/40 rounded-2xl text-center relative overflow-hidden">
+                                    <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-emerald-500 via-gold-500 to-emerald-400"></div>
+                                    <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">এই নম্বরে টাকা পাঠান</p>
+                                    <p class="text-xs text-slate-300 mb-2" id="sendToLabel">bKash (Personal)</p>
+                                    <div class="flex items-center justify-center gap-3 flex-wrap">
+                                        <p class="text-2xl sm:text-3xl font-tech font-black text-gradient-gold tracking-wider" id="sendToNumber">01800-000000</p>
+                                        <button onclick="copyNumber(event)" onmouseenter="playSound('hover')" class="copy-btn w-8 h-8 rounded-lg bg-dark-950 border border-slate-800 flex items-center justify-center text-slate-400 transition" title="কপি করুন">
+                                            <i class="fa-solid fa-copy text-xs"></i>
+                                        </button>
+                                    </div>
+                                    <p class="text-[10px] text-gold-400 font-bold mt-2"><i class="fa-solid fa-triangle-exclamation mr-1"></i> টাকা পাঠানোর পর নিচের তথ্য পূরণ করুন</p>
+                                    <button onclick="changeMethodBtn(event)" onmouseenter="playSound('hover')" class="mt-2 text-[10px] font-bold text-emerald-400 hover:text-emerald-300 transition inline-flex items-center gap-1 px-2.5 py-1 bg-emerald-500/10 border border-emerald-500/30 rounded-lg">
+                                        <i class="fa-solid fa-rotate-left text-[9px]"></i> পেমেন্ট মেথড পরিবর্তন
+                                    </button>
+                                </div>
+
+                                <div class="space-y-3">
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-300 mb-1.5">১. যে নম্বর থেকে টাকা পাঠিয়েছেন <span class="text-rose-400">*</span></label>
+                                        <input type="tel" id="senderNumber" required pattern="[0-9]{11}" maxlength="11" placeholder="01700000000" class="checkout-input w-full px-4 py-3 bg-dark-950 border border-slate-800 rounded-xl text-xs text-slate-200 placeholder-slate-500 focus:outline-none" oninput="formatPhone(this)">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-300 mb-1.5">২. কত টাকা পাঠিয়েছেন (৳) <span class="text-rose-400">*</span></label>
+                                        <input type="number" id="sentAmount" required placeholder="০" class="checkout-input w-full px-4 py-3 bg-dark-950 border border-slate-800 rounded-xl text-xs text-slate-200 placeholder-slate-500 focus:outline-none">
+                                        <p class="text-[10px] text-slate-500 mt-1" id="expectedAmount">সর্বমোট: ৳০ (৫% ছাড় সহ)</p>
+                                        <p class="text-[10px] text-emerald-400 mt-1"><i class="fa-solid fa-lightbulb mr-1"></i> শুধু ডেলিভারি চার্জ (৳<span id="deliveryChargeOnly2">৭০</span>) পাঠালেও ৫% ছাড় পাবেন।</p>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-300 mb-1.5">৩. ট্রানজেকশন আইডি <span class="text-rose-400">*</span></label>
+                                        <input type="text" id="trxId" required placeholder="যেমন: 9F7H2K4M1P" class="checkout-input w-full px-4 py-3 bg-dark-950 border border-slate-800 rounded-xl text-xs text-slate-200 placeholder-slate-500 focus:outline-none uppercase tracking-wider">
+                                    </div>
+                                </div>
+
+                                <button onclick="placeOrder()" onmouseenter="playSound('hover')" class="magnetic-btn w-full mt-4 py-4 bg-gradient-to-r from-emerald-500 via-teal-500 to-gold-500 text-slate-950 font-black text-sm rounded-2xl shadow-xl shadow-emerald-500/20 transition transform hover:scale-[1.01] flex items-center justify-center gap-2">
+                                    <i class="fa-solid fa-lock"></i>
+                                    <span>অর্ডার কনফার্ম করুন</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- COD Section -->
+                        <div id="codSection" class="hidden fade-slide mt-4">
+                            <div class="p-4 bg-emerald-500/10 border border-emerald-500/30 rounded-2xl mb-4 flex items-start gap-3">
+                                <i class="fa-solid fa-circle-info text-emerald-400 mt-0.5"></i>
+                                <div>
+                                    <p class="text-xs font-bold text-emerald-400 mb-0.5">ক্যাশ অন ডেলিভারি</p>
+                                    <p class="text-[10px] text-slate-300 leading-relaxed">পণ্য হাতে পাওয়ার পর ডেলিভারি ম্যানকে সম্পূর্ণ টাকা পরিশোধ করুন। অ্যাডভান্সড পেমেন্টে ৫% ছাড় পেতেন!</p>
+                                </div>
+                            </div>
+                            <button onclick="placeOrder()" onmouseenter="playSound('hover')" class="magnetic-btn w-full py-4 bg-gradient-to-r from-emerald-500 via-teal-500 to-gold-500 text-slate-950 font-black text-sm rounded-2xl shadow-xl shadow-emerald-500/20 transition transform hover:scale-[1.01] flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-check"></i>
+                                <span>অর্ডার কনফার্ম করুন (ক্যাশ অন ডেলিভারি)</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Trust Badges -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                        <div class="glass-panel rounded-xl border border-slate-800 p-3 text-center">
+                            <i class="fa-solid fa-shield-halved text-emerald-400 text-base"></i>
+                            <p class="text-[9px] text-slate-400 mt-1">১০০% অরিজিনাল</p>
+                        </div>
+                        <div class="glass-panel rounded-xl border border-slate-800 p-3 text-center">
+                            <i class="fa-solid fa-truck-fast text-gold-400 text-base"></i>
+                            <p class="text-[9px] text-slate-400 mt-1">দ্রুত ডেলিভারি</p>
+                        </div>
+                        <div class="glass-panel rounded-xl border border-slate-800 p-3 text-center">
+                            <i class="fa-solid fa-arrows-rotate text-emerald-400 text-base"></i>
+                            <p class="text-[9px] text-slate-400 mt-1">৭ দিন রিটার্ন</p>
+                        </div>
+                        <div class="glass-panel rounded-xl border border-slate-800 p-3 text-center">
+                            <i class="fa-solid fa-headset text-gold-400 text-base"></i>
+                            <p class="text-[9px] text-slate-400 mt-1">২৪/৭ সাপোর্ট</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ==================== RIGHT: ORDER SUMMARY ==================== -->
+                <div class="lg:col-span-4">
+                    <div class="order-summary-sticky">
+                        <div class="glass-panel rounded-3xl p-5 border border-slate-800">
+                            <h3 class="text-sm font-bold text-white mb-4 flex items-center gap-2 pb-3 border-b border-slate-800">
+                                <i class="fa-solid fa-receipt text-emerald-400"></i> অর্ডার সারাংশ
+                            </h3>
+
+                            <div class="space-y-3 mb-4">
+                                <div class="flex gap-2.5">
+                                    <div class="w-14 h-14 rounded-xl overflow-hidden border border-slate-800 shrink-0 bg-dark-950">
+                                        <img src="https://images.unsplash.com/photo-1590658268037-6bf12165a8df?auto=format&fit=crop&w=150&q=80" class="w-full h-full object-cover" alt="">
+                                    </div>
+                                    <div class="flex-1 min-w-0">
+                                        <p class="text-xs font-bold text-white truncate">সাইবার সনিক ইয়ারবাডস X1</p>
+                                        <p class="text-[10px] text-slate-500">পরিমাণ: ১ × ৳১,৮৫০</p>
+                                        <p class="text-xs font-tech font-bold text-emerald-400 mt-0.5">৳১,৮৫০</p>
+                                    </div>
+                                </div>
+                                <div class="flex gap-2.5">
+                                    <div class="w-14 h-14 rounded-xl overflow-hidden border border-slate-800 shrink-0 bg-dark-950">
+                                        <img src="https://images.unsplash.com/photo-1508685096489-7aacd43bd3b1?auto=format&fit=crop&w=150&q=80" class="w-full h-full object-cover" alt="">
+                                    </div>
+                                    <div class="flex-1 min-w-0">
+                                        <p class="text-xs font-bold text-white truncate">মেক-ওয়াচ স্টেলথ প্রো</p>
+                                        <p class="text-[10px] text-slate-500">পরিমাণ: ১ × ৳৩,২০০</p>
+                                        <p class="text-xs font-tech font-bold text-gold-400 mt-0.5">৳৩,২০০</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="space-y-2 text-xs pb-4 border-b border-slate-800">
+                                <div class="flex justify-between text-slate-400">
+                                    <span>সাবটোটাল</span>
+                                    <span class="font-bold text-white font-tech">৳৫,০৫০</span>
+                                </div>
+                                <div class="flex justify-between text-slate-400">
+                                    <span>ডেলিভারি চার্জ</span>
+                                    <span id="summaryDelivery" class="font-bold text-white font-tech">৳৭০</span>
+                                </div>
+                                <div id="advancedDiscountRow" class="hidden flex justify-between text-gold-400">
+                                    <span><i class="fa-solid fa-gift mr-1"></i>অ্যাডভান্স ছাড় (৫%)</span>
+                                    <span id="summaryDiscount" class="font-bold font-tech">-৳২৫২</span>
+                                </div>
+                            </div>
+
+                            <div class="flex justify-between items-center pt-4 mb-4">
+                                <div>
+                                    <p class="text-[10px] text-slate-400 font-bold">সর্বমোট</p>
+                                    <p class="text-[10px] text-emerald-400" id="savingsText"><i class="fa-solid fa-tag mr-1"></i> সাশ্রয় ৳০</p>
+                                </div>
+                                <span id="summaryTotal" class="text-2xl font-tech font-black text-emerald-400">৳৫,১২০</span>
+                            </div>
+
+                            <div id="summaryAdvanceHint" class="hidden p-3 bg-gold-500/10 border border-gold-500/30 rounded-xl mb-3">
+                                <p class="text-[10px] text-gold-300 font-bold"><i class="fa-solid fa-gift mr-1"></i>শুধু ডেলিভারি চার্জ (৳<span id="summaryDeliveryOnly">৭০</span>) অগ্রিম পাঠালেও ৫% ছাড় পাবেন!</p>
+                            </div>
+
+                            <div class="space-y-2 pt-4 border-t border-slate-800 text-[10px]">
+                                <div class="flex items-center gap-2 text-slate-400">
+                                    <i class="fa-solid fa-shield-halved text-emerald-400"></i>
+                                    <span>১০০% নিরাপদ ও এনক্রিপ্টেড</span>
+                                </div>
+                                <div class="flex items-center gap-2 text-slate-400">
+                                    <i class="fa-solid fa-rotate-left text-emerald-400"></i>
+                                    <span>৭ দিনের রিটার্ন পলিসি</span>
+                                </div>
+                                <div class="flex items-center gap-2 text-slate-400">
+                                    <i class="fa-solid fa-headset text-gold-400"></i>
+                                    <span>২৪/৭ কাস্টমার সাপোর্ট</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Help Card -->
+                        <div class="glass-panel rounded-2xl border border-gold-500/40 p-5 mt-4">
+                            <h4 class="font-bold text-white text-sm mb-2 flex items-center gap-2">
+                                <i class="fa-solid fa-headset text-gold-400"></i> সহায়তা দরকার?
+                            </h4>
+                            <p class="text-[11px] text-slate-400 leading-relaxed mb-3">অর্ডার করতে সমস্যা হলে সরাসরি কল করুন অথবা WhatsApp-এ মেসেজ দিন।</p>
+                            <div class="grid grid-cols-2 gap-2">
+                                <a href="tel:01800122334" onmouseenter="playSound('hover')" class="flex items-center justify-center gap-1.5 py-2.5 bg-emerald-500 text-slate-950 font-black text-[10px] rounded-lg">
+                                    <i class="fa-solid fa-phone"></i> কল
+                                </a>
+                                <a href="https://wa.me/8801800122334" target="_blank" rel="noopener noreferrer" onmouseenter="playSound('hover')" class="flex items-center justify-center gap-1.5 py-2.5 bg-dark-950 border border-emerald-500/40 text-emerald-400 font-bold text-[10px] rounded-lg">
+                                    <i class="fa-brands fa-whatsapp"></i> WhatsApp
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+    <!-- ==================== END MAIN CONTENT ==================== -->
+
+    <!-- SUCCESS MODAL -->
+    <div id="successModal" class="fixed inset-0 z-50 hidden bg-dark-950/90 modal-backdrop flex items-center justify-center p-4">
+        <div class="glass-panel-glow rounded-3xl p-8 border border-emerald-500/50 max-w-md w-full relative overflow-hidden success-pop">
+            <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-emerald-500 via-gold-500 to-emerald-400"></div>
+
+            <div class="text-center">
+                <div class="w-20 h-20 mx-auto rounded-full bg-emerald-500/20 border-2 border-emerald-500 flex items-center justify-center mb-4 animate-bounce">
+                    <i class="fa-solid fa-check text-emerald-400 text-3xl"></i>
+                </div>
+                <h2 class="text-2xl font-black text-white mb-2">অর্ডার সফল হয়েছে!</h2>
+                <p class="text-sm text-slate-400 mb-4">ধন্যবাদ! আপনার অর্ডারটি গ্রহণ করা হয়েছে।</p>
+
+                <div class="inline-block p-4 bg-dark-950 border border-emerald-500/30 rounded-2xl mb-4">
+                    <p class="text-[10px] text-slate-500 mb-1">অর্ডার আইডি</p>
+                    <p class="text-lg font-tech font-black text-emerald-400" id="orderIdDisplay">#AUR-2026-00475</p>
+                </div>
+
+                <div class="bg-dark-950 border border-slate-800 rounded-2xl p-3 text-left mb-5">
+                    <div class="flex items-center gap-2 mb-2 pb-2 border-b border-slate-800">
+                        <div class="w-6 h-6 rounded-lg bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center">
+                            <i class="fa-solid fa-comment-sms text-emerald-400 text-[10px]"></i>
+                        </div>
+                        <p class="text-[10px] font-bold text-white">AURORA.BD</p>
+                        <p class="text-[9px] text-slate-500 ml-auto" id="smsTime">এখনই</p>
+                    </div>
+                    <p class="text-[10px] text-slate-300 leading-relaxed" id="smsMessage">
+                        প্রিয় গ্রাহক, আপনার অর্ডার সফলভাবে গ্রহণ করা হয়েছে।
+                    </p>
+                </div>
+
+                <p class="text-xs text-slate-400 mb-5">একটি নিশ্চিতকরণ SMS আপনার মোবাইলে পাঠানো হয়েছে।</p>
+
+                <div class="flex flex-wrap items-center justify-center gap-2">
+                    <a href="#" onmouseenter="playSound('hover')" class="inline-flex items-center gap-2 py-2.5 px-4 bg-gradient-to-r from-emerald-500 to-gold-500 text-slate-950 font-black text-xs rounded-xl shadow-lg shadow-emerald-500/20 hover:scale-105 transition">
+                        <i class="fa-solid fa-truck-fast"></i>
+                        <span>ট্র্যাক করুন</span>
+                    </a>
+                    <a href="#" onmouseenter="playSound('hover')" class="inline-flex items-center gap-2 py-2.5 px-4 bg-dark-950 border border-emerald-500/40 text-emerald-400 font-black text-xs rounded-xl hover:border-emerald-500/60 hover:scale-105 transition">
+                        <i class="fa-solid fa-home"></i>
+                        <span>হোমে ফিরুন</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CORE JAVASCRIPT & SYSTEM LOGIC -->
+    <script>
+        // 1. Cursor particle trail
+        const canvas = document.getElementById('cursorCanvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+        window.addEventListener('resize', resizeCanvas); resizeCanvas();
+        window.addEventListener('mousemove', (e) => {
+            for (let i = 0; i < 2; i++) {
+                particles.push({ x: e.clientX, y: e.clientY, size: Math.random() * 4 + 1, color: Math.random() > 0.5 ? '#10b981' : '#f59e0b', alpha: 1, vx: (Math.random() - 0.5) * 1.5, vy: (Math.random() - 0.5) * 1.5 });
+            }
+        });
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach((p, index) => {
+                p.x += p.vx; p.y += p.vy; p.alpha -= 0.025;
+                ctx.save(); ctx.globalAlpha = p.alpha; ctx.fillStyle = p.color;
+                ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+                if (p.alpha <= 0) particles.splice(index, 1);
+            });
+            requestAnimationFrame(animateParticles);
+        }
+        animateParticles();
+
+        // 2. Tilt + Magnetic
+        function initTiltCards() {
+            document.querySelectorAll('.tilt-card').forEach(card => {
+                card.addEventListener('mousemove', (e) => {
+                    const rect = card.getBoundingClientRect();
+                    const x = e.clientX - rect.left, y = e.clientY - rect.top;
+                    const cx = rect.width / 2, cy = rect.height / 2;
+                    card.style.transform = `perspective(1000px) rotateX(${((y - cy) / cy) * -12}deg) rotateY(${((x - cx) / cx) * 12}deg) scale3d(1.02, 1.02, 1.02)`;
+                    const flare = card.querySelector('.flare-overlay');
+                    if (flare) { flare.style.setProperty('--x', `${(x / rect.width) * 100}%`); flare.style.setProperty('--y', `${(y / rect.height) * 100}%`); }
+                });
+                card.addEventListener('mouseleave', () => { card.style.transform = `perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)`; });
+            });
+        }
+        function initMagneticButtons() {
+            document.querySelectorAll('.magnetic-btn').forEach(btn => {
+                btn.addEventListener('mousemove', (e) => {
+                    const rect = btn.getBoundingClientRect();
+                    btn.style.transform = `translate(${(e.clientX - rect.left - rect.width / 2) * 0.25}px, ${(e.clientY - rect.top - rect.height / 2) * 0.25}px)`;
+                });
+                btn.addEventListener('mouseleave', () => { btn.style.transform = `translate(0px, 0px)`; });
+            });
+        }
+
+        // 3. Click ripple
+        window.addEventListener('click', (e) => {
+            playSound('pop');
+            const ripple = document.createElement('div');
+            ripple.className = 'click-ripple';
+            ripple.style.left = `${e.clientX - 20}px`; ripple.style.top = `${e.clientY - 20}px`;
+            ripple.style.width = '40px'; ripple.style.height = '40px';
+            document.body.appendChild(ripple);
+            setTimeout(() => ripple.remove(), 600);
+        });
+
+        // 4. Reading progress
+        window.addEventListener('scroll', () => {
+            const s = window.scrollY, d = document.documentElement.scrollHeight - window.innerHeight;
+            document.getElementById('readingProgress').style.width = `${d > 0 ? (s / d) * 100 : 0}%`;
+        });
+
+        // 5. Field validation
+        function validateField(input) {
+            if (input.required && !input.value.trim()) {
+                input.classList.add('error'); input.classList.remove('success');
+            } else {
+                input.classList.remove('error'); input.classList.add('success');
+            }
+        }
+        function formatPhone(input) {
+            input.value = input.value.replace(/\D/g, '').slice(0, 11);
+            if (input.value.length === 11) input.classList.add('success');
+            else input.classList.remove('success');
+        }
+
+        // ================================================================
+        // SYSTEM LOGIC (same as original file)
+        // ================================================================
+        const SUBTOTAL = 5050;
+        let deliveryFee = 70;
+        let paymentType = null;
+        let selectedMethod = null;
+
+        const paymentNumbers = {
+            bkash: { name: 'bKash (Personal)', number: '01800-000000' },
+            nagad: { name: 'Nagad (Personal)', number: '01700-000000' },
+            rocket: { name: 'Rocket', number: '017000000001' },
+            upay: { name: 'Upay', number: '01900-000000' }
+        };
+
+        function toBn(num) {
+            return num.toString().replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]);
+        }
+
+        function updateDeliveryFee(division) {
+            if (division === 'dhaka') deliveryFee = 70;
+            else deliveryFee = 130;
+            document.getElementById('summaryDelivery').textContent = '৳' + toBn(deliveryFee);
+            document.getElementById('deliveryChargeOnly').textContent = toBn(deliveryFee);
+            document.getElementById('deliveryChargeOnly2').textContent = toBn(deliveryFee);
+            document.getElementById('summaryDeliveryOnly').textContent = toBn(deliveryFee);
+            updateSummary();
+        }
+
+        function updateSummary() {
+            const isAdvanced = paymentType === 'advanced';
+            const discount = isAdvanced ? Math.round(SUBTOTAL * 0.05) : 0;
+            const total = SUBTOTAL + deliveryFee - discount;
+
+            document.getElementById('advancedDiscountRow').classList.toggle('hidden', !isAdvanced);
+            document.getElementById('summaryAdvanceHint').classList.toggle('hidden', !isAdvanced);
+
+            document.getElementById('summaryTotal').textContent = '৳' + toBn(total.toLocaleString());
+            document.getElementById('summaryDiscount').textContent = '-৳' + toBn(discount.toLocaleString());
+            document.getElementById('savingsText').innerHTML = `<i class="fa-solid fa-tag mr-1"></i> সাশ্রয় ৳${toBn(discount.toLocaleString())}`;
+
+            if (isAdvanced) {
+                document.getElementById('discountAmountText').textContent = '৳' + toBn(discount.toLocaleString());
+                document.getElementById('expectedAmount').textContent = `সর্বমোট: ৳${toBn(total.toLocaleString())} (৫% ছাড় সহ)`;
+            }
+            return total;
+        }
+
+        function selectPaymentType(type) {
+            playSound('click');
+            paymentType = type;
+
+            document.querySelectorAll('.option-card').forEach(c => c.classList.remove('selected'));
+
+            if (type === 'cod') {
+                document.getElementById('codOptionCard').classList.add('selected');
+                document.getElementById('radio-cod').innerHTML = '<div class="w-3 h-3 rounded-full bg-emerald-400"></div>';
+                document.getElementById('radio-advanced').innerHTML = '';
+
+                document.getElementById('advancedOptionCard').style.display = 'none';
+                document.getElementById('advancedPaymentSection').classList.add('hidden');
+                document.getElementById('codSection').classList.remove('hidden');
+                document.getElementById('changePaymentBtn').classList.remove('hidden');
+                document.getElementById('paymentSubtitle').textContent = 'ক্যাশ অন ডেলিভারি নির্বাচিত';
+            } else {
+                document.getElementById('advancedOptionCard').classList.add('selected');
+                document.getElementById('radio-advanced').innerHTML = '<div class="w-3 h-3 rounded-full bg-gold-400"></div>';
+                document.getElementById('radio-cod').innerHTML = '';
+
+                document.getElementById('codOptionCard').style.display = 'none';
+                document.getElementById('advancedPaymentSection').classList.remove('hidden');
+                document.getElementById('codSection').classList.add('hidden');
+                document.getElementById('changePaymentBtn').classList.remove('hidden');
+                document.getElementById('paymentSubtitle').textContent = 'অ্যাডভান্সড পেমেন্ট নির্বাচিত';
+
+                selectedMethod = null;
+                document.querySelectorAll('.pay-option').forEach(o => {
+                    o.classList.remove('selected');
+                    o.style.display = 'block';
+                });
+                document.getElementById('paymentDetails').classList.add('hidden');
+            }
+            updateSummary();
+        }
+
+        function resetPaymentSelection() {
+            playSound('click');
+            paymentType = null;
+            selectedMethod = null;
+
+            document.getElementById('codOptionCard').style.display = 'block';
+            document.getElementById('advancedOptionCard').style.display = 'block';
+
+            document.querySelectorAll('.option-card').forEach(c => c.classList.remove('selected'));
+            document.querySelectorAll('.pay-option').forEach(o => {
+                o.classList.remove('selected');
+                o.style.display = 'block';
+            });
+
+            document.getElementById('radio-cod').innerHTML = '';
+            document.getElementById('radio-advanced').innerHTML = '';
+
+            document.getElementById('advancedPaymentSection').classList.add('hidden');
+            document.getElementById('codSection').classList.add('hidden');
+            document.getElementById('paymentDetails').classList.add('hidden');
+
+            document.getElementById('changePaymentBtn').classList.add('hidden');
+            document.getElementById('paymentSubtitle').textContent = 'আপনার পছন্দের পেমেন্ট অপশন বেছে নিন';
+
+            updateSummary();
+            document.getElementById('paymentMainOptions').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        function selectMethod(method) {
+            playSound('click');
+            selectedMethod = method;
+
+            document.querySelectorAll('.pay-option').forEach(opt => {
+                if (opt.getAttribute('data-method') === method) {
+                    opt.classList.add('selected');
+                    opt.style.display = 'block';
+                } else {
+                    opt.classList.remove('selected');
+                    opt.style.display = 'none';
+                }
+            });
+
+            const info = paymentNumbers[method];
+            document.getElementById('sendToLabel').textContent = info.name;
+            document.getElementById('sendToNumber').textContent = info.number;
+
+            document.getElementById('paymentDetails').classList.remove('hidden');
+            document.getElementById('paymentDetails').classList.add('fade-slide');
+
+            updateSummary();
+
+            setTimeout(() => {
+                document.getElementById('paymentDetails').scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }, 100);
+        }
+
+        function changeMethodBtn(event) {
+            event.stopPropagation();
+            playSound('click');
+            selectedMethod = null;
+            document.querySelectorAll('.pay-option').forEach(o => {
+                o.classList.remove('selected');
+                o.style.display = 'block';
+            });
+            document.getElementById('paymentDetails').classList.add('hidden');
+            document.getElementById('paymentMethodList').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        function copyNumber(event) {
+            playSound('click');
+            const num = document.getElementById('sendToNumber').textContent.replace(/[^0-9]/g, '');
+            navigator.clipboard.writeText(num).then(() => {
+                const btn = event.currentTarget;
+                const original = btn.innerHTML;
+                btn.innerHTML = '<i class="fa-solid fa-check text-xs text-emerald-400"></i>';
+                setTimeout(() => { btn.innerHTML = original; }, 1500);
+            });
+        }
+
+        function placeOrder() {
+            if (paymentType === 'cod') {
+                const name = document.getElementById('custName').value.trim();
+                const phone = document.getElementById('custPhone').value.trim();
+                const district = document.getElementById('custDistrict').value.trim();
+                const address = document.getElementById('custAddress').value.trim();
+
+                if (!name || !phone || !district || !address) {
+                    playSound('error');
+                    alert('অনুগ্রহ করে সব ঠিকানার তথ্য পূরণ করুন।');
+                    return;
+                }
+                showSuccess('cod');
+            } else if (paymentType === 'advanced') {
+                if (!selectedMethod) {
+                    playSound('error');
+                    alert('অনুগ্রহ করে একটি পেমেন্ট মেথড বেছে নিন।');
+                    return;
+                }
+                const name = document.getElementById('custName').value.trim();
+                const phone = document.getElementById('custPhone').value.trim();
+                const district = document.getElementById('custDistrict').value.trim();
+                const address = document.getElementById('custAddress').value.trim();
+                const sender = document.getElementById('senderNumber').value.trim();
+                const amount = document.getElementById('sentAmount').value.trim();
+                const trx = document.getElementById('trxId').value.trim();
+
+                if (!name || !phone || !district || !address) {
+                    playSound('error');
+                    alert('অনুগ্রহ করে সব ঠিকানার তথ্য পূরণ করুন।');
+                    return;
+                }
+                if (!sender || !amount || !trx) {
+                    playSound('error');
+                    alert('অনুগ্রহ করে পেমেন্ট সংক্রান্ত সব তথ্য পূরণ করুন।');
+                    return;
+                }
+                showSuccess('advanced');
+            } else {
+                playSound('error');
+                alert('অনুগ্রহ করে একটি পেমেন্ট মেথড বেছে নিন।');
+            }
+        }
+
+        function showSuccess(type) {
+            playSound('win');
+            const orderId = '#AUR-2026-' + Math.floor(10000 + Math.random() * 90000);
+            document.getElementById('orderIdDisplay').textContent = orderId;
+
+            const smsTime = new Date().toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit' });
+            document.getElementById('smsTime').textContent = smsTime;
+
+            const smsEl = document.getElementById('smsMessage');
+            if (type === 'advanced') {
+                const discount = Math.round(SUBTOTAL * 0.05);
+                smsEl.innerHTML = `প্রিয় গ্রাহক, আপনার অ্যাডভান্সড পেমেন্ট গ্রহণ করা হয়েছে। অর্ডার আইডি: <strong class="text-emerald-400">${orderId}</strong>। আপনি ৫% ছাড় (৳${toBn(discount.toLocaleString())}) পেয়েছেন! শীঘ্রই ডেলিভারি শুরু হবে। ধন্যবাদ।`;
+            } else {
+                smsEl.innerHTML = `প্রিয় গ্রাহক, আপনার ক্যাশ অন ডেলিভারি অর্ডার সফলভাবে গ্রহণ করা হয়েছে। অর্ডার আইডি: <strong class="text-emerald-400">${orderId}</strong>। পণ্য হাতে পাওয়ার পর টাকা পরিশোধ করবেন। ধন্যবাদ।`;
+            }
+
+            document.getElementById('successModal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            if (typeof confetti === 'function') {
+                confetti({ particleCount: 150, spread: 90, origin: { y: 0.6 }, colors: ['#10b981', '#f59e0b', '#34d399', '#fbbf24'] });
+                setTimeout(() => confetti({ particleCount: 80, spread: 60, origin: { x: 0.2, y: 0.5 } }), 300);
+                setTimeout(() => confetti({ particleCount: 80, spread: 60, origin: { x: 0.8, y: 0.5 } }), 500);
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            initTiltCards();
+            initMagneticButtons();
+            updateSummary();
+        });
+    </script>
+</body>
+</html>

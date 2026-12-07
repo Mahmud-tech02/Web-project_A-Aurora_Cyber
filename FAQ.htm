@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="bn" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>সাধারণ জিজ্ঞাসা (FAQ) | AURORA CYBER</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&family=Orbitron:wght@600;700;800;900&display=swap" rel="stylesheet">
+
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Canvas Confetti Library -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        emerald: {
+                            950: '#022c22',
+                            900: '#064e3b',
+                            800: '#065f46',
+                            500: '#10b981',
+                            400: '#34d399',
+                        },
+                        gold: {
+                            400: '#fbbf24',
+                            500: '#f59e0b',
+                            600: '#d97706',
+                        },
+                        indigoCustom: {
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                        },
+                        dark: {
+                            950: '#050a0f',
+                            900: '#0f172a',
+                            800: '#1e293b',
+                            700: '#334155',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Hind Siliguri', 'sans-serif'],
+                        tech: ['Orbitron', 'sans-serif']
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'float': 'float 4s ease-in-out infinite',
+                        'glow': 'glow 2s ease-in-out infinite alternate',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-12px)' }
+                        },
+                        glow: {
+                            '0%': { boxShadow: '0 0 15px rgba(16, 185, 129, 0.3)' },
+                            '100%': { boxShadow: '0 0 35px rgba(245, 158, 11, 0.5)' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Hind Siliguri', sans-serif;
+            background-color: #050a0f;
+            color: #f8fafc;
+            overflow-x: hidden;
+        }
+
+        /* Glassmorphism Styles */
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.75);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .glass-panel-glow {
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            box-shadow: 0 0 30px rgba(16, 185, 129, 0.15);
+        }
+
+        .text-gradient-gold {
+            background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 50%, #10b981 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Interactive 3D Card Perspectivity */
+        .tilt-card {
+            transform-style: preserve-3d;
+            perspective: 1000px;
+            transition: transform 0.15s ease-out, box-shadow 0.15s ease-out;
+        }
+
+        .tilt-content {
+            transform: translateZ(30px);
+        }
+
+        /* Dynamic Flare Overlay */
+        .flare-overlay {
+            pointer-events: none;
+            background: radial-gradient(circle at var(--x, 50%) var(--y, 50%), rgba(255, 255, 255, 0.15) 0%, transparent 60%);
+        }
+
+        /* Tactile Click Ripple Effect */
+        .click-ripple {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(16, 185, 129, 0.4);
+            transform: scale(0);
+            animation: ripple-animation 0.6s linear;
+            pointer-events: none;
+        }
+
+        @keyframes ripple-animation {
+            to {
+                transform: scale(4);
+                opacity: 0;
+            }
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #050a0f;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #10b981;
+            border-radius: 3px;
+        }
+
+        /* Cursor Glow Particle Canvas */
+        #cursorCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 9999;
+        }
+
+        /* FAQ Accordion Smooth Height Transition */
+        .faq-answer {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease, padding 0.3s ease;
+            opacity: 0;
+        }
+
+        .faq-item.open .faq-answer {
+            max-height: 500px;
+            opacity: 1;
+        }
+
+        .faq-item.open .faq-icon {
+            transform: rotate(180deg);
+            color: #fbbf24;
+        }
+
+        .faq-icon {
+            transition: transform 0.35s ease, color 0.3s ease;
+        }
+
+        .faq-item.open {
+            border-color: rgba(16, 185, 129, 0.6);
+            box-shadow: 0 0 25px rgba(16, 185, 129, 0.12);
+        }
+
+        /* FAQ Highlight when targeted from search */
+        .faq-highlight {
+            animation: faqPulse 1.5s ease;
+        }
+
+        @keyframes faqPulse {
+            0%, 100% { box-shadow: 0 0 0 rgba(16, 185, 129, 0); }
+            50% { box-shadow: 0 0 30px rgba(245, 158, 11, 0.6); border-color: rgba(245, 158, 11, 0.8); }
+        }
+    </style>
+</head>
+<body class="selection:bg-emerald-500 selection:text-slate-950 relative">
+
+    <!-- Interactive Cursor Glow Particle Canvas -->
+    <canvas id="cursorCanvas"></canvas>
+
+    <!-- Web Audio API Synthesizer Script -->
+    <script>
+        let soundOn = true;
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playSound(type) {
+            if (!soundOn) return;
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            if (type === 'hover') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(320, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(640, audioCtx.currentTime + 0.04);
+                gain.gain.setValueAtTime(0.015, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.04);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.04);
+            } else if (type === 'click') {
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(650, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(220, audioCtx.currentTime + 0.06);
+                gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.06);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.06);
+            } else if (type === 'win') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(440, audioCtx.currentTime);
+                osc.frequency.setValueAtTime(660, audioCtx.currentTime + 0.1);
+                osc.frequency.setValueAtTime(880, audioCtx.currentTime + 0.2);
+                gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.4);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.4);
+            } else if (type === 'pop') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(800, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(1200, audioCtx.currentTime + 0.05);
+                gain.gain.setValueAtTime(0.03, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.05);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.05);
+            }
+        }
+    </script>
+
+    <!-- Ambient Glow Background Orbs -->
+    <div class="fixed top-[-100px] left-[-100px] w-[500px] h-[500px] bg-emerald-600/10 rounded-full blur-[150px] pointer-events-none z-0"></div>
+    <div class="fixed top-1/2 right-[-100px] w-[550px] h-[550px] bg-gold-500/10 rounded-full blur-[170px] pointer-events-none z-0"></div>
+    <div class="fixed bottom-[-100px] left-1/3 w-[450px] h-[450px] bg-emerald-600/10 rounded-full blur-[140px] pointer-events-none z-0"></div>
+
+    <!-- ==================== MAIN CONTENT: FAQ PAGE ==================== -->
+    <main class="relative z-10">
+
+        <!-- HERO SECTION -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 lg:py-20 relative">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                <div class="lg:col-span-7 space-y-6">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-950/80 border border-emerald-500/40 text-emerald-400 text-xs font-bold animate-pulse-slow">
+                        <i class="fa-solid fa-circle-question text-gold-500"></i>
+                        <span>আপনার প্রশ্নের উত্তর, এক জায়গায়</span>
+                    </div>
+
+                    <h1 class="text-3xl sm:text-5xl lg:text-6xl font-black text-white leading-tight">
+                        সাধারণ জিজ্ঞাসা <br>
+                        <span class="text-gradient-gold">(FAQ)</span>
+                    </h1>
+
+                    <p class="text-slate-400 text-sm sm:text-base leading-relaxed max-w-2xl">
+                        অর্ডার, ডেলিভারি, ওয়ারেন্টি কিংবা রিটার্ন — যেকোনো বিষয়ে আপনার মনে প্রশ্ন আছে? নিচের তালিকায় সম্ভাব্য সব উত্তর সাজিয়ে দিয়েছি। উত্তর না পেলে সরাসরি আমাদের সাপোর্ট টিমের সাথে কথা বলুন।
+                    </p>
+
+                    <!-- Live Search Bar -->
+                    <div class="glass-panel rounded-2xl p-2 border border-slate-800 max-w-xl">
+                        <div class="relative">
+                            <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 text-sm"></i>
+                            <input type="text" id="faqSearch" oninput="searchFAQ()" placeholder="আপনার প্রশ্ন লিখুন বা খুঁজুন (যেমন: ডেলিভারি, রিটার্ন...)" class="w-full pl-11 pr-4 py-3.5 bg-dark-950/90 border border-slate-700/80 rounded-xl text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 transition">
+                            <span id="searchResultCount" class="absolute right-4 top-1/2 -translate-y-1/2 text-[10px] font-bold text-emerald-400 hidden"></span>
+                        </div>
+                    </div>
+
+                    <!-- Quick Stats -->
+                    <div class="flex flex-wrap items-center gap-3 pt-1 text-[11px]">
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-950/60 border border-emerald-500/30 text-emerald-400 font-bold"><i class="fa-solid fa-circle-check"></i> ২৪/৭ সাপোর্ট</span>
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-gold-500/10 border border-gold-500/30 text-gold-400 font-bold"><i class="fa-solid fa-stopwatch"></i> গড়ে ৫ মিনিটে উত্তর</span>
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-950/60 border border-emerald-500/30 text-emerald-400 font-bold"><i class="fa-solid fa-comments"></i> ৫০+ সাধারণ প্রশ্ন</span>
+                    </div>
+                </div>
+
+                <!-- 3D Tilt Visual Card -->
+                <div class="lg:col-span-5 relative flex items-center justify-center">
+                    <div class="absolute inset-0 bg-gold-500/20 rounded-full blur-3xl pointer-events-none"></div>
+                    <div id="faqTiltCard" class="tilt-card glass-panel-glow rounded-3xl p-6 border border-gold-500/30 w-full relative group cursor-grab active:cursor-grabbing animate-float">
+                        <div class="flare-overlay absolute inset-0 rounded-3xl"></div>
+                        <div class="tilt-content relative">
+                            <div class="w-20 h-20 mx-auto rounded-3xl bg-gradient-to-tr from-gold-500 via-emerald-500 to-gold-400 p-1 mb-4">
+                                <div class="w-full h-full bg-dark-950 rounded-[20px] flex items-center justify-center text-gold-400 text-3xl">
+                                    <i class="fa-solid fa-headset"></i>
+                                </div>
+                            </div>
+                            <h3 class="text-center font-black text-lg text-white">উত্তর পান мгনিটে</h3>
+                            <p class="text-center text-[10px] font-bold text-emerald-400 tracking-widest uppercase mt-1">AURORA সাপোর্ট টিম</p>
+                            <div class="mt-5 pt-4 border-t border-slate-800/80 grid grid-cols-2 gap-3 text-center">
+                                <div>
+                                    <i class="fa-solid fa-phone text-emerald-400 text-lg"></i>
+                                    <p class="text-[10px] text-slate-400 mt-1">০১৮০০-১২২৩৩৪</p>
+                                </div>
+                                <div>
+                                    <i class="fa-brands fa-whatsapp text-gold-400 text-lg"></i>
+                                    <p class="text-[10px] text-slate-400 mt-1">WhatsApp সাপোর্ট</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CATEGORY FILTER TABS -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-3">
+                <button onclick="filterFAQ('all', this)" onmouseenter="playSound('hover')" class="faq-tab active-tab px-4 sm:px-5 py-2.5 rounded-2xl text-xs font-bold border transition bg-emerald-500 text-slate-950 border-emerald-500 shadow-lg shadow-emerald-500/20">
+                    <i class="fa-solid fa-border-all mr-1.5"></i> সব প্রশ্ন
+                </button>
+                <button onclick="filterFAQ('order', this)" onmouseenter="playSound('hover')" class="faq-tab px-4 sm:px-5 py-2.5 rounded-2xl text-xs font-bold border border-slate-800 bg-dark-900 text-slate-300 hover:border-emerald-500/60 hover:text-emerald-400 transition">
+                    <i class="fa-solid fa-bag-shopping mr-1.5"></i> অর্ডার
+                </button>
+                <button onclick="filterFAQ('delivery', this)" onmouseenter="playSound('hover')" class="faq-tab px-4 sm:px-5 py-2.5 rounded-2xl text-xs font-bold border border-slate-800 bg-dark-900 text-slate-300 hover:border-emerald-500/60 hover:text-emerald-400 transition">
+                    <i class="fa-solid fa-truck-fast mr-1.5"></i> ডেলিভারি
+                </button>
+                <button onclick="filterFAQ('payment', this)" onmouseenter="playSound('hover')" class="faq-tab px-4 sm:px-5 py-2.5 rounded-2xl text-xs font-bold border border-slate-800 bg-dark-900 text-slate-300 hover:border-emerald-500/60 hover:text-emerald-400 transition">
+                    <i class="fa-solid fa-credit-card mr-1.5"></i> পেমেন্ট
+                </button>
+                <button onclick="filterFAQ('return', this)" onmouseenter="playSound('hover')" class="faq-tab px-4 sm:px-5 py-2.5 rounded-2xl text-xs font-bold border border-slate-800 bg-dark-900 text-slate-300 hover:border-emerald-500/60 hover:text-emerald-400 transition">
+                    <i class="fa-solid fa-arrows-rotate mr-1.5"></i> রিটার্ন & ওয়ারেন্টি
+                </button>
+                <button onclick="filterFAQ('account', this)" onmouseenter="playSound('hover')" class="faq-tab px-4 sm:px-5 py-2.5 rounded-2xl text-xs font-bold border border-slate-800 bg-dark-900 text-slate-300 hover:border-emerald-500/60 hover:text-emerald-400 transition">
+                    <i class="fa-solid fa-circle-user mr-1.5"></i> অ্যাকাউন্ট
+                </button>
+            </div>
+        </section>
+
+        <!-- FAQ ACCORDION SECTION -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-10">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+                <!-- FAQ List Column -->
+                <div class="lg:col-span-8 space-y-4" id="faqContainer">
+
+                    <!-- ORDER FAQ -->
+                    <div class="faq-item glass-panel rounded-2xl border border-slate-800 transition-all duration-300 overflow-hidden" data-cat="order" data-keywords="অর্ডার order কেনা কিনবো কিভাবে order kivabe">
+                        <button onclick="toggleFAQ(this)" onmouseenter="playSound('hover')" class="w-full flex items-center justify-between gap-4 p-5 text-left">
+                            <span class="flex items-center gap-3 min-w-0">
+                                <span class="w-9 h-9 rounded-xl bg-emerald-950/60 border border-emerald-500/30 flex items-center justify-center text-emerald-400 text-sm shrink-0"><i class="fa-solid fa-bag-shopping"></i></span>
+                                <span class="font-bold text-white text-xs sm:text-sm">কিভাবে অর্ডার করবো?</span>
+                            </span>
+                            <i class="fa-solid fa-chevron-down faq-icon text-slate-400 text-xs shrink-0"></i>
+                        </button>
+                        <div class="faq-answer px-5">
+                            <div class="pb-5 pl-12 pr-2">
+                                <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">অর্ডার করা খুবই সহজ। পছন্দের প্রোডাক্টে ক্লিক করে "এখনই অর্ডার" বাটনে চাপ দিন, তারপর আপনার নাম, মোবাইল নম্বর ও ঠিকানা দিয়ে ফর্মটি সাবমিট করুন। ক্যাশ অন ডেলিভারি — তাই অগ্রিম টাকা দেওয়ার প্রয়োজন নেই। এছাড়া ফোন (০১৮০০-১২২৩৩৪) বা WhatsApp-এও অর্ডার করতে পারবেন।</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- DELIVERY FAQ -->
+                    <div class="faq-item glass-panel rounded-2xl border border-slate-800 transition-all duration-300 overflow-hidden" data-cat="delivery" data-keywords="ডেলিভারি delivery কতদিন কবে পাবো ডেলিভারি চার্জ">
+                        <button onclick="toggleFAQ(this)" onmouseenter="playSound('hover')" class="w-full flex items-center justify-between gap-4 p-5 text-left">
+                            <span class="flex items-center gap-3 min-w-0">
+                                <span class="w-9 h-9 rounded-xl bg-gold-500/10 border border-gold-500/30 flex items-center justify-center text-gold-400 text-sm shrink-0"><i class="fa-solid fa-truck-fast"></i></span>
+                                <span class="font-bold text-white text-xs sm:text-sm">ডেলিভারি পেতে কত দিন লাগে?</span>
+                            </span>
+                            <i class="fa-solid fa-chevron-down faq-icon text-slate-400 text-xs shrink-0"></i>
+                        </button>
+                        <div class="faq-answer px-5">
+                            <div class="pb-5 pl-12 pr-2">
+                                <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">ঢাকার ভেতরে সাধারণত ২৪ ঘণ্টা এবং ঢাকার বাইরে ২৪-৪৮ ঘণ্টার মধ্যে ডেলিভারি সম্পন্ন হয়। অর্ডার কনফার্ম হওয়ার পর আমাদের প্রতিনিধি আপনাকে কল করে সময় জানিয়ে দেবেন। ঢাকার ভেতরে ডেলিভারি চার্জ ৳৭০ এবং বাইরে ৳১৩০।</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- PAYMENT FAQ -->
+                    <div class="faq-item glass-panel rounded-2xl border border-slate-800 transition-all duration-300 overflow-hidden" data-cat="payment" data-keywords="পেমেন্ট payment ক্যাশ অন ডেলিভারি বিকাশ নগদ টাকা">
+                        <button onclick="toggleFAQ(this)" onmouseenter="playSound('hover')" class="w-full flex items-center justify-between gap-4 p-5 text-left">
+                            <span class="flex items-center gap-3 min-w-0">
+                                <span class="w-9 h-9 rounded-xl bg-emerald-950/60 border border-emerald-500/30 flex items-center justify-center text-emerald-400 text-sm shrink-0"><i class="fa-solid fa-credit-card"></i></span>
+                                <span class="font-bold text-white text-xs sm:text-sm">পেমেন্টের কী কী অপশন আছে?</span>
+                            </span>
+                            <i class="fa-solid fa-chevron-down faq-icon text-slate-400 text-xs shrink-0"></i>
+                        </button>
+                        <div class="faq-answer px-5">
+                            <div class="pb-5 pl-12 pr-2">
+                                <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">আমরা মূলত ক্যাশ অন ডেলিভারি (COD) সুবিধা দিই — পণ্য হাতে পেয়ে দেখে-বুঝে টাকা দিতে পারবেন। এছাড়াও চাইলে bKash, Nagad বা Rocket-এর মাধ্যমে অগ্রিম পেমেন্টও করতে পারেন। অগ্রিম পেমেন্টে কিছু ক্ষেত্রে বিশেষ ডিসকাউন্টও পাওয়া যায়।</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- RETURN FAQ -->
+                    <div class="faq-item glass-panel rounded-2xl border border-slate-800 transition-all duration-300 overflow-hidden" data-cat="return" data-keywords="রিটার্ন return ফেরত বদল exchange ওয়ারেন্টি warranty গ্যারান্টি">
+                        <button onclick="toggleFAQ(this)" onmouseenter="playSound('hover')" class="w-full flex items-center justify-between gap-4 p-5 text-left">
+                            <span class="flex items-center gap-3 min-w-0">
+                                <span class="w-9 h-9 rounded-xl bg-gold-500/10 border border-gold-500/30 flex items-center justify-center text-gold-400 text-sm shrink-0"><i class="fa-solid fa-arrows-rotate"></i></span>
+                                <span class="font-bold text-white text-xs sm:text-sm">পণ্য রিটার্ন বা এক্সচেঞ্জ করা যাবে?</span>
+                            </span>
+                            <i class="fa-solid fa-chevron-down faq-icon text-slate-400 text-xs shrink-0"></i>
+                        </button>
+                        <div class="faq-answer px-5">
+                            <div class="pb-5 pl-12 pr-2">
+                                <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">হ্যাঁ, পণ্য পাওয়ার ৭ দিনের মধ্যে রিটার্ন বা এক্সচেঞ্জ করা যাবে, যদি পণ্যটি অক্ষত থাকে এবং এর সাথে দেওয়া সবকিছু (বক্স, এক্সেসরিজ, ওয়ারেন্টি কার্ড) অটুট থাকে। ড্যামেজ বা ভুল পণ্য পেলে সাথে সাথে আমাদের হটলাইনে জানান — আমরা সম্পূর্ণ দায়িত্ব নেবো।</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- WARRANTY FAQ -->
+                    <div class="faq-item glass-panel rounded-2xl border border-slate-800 transition-all duration-300 overflow-hidden" data-cat="return" data-keywords="ওয়ারেন্টি warranty গ্যারান্টি কতদিন মেয়াদ">
+                        <button onclick="toggleFAQ(this)" onmouseenter="playSound('hover')" class="w-full flex items-center justify-between gap-4 p-5 text-left">
+                            <span class="flex items-center gap-3 min-w-0">
+                                <span class="w-9 h-9 rounded-xl bg-emerald-950/60 border border-emerald-500/30 flex items-center justify-center text-emerald-400 text-sm shrink-0"><i class="fa-solid fa-shield-halved"></i></span>
+                                <span class="font-bold text-white text-xs sm:text-sm">প্রোডাক্টের ওয়ারেন্টি কতদিনের?</span>
+                            </span>
+                            <i class="fa-solid fa-chevron-down faq-icon text-slate-400 text-xs shrink-0"></i>
+                        </button>
+                        <div class="faq-answer px-5">
+                            <div class="pb-5 pl-12 pr-2">
+                                <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">প্রতিটি প্রোডাক্টের সাথে ব্র্যান্ড অনুযায়ী ৩ থেকে ১২ মাসের অফিশিয়াল ওয়ারেন্টি দেওয়া হয়। ওয়ারেন্টির বিস্তারিত মেয়াদ প্রোডাক্ট পেজে উল্লেখ থাকে। ওয়ারেন্টি সমস্যায় আমাদের সাপোর্ট টিম সম্পূর্ণ সহায়তা করে থাকে।</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ORDER TRACK FAQ -->
+                    <div class="faq-item glass-panel rounded-2xl border border-slate-800 transition-all duration-300 overflow-hidden" data-cat="order" data-keywords="ট্র্যাক track অর্ডার কোথায় ট্র্যাকিং কনফার্ম">
+                        <button onclick="toggleFAQ(this)" onmouseenter="playSound('hover')" class="w-full flex items-center justify-between gap-4 p-5 text-left">
+                            <span class="flex items-center gap-3 min-w-0">
+                                <span class="w-9 h-9 rounded-xl bg-gold-500/10 border border-gold-500/30 flex items-center justify-center text-gold-400 text-sm shrink-0"><i class="fa-solid fa-location-crosshairs"></i></span>
+                                <span class="font-bold text-white text-xs sm:text-sm">অর্ডার ট্র্যাক করবো কিভাবে?</span>
+                            </span>
+                            <i class="fa-solid fa-chevron-down faq-icon text-slate-400 text-xs shrink-0"></i>
+                        </button>
+                        <div class="faq-answer px-5">
+                            <div class="pb-5 pl-12 pr-2">
+                                <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">অর্ডার কনফার্ম হওয়ার পর আমাদের কাস্টমার সার্ভিস টিম আপনার মোবাইল নম্বরে কল করে অর্ডারটি নিশ্চিত করবে। এরপর ডেলিভারির সময় হলে ডেলিভারি ম্যান আপনাকে ফোন করবেন। অর্ডারের সর্বশেষ অবস্থা জানতে সরাসরি হটলাইন ০১৮০০-১২২৩৩৪-এ কল করতে পারেন।</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ACCOUNT FAQ -->
+                    <div class="faq-item glass-panel rounded-2xl border border-slate-800 transition-all duration-300 overflow-hidden" data-cat="account" data-keywords="অ্যাকাউন্ট account রেজিস্টার লগইন প্রোফাইল">
+                        <button onclick="toggleFAQ(this)" onmouseenter="playSound('hover')" class="w-full flex items-center justify-between gap-4 p-5 text-left">
+                            <span class="flex items-center gap-3 min-w-0">
+                                <span class="w-9 h-9 rounded-xl bg-emerald-950/60 border border-emerald-500/30 flex items-center justify-center text-emerald-400 text-sm shrink-0"><i class="fa-solid fa-circle-user"></i></span>
+                                <span class="font-bold text-white text-xs sm:text-sm">অ্যাকাউন্ট খোলা কি বাধ্যতামূলক?</span>
+                            </span>
+                            <i class="fa-solid fa-chevron-down faq-icon text-slate-400 text-xs shrink-0"></i>
+                        </button>
+                        <div class="faq-answer px-5">
+                            <div class="pb-5 pl-12 pr-2">
+                                <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">না, অ্যাকাউন্ট না খুলেও অর্ডার করতে পারবেন। তবে অ্যাকাউন্ট থাকলে অর্ডার হিস্ট্রি, উইশলিস্ট এবং ভবিষ্যতে দ্রুত অর্ডার সুবিধা পাবেন। অ্যাকাউন্ট তৈরি সম্পূর্ণ ফ্রি এবং সহজ।</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- DELIVERY 2 FAQ -->
+                    <div class="faq-item glass-panel rounded-2xl border border-slate-800 transition-all duration-300 overflow-hidden" data-cat="delivery" data-keywords="চার্জ delivery charge ডেলিভারি খরচ কত">
+                        <button onclick="toggleFAQ(this)" onmouseenter="playSound('hover')" class="w-full flex items-center justify-between gap-4 p-5 text-left">
+                            <span class="flex items-center gap-3 min-w-0">
+                                <span class="w-9 h-9 rounded-xl bg-gold-500/10 border border-gold-500/30 flex items-center justify-center text-gold-400 text-sm shrink-0"><i class="fa-solid fa-hand-holding-dollar"></i></span>
+                                <span class="font-bold text-white text-xs sm:text-sm">ডেলিভারি চার্জ কত?</span>
+                            </span>
+                            <i class="fa-solid fa-chevron-down faq-icon text-slate-400 text-xs shrink-0"></i>
+                        </button>
+                        <div class="faq-answer px-5">
+                            <div class="pb-5 pl-12 pr-2">
+                                <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">ঢাকার ভেতরে ডেলিভারি চার্জ ৳৭০ এবং ঢাকার বাইরে ৳১৩০। মাঝেমধ্যে আমরা সারাদেশে ফ্রি ডেলিভারি অফারও দিয়ে থাকি — সেই সময় অর্ডার করলে ডেলিভারি চার্জ একদম ফ্রি!</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- PAYMENT 2 FAQ -->
+                    <div class="faq-item glass-panel rounded-2xl border border-slate-800 transition-all duration-300 overflow-hidden" data-cat="payment" data-keywords="পেমেন্ট payment অগ্রিম advance ক্যাশ অন ডেলিভারি cod নিরাপদ">
+                        <button onclick="toggleFAQ(this)" onmouseenter="playSound('hover')" class="w-full flex items-center justify-between gap-4 p-5 text-left">
+                            <span class="flex items-center gap-3 min-w-0">
+                                <span class="w-9 h-9 rounded-xl bg-emerald-950/60 border border-emerald-500/30 flex items-center justify-center text-emerald-400 text-sm shrink-0"><i class="fa-solid fa-lock"></i></span>
+                                <span class="font-bold text-white text-xs sm:text-sm">ক্যাশ অন ডেলিভারি কি নিরাপদ?</span>
+                            </span>
+                            <i class="fa-solid fa-chevron-down faq-icon text-slate-400 text-xs shrink-0"></i>
+                        </button>
+                        <div class="faq-answer px-5">
+                            <div class="pb-5 pl-12 pr-2">
+                                <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">অবশ্যই নিরাপদ। ক্যাশ অন ডেলিভারিতে আপনি পণ্য হাতে পাওয়ার পর, দেখে-বুঝে তারপর টাকা দিবেন। কোনো অগ্রিম টাকা দিতে হবে না। এটি সবচেয়ে নিরাপদ ও গ্রাহক-বান্ধব পদ্ধতি।</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- RETURN 2 FAQ -->
+                    <div class="faq-item glass-panel rounded-2xl border border-slate-800 transition-all duration-300 overflow-hidden" data-cat="return" data-keywords="ড্যামেজ damage ভাঙা নষ্ট ক্ষতি ভুল প্রোডাক্ট">
+                        <button onclick="toggleFAQ(this)" onmouseenter="playSound('hover')" class="w-full flex items-center justify-between gap-4 p-5 text-left">
+                            <span class="flex items-center gap-3 min-w-0">
+                                <span class="w-9 h-9 rounded-xl bg-gold-500/10 border border-gold-500/30 flex items-center justify-center text-gold-400 text-sm shrink-0"><i class="fa-solid fa-triangle-exclamation"></i></span>
+                                <span class="font-bold text-white text-xs sm:text-sm">ড্যামেজ বা ভুল পণ্য এলে কী করবো?</span>
+                            </span>
+                            <i class="fa-solid fa-chevron-down faq-icon text-slate-400 text-xs shrink-0"></i>
+                        </button>
+                        <div class="faq-answer px-5">
+                            <div class="pb-5 pl-12 pr-2">
+                                <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">ডেলিভারি ম্যানের সামনেই পণ্য খুলে চেক করুন। কোনো ড্যামেজ বা ভুল পণ্য পেলে সাথে সাথে তা ফেরত দিন এবং আমাদের হটলাইনে জানান। আমরা সম্পূর্ণ দায়িত্ব নিয়ে দ্রুত রিপ্লেসমেন্ট বা রিফান্ড ব্যবস্থা করবো।</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- No Result Message -->
+                    <div id="noFaqResult" class="hidden glass-panel rounded-2xl border border-slate-800 p-8 text-center">
+                        <i class="fa-solid fa-magnifying-glass text-3xl text-slate-600 mb-3"></i>
+                        <p class="text-sm font-bold text-white">কোনো প্রশ্ন খুঁজে পাওয়া যায়নি!</p>
+                        <p class="text-xs text-slate-500 mt-1">অন্য কীওয়ার্ড দিয়ে চেষ্টা করুন অথবা সরাসরি সাপোর্টে যোগাযোগ করুন।</p>
+                    </div>
+
+                </div>
+
+                <!-- Sidebar Column -->
+                <aside class="lg:col-span-4 space-y-5 lg:sticky lg:top-6">
+
+                    <!-- Help Card -->
+                    <div class="glass-panel-glow rounded-2xl p-5 border border-emerald-500/40 relative overflow-hidden">
+                        <div class="absolute top-[-30px] right-[-30px] w-32 h-32 bg-emerald-500/20 rounded-full blur-3xl pointer-events-none"></div>
+                        <div class="relative">
+                            <div class="w-12 h-12 rounded-2xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 text-xl mb-3 animate-float">
+                                <i class="fa-solid fa-headset"></i>
+                            </div>
+                            <h4 class="font-bold text-white text-sm mb-1">উত্তর পাননি?</h4>
+                            <p class="text-[11px] text-slate-400 leading-relaxed mb-4">আমাদের সাপোর্ট টিম ২৪/৭ আপনার সেবায় প্রস্তুত। সরাসরি কল করুন অথবা WhatsApp-এ মেসেজ দিন।</p>
+                            <a href="tel:01800122334" onmouseenter="playSound('hover')" class="magnetic-btn flex items-center justify-center gap-2 w-full py-3 bg-gradient-to-r from-emerald-500 to-teal-600 text-slate-950 font-black text-xs rounded-xl shadow-lg shadow-emerald-500/20 mb-2">
+                                <i class="fa-solid fa-phone"></i> ০১৮০০-১২২৩৩৪
+                            </a>
+                            <a href="https://wa.me/8801800122334" target="_blank" rel="noopener noreferrer" onmouseenter="playSound('hover')" class="flex items-center justify-center gap-2 w-full py-3 bg-dark-950 border border-emerald-500/40 text-emerald-400 font-bold text-xs rounded-xl hover:bg-emerald-500/10 transition">
+                                <i class="fa-brands fa-whatsapp text-base"></i> WhatsApp সাপোর্ট
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Quick Links -->
+                    <div class="glass-panel rounded-2xl p-5 border border-slate-800">
+                        <h4 class="font-bold text-white text-sm mb-3 flex items-center gap-2"><i class="fa-solid fa-bolt text-gold-400 text-xs"></i> দ্রুত লিঙ্ক</h4>
+                        <ul class="space-y-2.5 text-xs">
+                            <li><a href="#" onmouseenter="playSound('hover')" class="flex items-center justify-between text-slate-400 hover:text-emerald-400 transition group"><span>অর্ডার ট্র্যাকিং</span><i class="fa-solid fa-chevron-right text-[9px] group-hover:translate-x-1 transition"></i></a></li>
+                            <li><a href="#" onmouseenter="playSound('hover')" class="flex items-center justify-between text-slate-400 hover:text-emerald-400 transition group"><span>রিটার্ন পলিসি</span><i class="fa-solid fa-chevron-right text-[9px] group-hover:translate-x-1 transition"></i></a></li>
+                            <li><a href="#" onmouseenter="playSound('hover')" class="flex items-center justify-between text-slate-400 hover:text-emerald-400 transition group"><span>শিপিং নির্দেশিকা</span><i class="fa-solid fa-chevron-right text-[9px] group-hover:translate-x-1 transition"></i></a></li>
+                            <li><a href="#" onmouseenter="playSound('hover')" class="flex items-center justify-between text-slate-400 hover:text-emerald-400 transition group"><span>প্রাইভেসি পলিসি</span><i class="fa-solid fa-chevron-right text-[9px] group-hover:translate-x-1 transition"></i></a></li>
+                            <li><a href="#" onmouseenter="playSound('hover')" class="flex items-center justify-between text-slate-400 hover:text-emerald-400 transition group"><span>যোগাযোগ</span><i class="fa-solid fa-chevron-right text-[9px] group-hover:translate-x-1 transition"></i></a></li>
+                        </ul>
+                    </div>
+
+                    <!-- Trust Badges -->
+                    <div class="glass-panel rounded-2xl p-5 border border-slate-800 space-y-3">
+                        <h4 class="font-bold text-white text-sm mb-1 flex items-center gap-2"><i class="fa-solid fa-shield-halved text-emerald-400 text-xs"></i> কেন আমাদের বিশ্বাস করবেন?</h4>
+                        <div class="flex items-start gap-3">
+                            <i class="fa-solid fa-circle-check text-emerald-400 text-xs mt-1"></i>
+                            <span class="text-[11px] text-slate-400 leading-relaxed">১০০% অরিজিনাল প্রোডাক্ট ও অফিশিয়াল ওয়ারেন্টি</span>
+                        </div>
+                        <div class="flex items-start gap-3">
+                            <i class="fa-solid fa-circle-check text-emerald-400 text-xs mt-1"></i>
+                            <span class="text-[11px] text-slate-400 leading-relaxed">ক্যাশ অন ডেলিভারি — পণ্য দেখে টাকা দিন</span>
+                        </div>
+                        <div class="flex items-start gap-3">
+                            <i class="fa-solid fa-circle-check text-emerald-400 text-xs mt-1"></i>
+                            <span class="text-[11px] text-slate-400 leading-relaxed">৫০ হাজার+ খুশি গ্রাহকের আস্থা</span>
+                        </div>
+                    </div>
+
+                </aside>
+            </div>
+        </section>
+
+        <!-- CTA SECTION -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-14 pb-20">
+            <div class="glass-panel-glow rounded-3xl p-8 sm:p-12 border border-gold-500/40 text-center relative overflow-hidden">
+                <div class="absolute top-[-50px] left-[-50px] w-48 h-48 bg-gold-500/20 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="absolute bottom-[-50px] right-[-50px] w-48 h-48 bg-emerald-500/20 rounded-full blur-3xl pointer-events-none"></div>
+
+                <div class="relative z-10">
+                    <div class="w-16 h-16 mx-auto rounded-2xl bg-gold-500/20 border border-gold-500/40 flex items-center justify-center text-gold-400 text-2xl mb-5 animate-float">
+                        <i class="fa-solid fa-comments"></i>
+                    </div>
+                    <h2 class="text-2xl sm:text-4xl font-black text-white mb-3">আরও কিছু জানতে চান?</h2>
+                    <p class="text-xs sm:text-sm text-slate-400 max-w-xl mx-auto mb-6">
+                        আমাদের সাপোর্ট টিম সবসময় আপনার পাশে। যেকোনো প্রশ্ন, পরামর্শ কিংবা অভিযোগে সরাসরি আমাদের সাথে যোগাযোগ করুন — আমরা দ্রুততম সময়ে সাড়া দেবো।
+                    </p>
+                    <div class="flex flex-wrap items-center justify-center gap-4">
+                        <a href="https://wa.me/8801800122334" target="_blank" rel="noopener noreferrer" onclick="playSound('click')" class="magnetic-btn inline-flex items-center gap-2 py-4 px-8 bg-gradient-to-r from-emerald-500 via-teal-500 to-gold-500 text-slate-950 font-black text-sm rounded-2xl shadow-xl shadow-emerald-500/20 hover:scale-[1.02] transition transform">
+                            <i class="fa-brands fa-whatsapp"></i> WhatsApp-এ মেসেজ দিন
+                        </a>
+                        <a href="tel:01800122334" onmouseenter="playSound('hover')" class="inline-flex items-center gap-2 py-4 px-8 bg-dark-950 border border-emerald-500/40 text-emerald-400 font-bold text-sm rounded-2xl hover:bg-emerald-500/10 transition">
+                            <i class="fa-solid fa-phone"></i> কল করুন
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+    <!-- ==================== END MAIN CONTENT ==================== -->
+
+    <!-- CORE JAVASCRIPT & TACTILE INTERACTION ENGINES -->
+    <script>
+        // 1. Fluid Custom Canvas Cursor / Particle Trail
+        const canvas = document.getElementById('cursorCanvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        window.addEventListener('mousemove', (e) => {
+            for (let i = 0; i < 2; i++) {
+                particles.push({
+                    x: e.clientX,
+                    y: e.clientY,
+                    size: Math.random() * 4 + 1,
+                    color: Math.random() > 0.5 ? '#10b981' : '#f59e0b',
+                    alpha: 1,
+                    vx: (Math.random() - 0.5) * 1.5,
+                    vy: (Math.random() - 0.5) * 1.5
+                });
+            }
+        });
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach((p, index) => {
+                p.x += p.vx;
+                p.y += p.vy;
+                p.alpha -= 0.025;
+
+                ctx.save();
+                ctx.globalAlpha = p.alpha;
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+
+                if (p.alpha <= 0) particles.splice(index, 1);
+            });
+            requestAnimationFrame(animateParticles);
+        }
+        animateParticles();
+
+        // 2. Interactive 3D Perspective Tilt for Cards
+        function initTiltCards() {
+            const cards = document.querySelectorAll('.tilt-card');
+            cards.forEach(card => {
+                card.addEventListener('mousemove', (e) => {
+                    const rect = card.getBoundingClientRect();
+                    const x = e.clientX - rect.left;
+                    const y = e.clientY - rect.top;
+                    const centerX = rect.width / 2;
+                    const centerY = rect.height / 2;
+
+                    const rotateX = ((y - centerY) / centerY) * -12;
+                    const rotateY = ((x - centerX) / centerX) * 12;
+
+                    card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.02, 1.02, 1.02)`;
+
+                    const flare = card.querySelector('.flare-overlay');
+                    if (flare) {
+                        flare.style.setProperty('--x', `${(x / rect.width) * 100}%`);
+                        flare.style.setProperty('--y', `${(y / rect.height) * 100}%`);
+                    }
+                });
+
+                card.addEventListener('mouseleave', () => {
+                    card.style.transform = `perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)`;
+                });
+            });
+        }
+
+        // 3. Magnetic UI Buttons Movement
+        function initMagneticButtons() {
+            const btns = document.querySelectorAll('.magnetic-btn');
+            btns.forEach(btn => {
+                btn.addEventListener('mousemove', (e) => {
+                    const rect = btn.getBoundingClientRect();
+                    const x = e.clientX - rect.left - rect.width / 2;
+                    const y = e.clientY - rect.top - rect.height / 2;
+                    btn.style.transform = `translate(${x * 0.25}px, ${y * 0.25}px)`;
+                });
+
+                btn.addEventListener('mouseleave', () => {
+                    btn.style.transform = `translate(0px, 0px)`;
+                });
+            });
+        }
+
+        // 4. Alive Touch Wave Ripple Click Effect
+        window.addEventListener('click', (e) => {
+            playSound('pop');
+            const ripple = document.createElement('div');
+            ripple.className = 'click-ripple';
+            ripple.style.left = `${e.clientX - 20}px`;
+            ripple.style.top = `${e.clientY - 20}px`;
+            ripple.style.width = '40px';
+            ripple.style.height = '40px';
+            document.body.appendChild(ripple);
+
+            setTimeout(() => {
+                ripple.remove();
+            }, 600);
+        });
+
+        // 5. FAQ Accordion Toggle
+        function toggleFAQ(button) {
+            playSound('click');
+            const item = button.closest('.faq-item');
+            const isOpen = item.classList.contains('open');
+
+            // Close all other items (accordion style)
+            document.querySelectorAll('.faq-item').forEach(i => {
+                i.classList.remove('open');
+            });
+
+            // Toggle current
+            if (!isOpen) {
+                item.classList.add('open');
+            }
+        }
+
+        // 6. FAQ Category Filter
+        function filterFAQ(cat, btn) {
+            playSound('click');
+            // Update active tab styling
+            document.querySelectorAll('.faq-tab').forEach(tab => {
+                tab.classList.remove('active-tab', 'bg-emerald-500', 'text-slate-950', 'border-emerald-500', 'shadow-lg', 'shadow-emerald-500/20');
+                tab.classList.add('border-slate-800', 'bg-dark-900', 'text-slate-300');
+            });
+            btn.classList.add('active-tab', 'bg-emerald-500', 'text-slate-950', 'border-emerald-500', 'shadow-lg', 'shadow-emerald-500/20');
+            btn.classList.remove('border-slate-800', 'bg-dark-900', 'text-slate-300');
+
+            // Filter items
+            const items = document.querySelectorAll('.faq-item');
+            let visibleCount = 0;
+            items.forEach(item => {
+                const itemCat = item.getAttribute('data-cat');
+                if (cat === 'all' || itemCat === cat) {
+                    item.style.display = '';
+                    visibleCount++;
+                } else {
+                    item.style.display = 'none';
+                    item.classList.remove('open');
+                }
+            });
+
+            // Show/hide no result
+            document.getElementById('noFaqResult').classList.toggle('hidden', visibleCount > 0);
+        }
+
+        // 7. FAQ Live Search
+        function searchFAQ() {
+            const query = document.getElementById('faqSearch').value.toLowerCase().trim();
+            const items = document.querySelectorAll('.faq-item');
+            const resultCount = document.getElementById('searchResultCount');
+            const noResult = document.getElementById('noFaqResult');
+            let visibleCount = 0;
+
+            items.forEach(item => {
+                const text = item.textContent.toLowerCase();
+                const keywords = (item.getAttribute('data-keywords') || '').toLowerCase();
+                if (query === '' || text.includes(query) || keywords.includes(query)) {
+                    item.style.display = '';
+                    visibleCount++;
+                } else {
+                    item.style.display = 'none';
+                    item.classList.remove('open');
+                }
+            });
+
+            // Update result count
+            if (query !== '') {
+                resultCount.classList.remove('hidden');
+                resultCount.textContent = `${visibleCount}টি ফলাফল`;
+            } else {
+                resultCount.classList.add('hidden');
+            }
+
+            noResult.classList.toggle('hidden', visibleCount > 0);
+
+            // Auto-open if only one result
+            if (visibleCount === 1 && query !== '') {
+                const single = document.querySelector('.faq-item[style=""]');
+                if (single && !single.classList.contains('open')) {
+                    single.classList.add('open');
+                }
+            }
+        }
+
+        // Initialize Controls
+        window.onload = function() {
+            initTiltCards();
+            initMagneticButtons();
+
+            // Auto-open first FAQ item on load
+            const firstFAQ = document.querySelector('.faq-item');
+            if (firstFAQ) firstFAQ.classList.add('open');
+        };
+    </script>
+</body>
+</html>

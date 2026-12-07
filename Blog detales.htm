@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="bn" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AURORA CyberWatch Pro X: ২০২৬ সালের সেরা স্মার্টওয়াচ? | AURORA CYBER</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&family=Orbitron:wght@600;700;800;900&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        emerald: { 950: '#022c22', 900: '#064e3b', 800: '#065f46', 500: '#10b981', 400: '#34d399' },
+                        gold: { 400: '#fbbf24', 500: '#f59e0b', 600: '#d97706' },
+                        dark: { 950: '#050a0f', 900: '#0f172a', 800: '#1e293b', 700: '#334155' }
+                    },
+                    fontFamily: { sans: ['Hind Siliguri', 'sans-serif'], tech: ['Orbitron', 'sans-serif'] },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'float': 'float 4s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        float: { '0%, 100%': { transform: 'translateY(0px)' }, '50%': { transform: 'translateY(-12px)' } }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        html, body { background-color: #050a0f; color: #f8fafc; }
+        body { font-family: 'Hind Siliguri', sans-serif; overflow-x: hidden; background-color: #050a0f; }
+
+        .glass-panel { background: rgba(15, 23, 42, 0.92); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(255, 255, 255, 0.08); }
+        .glass-panel-glow { background: rgba(15, 23, 42, 0.96); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(16, 185, 129, 0.3); box-shadow: 0 0 30px rgba(16, 185, 129, 0.15); }
+        .text-gradient-gold { background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 50%, #10b981 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+        .tilt-card { transform-style: preserve-3d; perspective: 1000px; transition: transform 0.15s ease-out, box-shadow 0.15s ease-out; will-change: transform; }
+        .tilt-content { transform: translateZ(30px); }
+        .flare-overlay { pointer-events: none; background: radial-gradient(circle at var(--x, 50%) var(--y, 50%), rgba(255, 255, 255, 0.12) 0%, transparent 60%); }
+
+        .click-ripple { position: absolute; border-radius: 50%; background: rgba(16, 185, 129, 0.4); transform: scale(0); animation: ripple-animation 0.6s linear; pointer-events: none; }
+        @keyframes ripple-animation { to { transform: scale(4); opacity: 0; } }
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #050a0f; }
+        ::-webkit-scrollbar-thumb { background: #10b981; border-radius: 3px; }
+
+        #cursorCanvas { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 9999; }
+        #readingProgress { position: fixed; top: 0; left: 0; height: 3px; background: linear-gradient(90deg, #10b981, #f59e0b); z-index: 10000; width: 0%; transition: width 0.1s linear; }
+
+        /* ===== BLOG CONTENT TYPOGRAPHY ===== */
+        .article-content p {
+            color: #cbd5e1;
+            line-height: 1.9;
+            font-size: 0.95rem;
+            margin-bottom: 1.25rem;
+        }
+        .article-content h2 {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #f8fafc;
+            margin-top: 2rem;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid #1e293b;
+        }
+        .article-content h3 {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: #f8fafc;
+            margin-top: 1.5rem;
+            margin-bottom: 0.75rem;
+        }
+        .article-content ul {
+            list-style-type: none;
+            padding-left: 0;
+            margin-bottom: 1.25rem;
+        }
+        .article-content ul li {
+            position: relative;
+            padding-left: 1.75rem;
+            margin-bottom: 0.6rem;
+            color: #cbd5e1;
+            font-size: 0.95rem;
+            line-height: 1.7;
+        }
+        .article-content ul li::before {
+            content: '\f00c';
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+            position: absolute;
+            left: 0;
+            top: 0.2rem;
+            color: #10b981;
+            font-size: 0.75rem;
+        }
+        .article-content blockquote {
+            border-left: 4px solid #f59e0b;
+            background: rgba(15, 23, 42, 0.6);
+            padding: 1rem 1.25rem;
+            border-radius: 0 0.75rem 0.75rem 0;
+            font-style: italic;
+            color: #94a3b8;
+            margin: 1.5rem 0;
+            font-size: 0.95rem;
+        }
+        .article-content strong {
+            color: #f8fafc;
+            font-weight: 700;
+        }
+        .article-content img {
+            border-radius: 1rem;
+            margin: 1.5rem 0;
+            border: 1px solid #1e293b;
+        }
+
+        /* Floating share sidebar */
+        .floating-share {
+            position: sticky;
+            top: 6rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        /* TOC active state */
+        .toc-link.active {
+            color: #34d399;
+            background: rgba(16, 185, 129, 0.12);
+            border-left-color: #10b981;
+            font-weight: 700;
+        }
+        .toc-link {
+            border-left: 2px solid transparent;
+            transition: all 0.25s ease;
+        }
+
+        /* Read progress indicator */
+        .read-progress-circle {
+            transform: rotate(-90deg);
+        }
+        .read-progress-circle circle {
+            transition: stroke-dashoffset 0.1s linear;
+        }
+
+        /* Comment input */
+        .comment-input {
+            transition: all 0.3s ease;
+        }
+        .comment-input:focus {
+            border-color: #10b981;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
+        }
+
+        /* Modal backdrop */
+        .modal-backdrop { backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+
+        /* Success pop */
+        .success-pop { animation: successPop 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        @keyframes successPop { from { opacity: 0; transform: scale(0.8); } to { opacity: 1; transform: scale(1); } }
+
+        /* Toast */
+        .toast { animation: toastIn 0.35s cubic-bezier(0.4, 0, 0.2, 1); }
+        @keyframes toastIn { from { opacity: 0; transform: translateX(100px); } to { opacity: 1; transform: translateX(0); } }
+        .toast-out { animation: toastOut 0.35s ease forwards; }
+        @keyframes toastOut { to { opacity: 0; transform: translateX(100px); } }
+
+        /* Scroll to top */
+        .scroll-top-btn {
+            transition: all 0.3s ease;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(10px);
+        }
+        .scroll-top-btn.show {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        /* Line clamp */
+        .line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    </style>
+</head>
+<body class="selection:bg-emerald-500 selection:text-slate-950 relative">
+
+    <div id="readingProgress"></div>
+    <canvas id="cursorCanvas"></canvas>
+
+    <script>
+        let soundOn = true;
+        let audioCtx = null;
+        try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { audioCtx = null; }
+
+        function playSound(type) {
+            if (!soundOn || !audioCtx) return;
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain); gain.connect(audioCtx.destination);
+
+            if (type === 'hover') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(320, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(640, audioCtx.currentTime + 0.04);
+                gain.gain.setValueAtTime(0.015, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.04);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.04);
+            } else if (type === 'click') {
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(650, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(220, audioCtx.currentTime + 0.06);
+                gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.06);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.06);
+            } else if (type === 'win') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(440, audioCtx.currentTime);
+                osc.frequency.setValueAtTime(660, audioCtx.currentTime + 0.1);
+                osc.frequency.setValueAtTime(880, audioCtx.currentTime + 0.2);
+                gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.4);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.4);
+            } else if (type === 'pop') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(800, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(1200, audioCtx.currentTime + 0.05);
+                gain.gain.setValueAtTime(0.03, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.05);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.05);
+            } else if (type === 'error') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(200, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(100, audioCtx.currentTime + 0.15);
+                gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.15);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.15);
+            }
+        }
+    </script>
+
+    <div class="fixed top-[-100px] left-[-100px] w-[500px] h-[500px] bg-emerald-600/10 rounded-full blur-[150px] pointer-events-none z-0"></div>
+    <div class="fixed top-1/2 right-[-100px] w-[550px] h-[550px] bg-gold-500/10 rounded-full blur-[170px] pointer-events-none z-0"></div>
+
+    <!-- ==================== MAIN CONTENT: BLOG DETAILS ==================== -->
+    <main class="relative z-10">
+
+        <!-- HERO HEADER -->
+        <section class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-6 relative">
+            <!-- Breadcrumb -->
+            <nav class="flex items-center justify-center gap-2 text-[11px] text-slate-500 mb-6">
+                <a href="#" onmouseenter="playSound('hover')" class="hover:text-emerald-400 transition"><i class="fa-solid fa-house mr-1"></i>হোম</a>
+                <i class="fa-solid fa-chevron-right text-[8px]"></i>
+                <a href="#" onmouseenter="playSound('hover')" class="hover:text-emerald-400 transition">ব্লগ</a>
+                <i class="fa-solid fa-chevron-right text-[8px]"></i>
+                <span class="text-emerald-400 truncate">গ্যাজেট রিভিউ</span>
+            </nav>
+
+            <!-- Category & Date -->
+            <div class="flex items-center justify-center gap-3 mb-4">
+                <span class="px-3 py-1 rounded-full bg-gold-500/20 border border-gold-500/40 text-gold-400 text-[10px] font-bold">
+                    <i class="fa-solid fa-star mr-1"></i> গ্যাজেট রিভিউ
+                </span>
+                <span class="text-[11px] text-slate-500"><i class="fa-solid fa-calendar mr-1"></i> ১৫ জানুয়ারি, ২০২৬</span>
+                <span class="text-[11px] text-slate-500"><i class="fa-solid fa-clock mr-1"></i> ৮ মিনিট পড়া</span>
+            </div>
+
+            <!-- Title -->
+            <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black text-white text-center leading-tight mb-6">
+                AURORA CyberWatch Pro X: <br>
+                <span class="text-gradient-gold">২০২৬ সালের সেরা স্মার্টওয়াচ?</span>
+            </h1>
+
+            <!-- Author Info -->
+            <div class="flex items-center justify-center gap-4 mb-8">
+                <div class="flex items-center gap-2">
+                    <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-emerald-500 to-gold-500 flex items-center justify-center text-slate-950 font-black text-sm">
+                        ত
+                    </div>
+                    <div class="text-left">
+                        <p class="text-xs font-bold text-white">তানভীর আহমেদ</p>
+                        <p class="text-[10px] text-slate-500">টেক এডিটর</p>
+                    </div>
+                </div>
+                <div class="w-px h-8 bg-slate-800"></div>
+                <div class="flex items-center gap-1.5 text-[10px] text-slate-400">
+                    <i class="fa-solid fa-eye text-emerald-400"></i> ১,২৪০ ভিউ
+                </div>
+                <div class="flex items-center gap-1.5 text-[10px] text-slate-400">
+                    <i class="fa-solid fa-comments text-gold-400"></i> ১৮ কমেন্ট
+                </div>
+            </div>
+
+            <!-- Featured Image -->
+            <div class="relative rounded-3xl overflow-hidden border border-slate-800 shadow-2xl">
+                <img src="https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=1200&q=80" alt="AURORA CyberWatch Pro X" class="w-full h-64 sm:h-96 object-cover">
+                <div class="absolute inset-0 bg-gradient-to-t from-dark-950/80 to-transparent"></div>
+                <div class="absolute bottom-4 left-4 right-4">
+                    <p class="text-[10px] text-slate-300 italic bg-dark-950/60 backdrop-blur-md inline-block px-3 py-1.5 rounded-lg border border-slate-700">
+                        <i class="fa-solid fa-camera mr-1.5"></i> AURORA CyberWatch Pro X — সবচেয়ে আলোচিত স্মার্টওয়াচ
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ARTICLE BODY + SIDEBAR -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-16">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start relative">
+
+                <!-- LEFT: Floating Share -->
+                <aside class="hidden lg:block lg:col-span-1">
+                    <div class="floating-share">
+                        <button onclick="shareAction('facebook')" onmouseenter="playSound('hover')" class="w-10 h-10 rounded-full bg-dark-950 border border-slate-800 text-slate-400 hover:text-blue-400 hover:border-blue-500/50 flex items-center justify-center transition shadow-lg" title="Share on Facebook">
+                            <i class="fa-brands fa-facebook-f text-sm"></i>
+                        </button>
+                        <button onclick="shareAction('twitter')" onmouseenter="playSound('hover')" class="w-10 h-10 rounded-full bg-dark-950 border border-slate-800 text-slate-400 hover:text-sky-400 hover:border-sky-500/50 flex items-center justify-center transition shadow-lg" title="Share on X">
+                            <i class="fa-brands fa-x-twitter text-sm"></i>
+                        </button>
+                        <button onclick="shareAction('whatsapp')" onmouseenter="playSound('hover')" class="w-10 h-10 rounded-full bg-dark-950 border border-slate-800 text-slate-400 hover:text-emerald-400 hover:border-emerald-500/50 flex items-center justify-center transition shadow-lg" title="Share on WhatsApp">
+                            <i class="fa-brands fa-whatsapp text-sm"></i>
+                        </button>
+                        <button onclick="copyLink()" onmouseenter="playSound('hover')" class="w-10 h-10 rounded-full bg-dark-950 border border-slate-800 text-slate-400 hover:text-gold-400 hover:border-gold-500/50 flex items-center justify-center transition shadow-lg" title="Copy Link">
+                            <i class="fa-solid fa-link text-sm"></i>
+                        </button>
+                    </div>
+                </aside>
+
+                <!-- CENTER: Article Content -->
+                <div class="lg:col-span-8">
+                    <article class="glass-panel rounded-3xl border border-slate-800 p-6 sm:p-10 relative">
+                        <div class="article-content">
+                            <p class="lead text-lg text-slate-200 font-medium">
+                                স্মার্টওয়াচের বাজারে প্রতিদিন নতুন নতুন প্রোডাক্ট আসছে। কিন্তু সবগুলো কি আসলেই ভালো? সম্প্রতি আমরা পরীক্ষা করেছি AURORA CyberWatch Pro X। ৭ দিনের ব্যাটারি, AMOLED ডিসপ্লে এবং উন্নত হেলথ ট্র্যাকিং নিয়ে এটি কি সত্যিই ২০২৬ সালের সেরা স্মার্টওয়াচ হতে পারে? চলুন বিস্তারিত জেনে নিই।
+                            </p>
+
+                            <h2 id="sec-design">১. ডিজাইন ও বিল্ড কোয়ালিটি</h2>
+                            <p>
+                                প্রথমবার হাতে নিয়েই যে বিষয়টি সবচেয়ে বেশি নজর কাড়ে তা হলো এর প্রিমিয়াম বিল্ড কোয়ালিটি। ওয়াচটির বডি তৈরি হয়েছে মেটাল অ্যালয় দিয়ে, যা একে দিয়েছে আভিজাত্যের ছোঁয়া। এর ওজন মাত্র ৪২ গ্রাম, যা দীর্ঘ সময় হাতে পরে থাকলেও কোনো ক্লান্তি আনে না।
+                            </p>
+                            <p>
+                                এর ১.৮৫ ইঞ্চি AMOLED ডিসপ্লে রোদের মধ্যেও দুর্দান্তভাবে দৃশ্যমান। ৪৫০ x ৪৫০ পিক্সেল রেজোলিউশনের কারণে টেক্সট এবং আইকনগুলো একদম ক্রিস্টাল ক্লিয়ার দেখায়। এটি IP68 সার্টিফায়েড, অর্থাৎ ধুলা এবং পানির ছিটা থেকে এটি সুরক্ষিত।
+                            </p>
+
+                            <blockquote>
+                                "AURORA CyberWatch Pro X-এর ডিসপ্লে এবং বিল্ড কোয়ালিটি এই প্রাইস রেঞ্জে সত্যিই অসাধারণ।"
+                            </blockquote>
+
+                            <h2 id="sec-performance">২. পারফরম্যান্স ও ব্যাটারি লাইফ</h2>
+                            <p>
+                                স্মার্টওয়াচের সবচেয়ে বড় সমস্যা হলো ব্যাটারি লাইফ। বেশিরভাগ স্মার্টওয়াচ ২-৩ দিনেই চার্জ দিতে হয়। কিন্তু AURORA CyberWatch Pro X দাবি করছে ৭ দিনের ব্যাটারি লাইফ। আমাদের পরীক্ষায় দেখা গেছে, সাধারণ ব্যবহারে (নোটিফিকেশন, স্টেপ ট্র্যাকিং, ৩০ মিনিট ওয়ার্কআউট) এটি প্রায় ৬.৫ দিন চলে। যা সত্যিই প্রশংসনীয়।
+                            </p>
+                            <ul>
+                                <li>সাধারণ ব্যবহারে ৬-৭ দিন ব্যাটারি ব্যাকআপ</li>
+                                <li>অলওয়েজ অন ডিসপ্লে চালু থাকলে ৪-৫ দিন</li>
+                                <li>জিপিএস এবং ব্লুটুথ কলিং একটানা ব্যবহারে ২ দিন</li>
+                            </ul>
+
+                            <h2 id="sec-health">৩. হেলথ ও ফিটনেস ট্র্যাকিং</h2>
+                            <p>
+                                এতে রয়েছে উন্নত হার্ট রেট মনিটর, SpO2 (রক্তে অক্সিজেনের মাত্রা) সেন্সর এবং স্লিপ ট্র্যাকিং। আমাদের পরীক্ষায় হার্ট রেট এবং SpO2 রিডিং বেশ নির্ভুল ছিল। এছাড়াও এতে ১০০+ স্পোর্টস মোড রয়েছে, যা ফিটনেস প্রেমীদের জন্য দারুণ।
+                            </p>
+                            <p>
+                                এর অটো ওয়ার্কআউট ডিটেকশন ফিচারটি বেশ মজার। আপনি হাঁটা শুরু করলে এটি স্বয়ংক্রিয়ভাবে ট্র্যাকিং শুরু করে দেয়।
+                            </p>
+
+                            <h2 id="sec-features">৪. স্মার্ট ফিচার ও কানেক্টিভিটি</h2>
+                            <p>
+                                ব্লুটুথ ৫.৩ কানেক্টিভিটির কারণে ফোনের সাথে কানেকশন বেশ দ্রুত এবং স্থিতিশীল। মেসেজ, কল নোটিফিকেশন এবং সোশ্যাল মিডিয়া অ্যালার্ট সরাসরি ওয়াচে চলে আসে। এছাড়াও এতে ব্লুটুথ কলিং ফিচার রয়েছে, যা দিয়ে সরাসরি ওয়াচ থেকে কথা বলা যায়।
+                            </p>
+
+                            <h2 id="sec-verdict">৫. ফাইনাল ভের্ডিক্ট: কেনা উচিত?</h2>
+                            <p>
+                                সবদিক বিবেচনা করে AURORA CyberWatch Pro X সত্যিই একটি দুর্দান্ত স্মার্টওয়াচ। এর দাম ৳২,৯৯০, যা এই ফিচারের জন্য বেশ যুক্তিসঙ্গত। যদি আপনি একটি প্রিমিয়াম ডিজাইন, দীর্ঘ ব্যাটারি লাইফ এবং নির্ভুল হেলথ ট্র্যাকিংসহ স্মার্টওয়াচ খুঁজছেন, তাহলে এটি আপনার জন্য সেরা পছন্দ হতে পারে।
+                            </p>
+
+                            <div class="p-5 bg-emerald-500/10 border border-emerald-500/30 rounded-2xl mt-8 mb-4">
+                                <h4 class="font-bold text-white text-sm mb-2 flex items-center gap-2">
+                                    <i class="fa-solid fa-cart-shopping text-emerald-400"></i> AURORA CyberWatch Pro X কিনতে চান?
+                                </h4>
+                                <p class="text-xs text-slate-300 mb-4">১০০% অরিজিনাল ওয়ারেন্টিসহ সরাসরি অর্ডার করুন। ক্যাশ অন ডেলিভারি সুবিধা রয়েছে।</p>
+                                <a href="#" onclick="playSound('click'); return false;" class="magnetic-btn inline-flex items-center gap-2 py-3 px-6 bg-gradient-to-r from-emerald-500 to-gold-500 text-slate-950 font-black text-xs rounded-xl shadow-lg shadow-emerald-500/20">
+                                    <i class="fa-solid fa-bolt-lightning"></i> এখনই অর্ডার করুন
+                                </a>
+                            </div>
+                        </div>
+
+                        <!-- Tags -->
+                        <div class="mt-8 pt-6 border-t border-slate-800">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span class="text-[11px] font-bold text-slate-500 mr-1">ট্যাগ:</span>
+                                <a href="#" onclick="playSound('click'); return false;" class="px-3 py-1.5 rounded-lg bg-dark-950 border border-slate-800 text-[10px] text-slate-400 hover:text-emerald-400 hover:border-emerald-500/50 transition">স্মার্টওয়াচ</a>
+                                <a href="#" onclick="playSound('click'); return false;" class="px-3 py-1.5 rounded-lg bg-dark-950 border border-slate-800 text-[10px] text-slate-400 hover:text-emerald-400 hover:border-emerald-500/50 transition">AURORA</a>
+                                <a href="#" onclick="playSound('click'); return false;" class="px-3 py-1.5 rounded-lg bg-dark-950 border border-slate-800 text-[10px] text-slate-400 hover:text-emerald-400 hover:border-emerald-500/50 transition">গ্যাজেট রিভিউ</a>
+                                <a href="#" onclick="playSound('click'); return false;" class="px-3 py-1.5 rounded-lg bg-dark-950 border border-slate-800 text-[10px] text-slate-400 hover:text-emerald-400 hover:border-emerald-500/50 transition">টেকনোলজি</a>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- Author Box -->
+                    <div class="glass-panel rounded-3xl border border-slate-800 p-6 mt-6 flex flex-col sm:flex-row items-center gap-5 text-center sm:text-left">
+                        <div class="w-20 h-20 rounded-full bg-gradient-to-tr from-emerald-500 to-gold-500 p-1 shrink-0">
+                            <div class="w-full h-full bg-dark-950 rounded-full flex items-center justify-center text-emerald-400 font-black text-2xl">ত</div>
+                        </div>
+                        <div>
+                            <p class="text-[10px] font-bold text-gold-400 uppercase tracking-wider mb-1">লেখক</p>
+                            <h4 class="font-black text-white text-base">তানভীর আহমেদ</h4>
+                            <p class="text-[11px] text-slate-400 leading-relaxed mt-1">AURORA.BD-এর টেক এডিটর। প্রযুক্তি, গ্যাজেট এবং নতুন উদ্ভাবন নিয়ে লেখালেখি করতে ভালোবাসেন। দীর্ঘ ৫ বছরের অভিজ্ঞতা রয়েছে টেক জার্নালিজমে।</p>
+                        </div>
+                    </div>
+
+                    <!-- Comments Section -->
+                    <div class="glass-panel rounded-3xl border border-slate-800 p-6 mt-6">
+                        <h3 class="font-black text-white text-base mb-4 flex items-center gap-2">
+                            <i class="fa-solid fa-comments text-emerald-400"></i> মন্তব্য (২)
+                        </h3>
+
+                        <!-- Comment List -->
+                        <div class="space-y-4 mb-6">
+                            <div class="flex gap-3">
+                                <div class="w-9 h-9 rounded-full bg-dark-800 border border-slate-700 flex items-center justify-center text-slate-300 font-black text-xs shrink-0">স</div>
+                                <div class="flex-1">
+                                    <div class="flex items-center justify-between gap-2 mb-1">
+                                        <p class="text-xs font-bold text-white">সাদিয়া রহমান</p>
+                                        <span class="text-[9px] text-slate-500">২ দিন আগে</span>
+                                    </div>
+                                    <p class="text-[11px] text-slate-400 leading-relaxed">খুব সুন্দর রিভিউ! আমি এটা কিনবো ভাবছিলাম, এখন কনফার্ম হলাম। ধন্যবাদ।</p>
+                                </div>
+                            </div>
+                            <div class="flex gap-3">
+                                <div class="w-9 h-9 rounded-full bg-dark-800 border border-slate-700 flex items-center justify-center text-slate-300 font-black text-xs shrink-0">র</div>
+                                <div class="flex-1">
+                                    <div class="flex items-center justify-between gap-2 mb-1">
+                                        <p class="text-xs font-bold text-white">রাফি আহমেদ</p>
+                                        <span class="text-[9px] text-slate-500">১ দিন আগে</span>
+                                    </div>
+                                    <p class="text-[11px] text-slate-400 leading-relaxed">ব্যাটারি লাইফ সত্যিই ৭ দিন পাওয়া যায়? আমার ৫ দিন যাচ্ছে।</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Comment Form -->
+                        <div class="pt-4 border-t border-slate-800">
+                            <p class="text-xs font-bold text-slate-300 mb-2">আপনার মন্তব্য লিখুন:</p>
+                            <textarea id="commentText" rows="3" placeholder="আপনার মতামত..." class="comment-input w-full px-4 py-3 bg-dark-950 border border-slate-800 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none resize-none mb-3"></textarea>
+                            <button onclick="postComment()" onmouseenter="playSound('hover')" class="px-6 py-2.5 bg-emerald-500 text-slate-950 font-black text-xs rounded-xl shadow-lg shadow-emerald-500/20">
+                                <i class="fa-solid fa-paper-plane mr-1.5"></i> মন্তব্য পাঠান
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- RIGHT: Sidebar -->
+                <aside class="lg:col-span-3 space-y-5">
+
+                    <!-- Table of Contents -->
+                    <div class="glass-panel rounded-2xl border border-slate-800 p-5 sticky top-6">
+                        <h4 class="font-bold text-white text-sm mb-3 flex items-center gap-2">
+                            <i class="fa-solid fa-list-ul text-emerald-400 text-xs"></i> এই পোস্টে
+                        </h4>
+                        <nav id="tocNav" class="space-y-0.5 text-xs">
+                            <a href="#sec-design" class="toc-link block px-3 py-2 rounded-r-lg text-slate-400 hover:text-emerald-400">১. ডিজাইন ও বিল্ড</a>
+                            <a href="#sec-performance" class="toc-link block px-3 py-2 rounded-r-lg text-slate-400 hover:text-emerald-400">২. পারফরম্যান্স</a>
+                            <a href="#sec-health" class="toc-link block px-3 py-2 rounded-r-lg text-slate-400 hover:text-emerald-400">৩. হেলথ ট্র্যাকিং</a>
+                            <a href="#sec-features" class="toc-link block px-3 py-2 rounded-r-lg text-slate-400 hover:text-emerald-400">৪. স্মার্ট ফিচার</a>
+                            <a href="#sec-verdict" class="toc-link block px-3 py-2 rounded-r-lg text-slate-400 hover:text-emerald-400">৫. ফাইনাল ভের্ডিক্ট</a>
+                        </nav>
+                    </div>
+
+                    <!-- Related Posts -->
+                    <div class="glass-panel rounded-2xl border border-slate-800 p-5">
+                        <h4 class="font-bold text-white text-sm mb-3 flex items-center gap-2">
+                            <i class="fa-solid fa-newspaper text-gold-400 text-xs"></i> আরও পড়ুন
+                        </h4>
+                        <div class="space-y-3">
+                            <a href="#" onclick="playSound('click'); return false;" class="flex gap-3 group">
+                                <img src="https://images.unsplash.com/photo-1590658268037-6bf12165a8df?auto=format&fit=crop&w=150&q=80" alt="" class="w-16 h-16 rounded-lg object-cover shrink-0 border border-slate-800 group-hover:border-emerald-500/50 transition">
+                                <div>
+                                    <h5 class="text-[11px] font-bold text-white leading-snug group-hover:text-emerald-400 transition line-clamp-2">সেরা TWS ইয়ারবাডস বেছে নেওয়ার গাইড</h5>
+                                    <p class="text-[9px] text-slate-500 mt-1"><i class="fa-solid fa-clock mr-1"></i>৫ মিনিট পড়া</p>
+                                </div>
+                            </a>
+                            <a href="#" onclick="playSound('click'); return false;" class="flex gap-3 group">
+                                <img src="https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=150&q=80" alt="" class="w-16 h-16 rounded-lg object-cover shrink-0 border border-slate-800 group-hover:border-emerald-500/50 transition">
+                                <div>
+                                    <h5 class="text-[11px] font-bold text-white leading-snug group-hover:text-emerald-400 transition line-clamp-2">সাইবারস্পেস কীবোর্ড: গেমারদের প্রথম পছন্দ?</h5>
+                                    <p class="text-[9px] text-slate-500 mt-1"><i class="fa-solid fa-clock mr-1"></i>৬ মিনিট পড়া</p>
+                                </div>
+                            </a>
+                            <a href="#" onclick="playSound('click'); return false;" class="flex gap-3 group">
+                                <img src="https://images.unsplash.com/photo-1609592424009-88062828b122?auto=format&fit=crop&w=150&q=80" alt="" class="w-16 h-16 rounded-lg object-cover shrink-0 border border-slate-800 group-hover:border-emerald-500/50 transition">
+                                <div>
+                                    <h5 class="text-[11px] font-bold text-white leading-snug group-hover:text-emerald-400 transition line-clamp-2">চার্জিংয়ের সময় এই ৫টি ভুল করছেন না তো?</h5>
+                                    <p class="text-[9px] text-slate-500 mt-1"><i class="fa-solid fa-clock mr-1"></i>৪ মিনিট পড়া</p>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Newsletter -->
+                    <div class="glass-panel-glow rounded-2xl border border-emerald-500/40 p-5 relative overflow-hidden">
+                        <div class="absolute top-[-30px] right-[-30px] w-32 h-32 bg-emerald-500/20 rounded-full blur-3xl pointer-events-none"></div>
+                        <div class="relative">
+                            <h4 class="font-bold text-white text-sm mb-1">নতুন পোস্টের আপডেট</h4>
+                            <p class="text-[10px] text-slate-400 leading-relaxed mb-3">সরাসরি আপনার ইমেইলে পান</p>
+                            <input type="email" placeholder="you@example.com" class="w-full px-3 py-2.5 bg-dark-950 border border-slate-800 rounded-lg text-[10px] text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 mb-2">
+                            <button onclick="playSound('win'); showToast('সাবস্ক্রাইব সফল!', 'success');" onmouseenter="playSound('hover')" class="w-full py-2.5 bg-gradient-to-r from-emerald-500 to-gold-500 text-slate-950 font-black text-[10px] rounded-lg">সাবস্ক্রাইব</button>
+                        </div>
+                    </div>
+
+                </aside>
+            </div>
+        </section>
+
+    </main>
+    <!-- ==================== END MAIN CONTENT ==================== -->
+
+    <!-- SCROLL TO TOP BUTTON -->
+    <button id="scrollTopBtn" onclick="scrollToTop()" onmouseenter="playSound('hover')" class="scroll-top-btn fixed bottom-6 right-6 z-40 w-11 h-11 rounded-full bg-dark-950 border border-emerald-500/40 text-emerald-400 flex items-center justify-center text-sm shadow-2xl hover:bg-emerald-500 hover:text-slate-950 transition">
+        <i class="fa-solid fa-arrow-up"></i>
+    </button>
+
+    <!-- TOAST -->
+    <div id="toastContainer" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] space-y-2 pointer-events-none items-center flex flex-col"></div>
+
+    <script>
+        // 1. Cursor particle trail
+        const canvas = document.getElementById('cursorCanvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+        window.addEventListener('resize', resizeCanvas); resizeCanvas();
+        window.addEventListener('mousemove', (e) => {
+            for (let i = 0; i < 2; i++) {
+                particles.push({ x: e.clientX, y: e.clientY, size: Math.random() * 4 + 1, color: Math.random() > 0.5 ? '#10b981' : '#f59e0b', alpha: 1, vx: (Math.random() - 0.5) * 1.5, vy: (Math.random() - 0.5) * 1.5 });
+            }
+        });
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach((p, index) => {
+                p.x += p.vx; p.y += p.vy; p.alpha -= 0.025;
+                ctx.save(); ctx.globalAlpha = p.alpha; ctx.fillStyle = p.color;
+                ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+                if (p.alpha <= 0) particles.splice(index, 1);
+            });
+            requestAnimationFrame(animateParticles);
+        }
+        animateParticles();
+
+        // 2. Tilt + Magnetic
+        function initMagneticButtons() {
+            document.querySelectorAll('.magnetic-btn').forEach(btn => {
+                if (btn.dataset.magInit === '1') return;
+                btn.dataset.magInit = '1';
+                btn.addEventListener('mousemove', (e) => {
+                    const rect = btn.getBoundingClientRect();
+                    btn.style.transform = `translate(${(e.clientX - rect.left - rect.width / 2) * 0.25}px, ${(e.clientY - rect.top - rect.height / 2) * 0.25}px)`;
+                });
+                btn.addEventListener('mouseleave', () => { btn.style.transform = `translate(0px, 0px)`; });
+            });
+        }
+
+        // 3. Click ripple
+        window.addEventListener('click', (e) => {
+            playSound('pop');
+            const ripple = document.createElement('div');
+            ripple.className = 'click-ripple';
+            ripple.style.left = `${e.clientX - 20}px`; ripple.style.top = `${e.clientY - 20}px`;
+            ripple.style.width = '40px'; ripple.style.height = '40px';
+            document.body.appendChild(ripple);
+            setTimeout(() => ripple.remove(), 600);
+        });
+
+        // 4. Reading Progress
+        const scrollTopBtn = document.getElementById('scrollTopBtn');
+        window.addEventListener('scroll', () => {
+            const s = window.scrollY;
+            const d = document.documentElement.scrollHeight - window.innerHeight;
+            const progress = d > 0 ? (s / d) * 100 : 0;
+            document.getElementById('readingProgress').style.width = `${progress}%`;
+
+            if (s > 400) scrollTopBtn.classList.add('show');
+            else scrollTopBtn.classList.remove('show');
+        });
+
+        function scrollToTop() {
+            playSound('click');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // 5. TOC Smooth Scroll
+        document.querySelectorAll('.toc-link').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                playSound('click');
+                const target = document.querySelector(link.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+
+        // 6. TOC Active Highlight
+        const sections = document.querySelectorAll('h2[id^="sec-"]');
+        const tocLinks = document.querySelectorAll('.toc-link');
+        const sectionObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const id = entry.target.getAttribute('id');
+                    tocLinks.forEach(link => {
+                        link.classList.toggle('active', link.getAttribute('href') === `#${id}`);
+                    });
+                }
+            });
+        }, { rootMargin: '-10% 0px -70% 0px', threshold: 0 });
+        sections.forEach(s => sectionObserver.observe(s));
+
+        // 7. Share Actions
+        function shareAction(platform) {
+            playSound('click');
+            const url = window.location.href;
+            const text = "AURORA CyberWatch Pro X: ২০২৬ সালের সেরা স্মার্টওয়াচ?";
+            let shareUrl = '';
+
+            if (platform === 'facebook') shareUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`;
+            else if (platform === 'twitter') shareUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`;
+            else if (platform === 'whatsapp') shareUrl = `https://wa.me/?text=${encodeURIComponent(text + ' ' + url)}`;
+
+            if (shareUrl) window.open(shareUrl, '_blank', 'width=600,height=500');
+        }
+
+        function copyLink() {
+            playSound('click');
+            navigator.clipboard.writeText(window.location.href).then(() => {
+                showToast('লিঙ্ক কপি হয়েছে!', 'success');
+            });
+        }
+
+        // 8. Post Comment
+        function postComment() {
+            const input = document.getElementById('commentText');
+            const text = input.value.trim();
+
+            if (!text) {
+                playSound('error');
+                showToast('মন্তব্য লিখুন', 'error');
+                return;
+            }
+
+            playSound('win');
+            if (typeof confetti === 'function') confetti({ particleCount: 60, spread: 60, origin: { y: 0.7 }, colors: ['#10b981', '#f59e0b'] });
+            input.value = '';
+            showToast('মন্তব্য সফলভাবে পোস্ট হয়েছে!', 'success');
+        }
+
+        // 9. Toast
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            const colors = {
+                success: { bg: 'bg-emerald-500/20', border: 'border-emerald-500/50', text: 'text-emerald-300', icon: 'fa-circle-check' },
+                error: { bg: 'bg-rose-500/20', border: 'border-rose-500/50', text: 'text-rose-300', icon: 'fa-circle-exclamation' }
+            };
+            const c = colors[type] || colors.success;
+            toast.className = `toast pointer-events-auto glass-panel-glow rounded-xl border ${c.border} ${c.bg} px-4 py-3 flex items-center gap-2.5 shadow-2xl min-w-[220px] justify-center`;
+            toast.innerHTML = `<i class="fa-solid ${c.icon} ${c.text} text-sm"></i><span class="text-xs font-bold text-white">${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.classList.add('toast-out');
+                setTimeout(() => toast.remove(), 350);
+            }, 3000);
+        }
+
+        // Initialize
+        window.addEventListener('DOMContentLoaded', () => {
+            initMagneticButtons();
+        });
+    </script>
+</body>
+</html>

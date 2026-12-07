@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="bn" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>যোগাযোগ | AURORA CYBER</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&family=Orbitron:wght@600;700;800;900&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        emerald: { 950: '#022c22', 900: '#064e3b', 800: '#065f46', 500: '#10b981', 400: '#34d399' },
+                        gold: { 400: '#fbbf24', 500: '#f59e0b', 600: '#d97706' },
+                        dark: { 950: '#050a0f', 900: '#0f172a', 800: '#1e293b', 700: '#334155' }
+                    },
+                    fontFamily: { sans: ['Hind Siliguri', 'sans-serif'], tech: ['Orbitron', 'sans-serif'] },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'float': 'float 4s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        float: { '0%, 100%': { transform: 'translateY(0px)' }, '50%': { transform: 'translateY(-12px)' } }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        html, body { background-color: #050a0f; color: #f8fafc; }
+        body { font-family: 'Hind Siliguri', sans-serif; overflow-x: hidden; background-color: #050a0f; }
+
+        .glass-panel { background: rgba(15, 23, 42, 0.92); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(255, 255, 255, 0.08); }
+        .glass-panel-glow { background: rgba(15, 23, 42, 0.96); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(16, 185, 129, 0.3); box-shadow: 0 0 30px rgba(16, 185, 129, 0.15); }
+        .text-gradient-gold { background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 50%, #10b981 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+        .tilt-card { transform-style: preserve-3d; perspective: 1000px; transition: transform 0.15s ease-out, box-shadow 0.15s ease-out; will-change: transform; }
+        .tilt-content { transform: translateZ(30px); }
+        .flare-overlay { pointer-events: none; background: radial-gradient(circle at var(--x, 50%) var(--y, 50%), rgba(255, 255, 255, 0.12) 0%, transparent 60%); }
+
+        .click-ripple { position: absolute; border-radius: 50%; background: rgba(16, 185, 129, 0.4); transform: scale(0); animation: ripple-animation 0.6s linear; pointer-events: none; }
+        @keyframes ripple-animation { to { transform: scale(4); opacity: 0; } }
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #050a0f; }
+        ::-webkit-scrollbar-thumb { background: #10b981; border-radius: 3px; }
+
+        #cursorCanvas { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 9999; }
+        #readingProgress { position: fixed; top: 0; left: 0; height: 3px; background: linear-gradient(90deg, #10b981, #f59e0b); z-index: 10000; width: 0%; transition: width 0.1s linear; }
+
+        /* ===== FORM INPUTS ===== */
+        .form-input {
+            width: 100%;
+            padding: 0.875rem 1rem 0.875rem 2.75rem;
+            background: #050a0f;
+            border: 1px solid #334155;
+            border-radius: 0.75rem;
+            font-size: 0.875rem;
+            color: #f8fafc;
+            transition: all 0.3s ease;
+        }
+        .form-input:focus {
+            outline: none;
+            border-color: #10b981;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15), 0 0 25px rgba(16, 185, 129, 0.1);
+        }
+        .form-input::placeholder { color: #64748b; }
+        .form-input.error { border-color: #f43f5e; box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.15); }
+        .form-input.success { border-color: #10b981; }
+
+        .form-textarea {
+            padding: 0.875rem 1rem 0.875rem 2.75rem;
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        .input-icon-left {
+            position: absolute;
+            left: 1rem;
+            top: 0.95rem;
+            color: #64748b;
+            pointer-events: none;
+            transition: color 0.3s ease;
+        }
+        .form-input:focus ~ .input-icon-left,
+        .form-input:focus + .input-icon-left {
+            color: #10b981;
+        }
+
+        /* ===== CONTACT METHOD CARD ===== */
+        .contact-card {
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+        .contact-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at var(--x, 50%) var(--y, 50%), rgba(16, 185, 129, 0.15), transparent 60%);
+            opacity: 0;
+            transition: opacity 0.4s ease;
+            pointer-events: none;
+        }
+        .contact-card:hover::before { opacity: 1; }
+        .contact-card:hover {
+            transform: translateY(-6px);
+            border-color: rgba(16, 185, 129, 0.6);
+            box-shadow: 0 20px 40px rgba(16, 185, 129, 0.15);
+        }
+        .contact-card:hover .contact-icon {
+            transform: scale(1.15) rotate(-5deg);
+        }
+        .contact-icon { transition: transform 0.3s ease; }
+
+        /* ===== SOCIAL ICON ===== */
+        .social-icon {
+            transition: all 0.3s ease;
+        }
+        .social-icon:hover {
+            transform: translateY(-4px) scale(1.1);
+        }
+
+        /* ===== QUICK FAQ ===== */
+        .faq-item {
+            transition: all 0.3s ease;
+        }
+        .faq-answer {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.35s ease, opacity 0.3s ease;
+            opacity: 0;
+        }
+        .faq-item.open .faq-answer {
+            max-height: 300px;
+            opacity: 1;
+        }
+        .faq-item.open .faq-icon { transform: rotate(180deg); color: #fbbf24; }
+        .faq-icon { transition: transform 0.3s ease, color 0.3s ease; }
+        .faq-item.open { border-color: rgba(16, 185, 129, 0.5); }
+
+        /* ===== MAP WRAPPER ===== */
+        .map-wrapper {
+            position: relative;
+            overflow: hidden;
+            border-radius: 1.5rem;
+            height: 300px;
+            background: linear-gradient(135deg, #050a0f 0%, #0f172a 100%);
+        }
+        .map-wrapper::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background:
+                radial-gradient(circle at 30% 40%, rgba(16, 185, 129, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 70% 60%, rgba(245, 158, 11, 0.1) 0%, transparent 50%);
+            pointer-events: none;
+        }
+        .map-grid {
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(16, 185, 129, 0.08) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(16, 185, 129, 0.08) 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+        .map-pin-bounce {
+            animation: pinBounce 2s ease-in-out infinite;
+        }
+        @keyframes pinBounce {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-8px) scale(1.05); }
+        }
+        .pulse-ring {
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            border: 2px solid #10b981;
+            opacity: 0;
+            animation: pulseRing 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        .pulse-ring:nth-child(2) { animation-delay: 1s; }
+        .pulse-ring:nth-child(3) { animation-delay: 2s; }
+        @keyframes pulseRing {
+            0% { transform: scale(0.8); opacity: 0.8; }
+            100% { transform: scale(2.2); opacity: 0; }
+        }
+
+        /* ===== SUCCESS POP ===== */
+        .success-pop { animation: successPop 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        @keyframes successPop { from { opacity: 0; transform: scale(0.8); } to { opacity: 1; transform: scale(1); } }
+
+        /* ===== MODAL BACKDROP ===== */
+        .modal-backdrop { backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+
+        /* ===== TOAST ===== */
+        .toast { animation: toastIn 0.35s cubic-bezier(0.4, 0, 0.2, 1); }
+        @keyframes toastIn { from { opacity: 0; transform: translateX(100px); } to { opacity: 1; transform: translateX(0); } }
+        .toast-out { animation: toastOut 0.35s ease forwards; }
+        @keyframes toastOut { to { opacity: 0; transform: translateX(100px); } }
+
+        /* ===== LIVE STATUS DOT ===== */
+        .live-dot {
+            animation: liveDot 1.5s ease-in-out infinite;
+        }
+        @keyframes liveDot {
+            0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.6); }
+            50% { opacity: 0.7; box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
+        }
+
+        /* ===== FAQ ACCORDION ===== */
+        .faq-item { cursor: pointer; }
+    </style>
+</head>
+<body class="selection:bg-emerald-500 selection:text-slate-950 relative">
+
+    <div id="readingProgress"></div>
+    <canvas id="cursorCanvas"></canvas>
+
+    <script>
+        let soundOn = true;
+        let audioCtx = null;
+        try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { audioCtx = null; }
+
+        function playSound(type) {
+            if (!soundOn || !audioCtx) return;
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain); gain.connect(audioCtx.destination);
+
+            if (type === 'hover') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(320, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(640, audioCtx.currentTime + 0.04);
+                gain.gain.setValueAtTime(0.015, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.04);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.04);
+            } else if (type === 'click') {
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(650, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(220, audioCtx.currentTime + 0.06);
+                gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.06);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.06);
+            } else if (type === 'win') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(440, audioCtx.currentTime);
+                osc.frequency.setValueAtTime(660, audioCtx.currentTime + 0.1);
+                osc.frequency.setValueAtTime(880, audioCtx.currentTime + 0.2);
+                gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.4);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.4);
+            } else if (type === 'pop') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(800, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(1200, audioCtx.currentTime + 0.05);
+                gain.gain.setValueAtTime(0.03, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.05);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.05);
+            } else if (type === 'error') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(200, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(100, audioCtx.currentTime + 0.15);
+                gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.15);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.15);
+            }
+        }
+    </script>
+
+    <div class="fixed top-[-100px] left-[-100px] w-[500px] h-[500px] bg-emerald-600/10 rounded-full blur-[150px] pointer-events-none z-0"></div>
+    <div class="fixed top-1/2 right-[-100px] w-[550px] h-[550px] bg-gold-500/10 rounded-full blur-[170px] pointer-events-none z-0"></div>
+
+    <!-- ==================== MAIN CONTENT: CONTACT ==================== -->
+    <main class="relative z-10">
+
+        <!-- HERO -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-6 relative">
+            <div class="text-center max-w-3xl mx-auto">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-950 border border-emerald-500/40 text-emerald-400 text-xs font-bold mb-4">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 live-dot"></span>
+                    <span>আমরা ২৪/৭ আপনার পাশে আছি</span>
+                </div>
+                <h1 class="text-3xl sm:text-5xl font-black text-white leading-tight">
+                    আমাদের সাথে <span class="text-gradient-gold">যোগাযোগ করুন</span>
+                </h1>
+                <p class="text-slate-400 text-sm sm:text-base mt-3 leading-relaxed">
+                    যেকোনো প্রশ্ন, পরামর্শ বা অভিযোগে সরাসরি আমাদের সাথে যোগাযোগ করুন। আমাদের টিম দ্রুততম সময়ে সাড়া দেবে।
+                </p>
+
+                <!-- Quick contact strip -->
+                <div class="flex flex-wrap items-center justify-center gap-3 pt-5 text-[11px]">
+                    <a href="tel:01800122334" onmouseenter="playSound('hover')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-950 border border-emerald-500/40 text-emerald-400 font-bold hover:bg-emerald-500/20 transition">
+                        <i class="fa-solid fa-phone"></i> ০১৮০০-১২২৩৩৪
+                    </a>
+                    <a href="mailto:support@aurora.com.bd" onmouseenter="playSound('hover')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-gold-500/10 border border-gold-500/30 text-gold-400 font-bold hover:bg-gold-500/20 transition">
+                        <i class="fa-solid fa-envelope"></i> support@aurora.com.bd
+                    </a>
+                    <a href="https://wa.me/8801800122334" target="_blank" rel="noopener noreferrer" onmouseenter="playSound('hover')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-950 border border-emerald-500/40 text-emerald-400 font-bold hover:bg-emerald-500/20 transition">
+                        <i class="fa-brands fa-whatsapp"></i> WhatsApp সাপোর্ট
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- CONTACT METHOD CARDS -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <a href="tel:01800122334" onmouseenter="playSound('hover')" class="contact-card glass-panel rounded-2xl border border-slate-800 p-5 text-center relative">
+                    <div class="contact-icon w-14 h-14 mx-auto rounded-2xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 text-xl mb-3">
+                        <i class="fa-solid fa-phone"></i>
+                    </div>
+                    <h4 class="font-bold text-white text-sm mb-1">ফোনে কল করুন</h4>
+                    <p class="text-[10px] text-slate-500 mb-2">সকাল ৯টা - রাত ১০টা</p>
+                    <p class="text-xs font-tech font-bold text-emerald-400">০১৮০০-১২২৩৩৪</p>
+                </a>
+                <a href="https://wa.me/8801800122334" target="_blank" rel="noopener noreferrer" onmouseenter="playSound('hover')" class="contact-card glass-panel rounded-2xl border border-slate-800 p-5 text-center relative">
+                    <div class="contact-icon w-14 h-14 mx-auto rounded-2xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 text-xl mb-3">
+                        <i class="fa-brands fa-whatsapp"></i>
+                    </div>
+                    <h4 class="font-bold text-white text-sm mb-1">WhatsApp সাপোর্ট</h4>
+                    <p class="text-[10px] text-slate-500 mb-2">সবসময় সক্রিয়</p>
+                    <p class="text-xs font-tech font-bold text-emerald-400">মেসেজ দিন</p>
+                </a>
+                <a href="mailto:support@aurora.com.bd" onmouseenter="playSound('hover')" class="contact-card glass-panel rounded-2xl border border-slate-800 p-5 text-center relative">
+                    <div class="contact-icon w-14 h-14 mx-auto rounded-2xl bg-gold-500/20 border border-gold-500/40 flex items-center justify-center text-gold-400 text-xl mb-3">
+                        <i class="fa-solid fa-envelope"></i>
+                    </div>
+                    <h4 class="font-bold text-white text-sm mb-1">ইমেইল করুন</h4>
+                    <p class="text-[10px] text-slate-500 mb-2">২৪ ঘণ্টায় উত্তর</p>
+                    <p class="text-xs font-tech font-bold text-gold-400 break-all">support@aurora.com.bd</p>
+                </a>
+                <a href="#contactForm" onmouseenter="playSound('hover')" onclick="document.getElementById('contactForm').scrollIntoView({behavior:'smooth', block:'center'}); return false;" class="contact-card glass-panel rounded-2xl border border-slate-800 p-5 text-center relative">
+                    <div class="contact-icon w-14 h-14 mx-auto rounded-2xl bg-gold-500/20 border border-gold-500/40 flex items-center justify-center text-gold-400 text-xl mb-3">
+                        <i class="fa-solid fa-comment-dots"></i>
+                    </div>
+                    <h4 class="font-bold text-white text-sm mb-1">ফর্ম পূরণ করুন</h4>
+                    <p class="text-[10px] text-slate-500 mb-2">নিচে ফর্ম দিন</p>
+                    <p class="text-xs font-tech font-bold text-gold-400">মেসেজ পাঠান</p>
+                </a>
+            </div>
+        </section>
+
+        <!-- CONTACT FORM + INFO -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+                <!-- LEFT: Contact Form -->
+                <div id="contactForm" class="lg:col-span-7">
+                    <div class="glass-panel-glow rounded-3xl border border-emerald-500/40 p-6 sm:p-8 relative overflow-hidden">
+                        <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-emerald-500 via-gold-500 to-emerald-400"></div>
+
+                        <div class="flex items-center gap-3 mb-5 pb-4 border-b border-slate-800">
+                            <div class="w-10 h-10 rounded-2xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center">
+                                <i class="fa-solid fa-paper-plane text-emerald-400"></i>
+                            </div>
+                            <div>
+                                <h2 class="text-base font-bold text-white">মেসেজ পাঠান</h2>
+                                <p class="text-xs text-slate-400">আমরা ২৪ ঘণ্টার মধ্যে উত্তর দেবো</p>
+                            </div>
+                        </div>
+
+                        <form id="contactFormEl" onsubmit="submitContactForm(event)" class="space-y-4">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-300 mb-1.5">আপনার নাম <span class="text-rose-400">*</span></label>
+                                    <div class="relative">
+                                        <input type="text" id="contactName" required placeholder="তানভীর আহমেদ" class="form-input" onblur="validateField(this)">
+                                        <i class="fa-solid fa-user input-icon-left"></i>
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-300 mb-1.5">মোবাইল নম্বর <span class="text-rose-400">*</span></label>
+                                    <div class="relative">
+                                        <input type="tel" id="contactPhone" required pattern="[0-9]{11}" maxlength="11" placeholder="01XXXXXXXXX" class="form-input" onblur="validateField(this)" oninput="formatPhone(this)">
+                                        <i class="fa-solid fa-phone input-icon-left"></i>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-slate-300 mb-1.5">ইমেইল <span class="text-rose-400">*</span></label>
+                                <div class="relative">
+                                    <input type="email" id="contactEmail" required placeholder="you@example.com" class="form-input" onblur="validateEmail(this)">
+                                    <i class="fa-solid fa-envelope input-icon-left"></i>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-slate-300 mb-1.5">বিষয় <span class="text-rose-400">*</span></label>
+                                <div class="relative">
+                                    <select id="contactSubject" required class="form-input cursor-pointer appearance-none">
+                                        <option value="">বিষয় নির্বাচন করুন</option>
+                                        <option value="order">অর্ডার সংক্রান্ত</option>
+                                        <option value="product">প্রোডাক্ট সংক্রান্ত</option>
+                                        <option value="delivery">ডেলিভারি সংক্রান্ত</option>
+                                        <option value="return">রিটার্ন / রিফান্ড</option>
+                                        <option value="warranty">ওয়ারেন্টি</option>
+                                        <option value="complain">অভিযোগ</option>
+                                        <option value="suggestion">পরামর্শ</option>
+                                        <option value="other">অন্যান্য</option>
+                                    </select>
+                                    <i class="fa-solid fa-tag input-icon-left"></i>
+                                    <i class="fa-solid fa-chevron-down absolute right-4 top-1/2 -translate-y-1/2 text-slate-500 text-xs pointer-events-none"></i>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-slate-300 mb-1.5">মেসেজ <span class="text-rose-400">*</span></label>
+                                <div class="relative">
+                                    <textarea id="contactMessage" required rows="4" placeholder="আপনার প্রশ্ন বা মেসেজ বিস্তারিতভাবে লিখুন..." class="form-input form-textarea" onblur="validateField(this)" maxlength="500" oninput="updateCharCount(this)"></textarea>
+                                    <i class="fa-solid fa-comment input-icon-left"></i>
+                                </div>
+                                <p class="text-[10px] text-slate-500 mt-1 text-right"><span id="charCount">০</span>/৫০০ অক্ষর</p>
+                            </div>
+
+                            <label class="flex items-start gap-2 cursor-pointer">
+                                <input type="checkbox" id="contactAgree" required class="accent-emerald-500 w-3.5 h-3.5 mt-0.5">
+                                <span class="text-[11px] text-slate-400 leading-relaxed">আমি <a href="#" onclick="playSound('click'); return false;" class="text-emerald-400 font-bold hover:underline">শর্তাবলী</a> ও <a href="#" onclick="playSound('click'); return false;" class="text-emerald-400 font-bold hover:underline">প্রাইভেসি পলিসি</a> পড়েছি এবং সম্মত আছি।</span>
+                            </label>
+
+                            <button type="submit" onmouseenter="playSound('hover')" class="magnetic-btn w-full py-4 bg-gradient-to-r from-emerald-500 via-teal-500 to-gold-500 text-slate-950 font-black text-sm rounded-xl shadow-xl shadow-emerald-500/20 flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-paper-plane"></i>
+                                <span>মেসেজ পাঠান</span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- RIGHT: Contact Info + Map + Social -->
+                <aside class="lg:col-span-5 space-y-4">
+
+                    <!-- Store Location Card -->
+                    <div class="glass-panel rounded-2xl border border-slate-800 p-5">
+                        <h3 class="font-black text-white text-sm mb-4 flex items-center gap-2">
+                            <i class="fa-solid fa-store text-emerald-400"></i> আমাদের স্টোর
+                        </h3>
+                        <div class="space-y-3">
+                            <div class="flex items-start gap-3">
+                                <div class="w-9 h-9 rounded-lg bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 text-xs shrink-0">
+                                    <i class="fa-solid fa-location-dot"></i>
+                                </div>
+                                <div>
+                                    <p class="text-[10px] text-slate-500 font-bold mb-0.5">ঠিকানা</p>
+                                    <p class="text-xs text-white leading-relaxed">বসুন্ধরা সিটি শপিং মল<br>পান্থপথ, ঢাকা - ১২০৫</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start gap-3">
+                                <div class="w-9 h-9 rounded-lg bg-gold-500/20 border border-gold-500/40 flex items-center justify-center text-gold-400 text-xs shrink-0">
+                                    <i class="fa-solid fa-clock"></i>
+                                </div>
+                                <div>
+                                    <p class="text-[10px] text-slate-500 font-bold mb-0.5">খোলার সময়</p>
+                                    <p class="text-xs text-white leading-relaxed">শনি - বৃহঃ: সকাল ১০টা - রাত ৯টা<br>শুক্র: দুপুর ২টা - রাত ৯টা</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start gap-3">
+                                <div class="w-9 h-9 rounded-lg bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 text-xs shrink-0">
+                                    <i class="fa-solid fa-phone"></i>
+                                </div>
+                                <div>
+                                    <p class="text-[10px] text-slate-500 font-bold mb-0.5">ফোন</p>
+                                    <a href="tel:01800122334" class="text-xs text-emerald-400 font-bold hover:underline">০১৮০০-১২২৩৩৪</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Map -->
+                    <div class="map-wrapper glass-panel border border-slate-800 relative">
+                        <div class="map-grid"></div>
+                        <!-- Grid coordinates -->
+                        <div class="absolute top-3 left-3 text-[9px] font-tech text-emerald-500/40">23.8146° N</div>
+                        <div class="absolute top-3 right-3 text-[9px] font-tech text-emerald-500/40">90.4264° E</div>
+
+                        <!-- Center pin with pulse rings -->
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <div class="relative w-20 h-20 flex items-center justify-center">
+                                <div class="pulse-ring"></div>
+                                <div class="pulse-ring"></div>
+                                <div class="pulse-ring"></div>
+                                <div class="map-pin-bounce w-14 h-14 rounded-full bg-gradient-to-tr from-emerald-500 via-gold-500 to-emerald-400 p-1 relative z-10 shadow-2xl shadow-emerald-500/40">
+                                    <div class="w-full h-full bg-dark-950 rounded-full flex items-center justify-center text-emerald-400 text-xl">
+                                        <i class="fa-solid fa-location-dot"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Label -->
+                        <div class="absolute bottom-4 left-1/2 -translate-x-1/2 px-3 py-1.5 bg-dark-950/90 border border-emerald-500/40 rounded-full text-[10px] font-bold text-emerald-400 whitespace-nowrap">
+                            <i class="fa-solid fa-store mr-1"></i> AURORA.BD স্টোর
+                        </div>
+                    </div>
+
+                    <!-- Social Media -->
+                    <div class="glass-panel rounded-2xl border border-slate-800 p-5">
+                        <h3 class="font-black text-white text-sm mb-3 flex items-center gap-2">
+                            <i class="fa-solid fa-share-nodes text-gold-400"></i> সোশ্যাল মিডিয়া
+                        </h3>
+                        <p class="text-[11px] text-slate-400 leading-relaxed mb-3">আমাদের ফলো করুন নতুন অফার ও আপডেট পেতে</p>
+                        <div class="grid grid-cols-4 gap-2">
+                            <a href="#" onclick="playSound('click'); return false;" onmouseenter="playSound('hover')" class="social-icon flex flex-col items-center gap-1 p-2.5 bg-dark-950 border border-slate-800 rounded-xl hover:border-blue-500/50 transition">
+                                <i class="fa-brands fa-facebook text-blue-400 text-lg"></i>
+                                <span class="text-[9px] text-slate-400 font-bold">Facebook</span>
+                            </a>
+                            <a href="#" onclick="playSound('click'); return false;" onmouseenter="playSound('hover')" class="social-icon flex flex-col items-center gap-1 p-2.5 bg-dark-950 border border-slate-800 rounded-xl hover:border-pink-500/50 transition">
+                                <i class="fa-brands fa-instagram text-pink-400 text-lg"></i>
+                                <span class="text-[9px] text-slate-400 font-bold">Instagram</span>
+                            </a>
+                            <a href="#" onclick="playSound('click'); return false;" onmouseenter="playSound('hover')" class="social-icon flex flex-col items-center gap-1 p-2.5 bg-dark-950 border border-slate-800 rounded-xl hover:border-red-500/50 transition">
+                                <i class="fa-brands fa-youtube text-red-400 text-lg"></i>
+                                <span class="text-[9px] text-slate-400 font-bold">YouTube</span>
+                            </a>
+                            <a href="#" onclick="playSound('click'); return false;" onmouseenter="playSound('hover')" class="social-icon flex flex-col items-center gap-1 p-2.5 bg-dark-950 border border-slate-800 rounded-xl hover:border-cyan-500/50 transition">
+                                <i class="fa-brands fa-telegram text-cyan-400 text-lg"></i>
+                                <span class="text-[9px] text-slate-400 font-bold">Telegram</span>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Response Time Card -->
+                    <div class="glass-panel-glow rounded-2xl border border-emerald-500/40 p-5 relative overflow-hidden">
+                        <div class="absolute top-[-30px] right-[-30px] w-32 h-32 bg-emerald-500/20 rounded-full blur-3xl pointer-events-none"></div>
+                        <div class="relative">
+                            <div class="flex items-center gap-3 mb-3">
+                                <span class="w-2 h-2 rounded-full bg-emerald-400 live-dot"></span>
+                                <span class="text-[10px] font-bold text-emerald-400 uppercase tracking-wider">সক্রিয় এখন</span>
+                            </div>
+                            <h4 class="font-bold text-white text-sm mb-1">দ্রুত সাড়া দেওয়ার প্রতিশ্রুতি</h4>
+                            <p class="text-[11px] text-slate-400 leading-relaxed mb-3">আমাদের টিম সাধারণত <strong class="text-emerald-400">২৪ ঘণ্টার মধ্যে</strong> সব মেসেজের উত্তর দেয়।</p>
+                            <div class="grid grid-cols-2 gap-2 text-center">
+                                <div class="bg-dark-950 rounded-lg p-2 border border-slate-800">
+                                    <p class="text-lg font-tech font-black text-emerald-400">~২ ঘণ্টা</p>
+                                    <p class="text-[9px] text-slate-500">সাধারণ সাড়া</p>
+                                </div>
+                                <div class="bg-dark-950 rounded-lg p-2 border border-slate-800">
+                                    <p class="text-lg font-tech font-black text-gold-400">২৪ ঘণ্টা</p>
+                                    <p class="text-[9px] text-slate-500">সর্বোচ্চ সাড়া</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </aside>
+            </div>
+        </section>
+
+        <!-- QUICK FAQ -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 pb-20">
+            <div class="text-center mb-8">
+                <span class="text-xs font-tech font-bold text-gold-400 uppercase tracking-widest">// দ্রুত উত্তর</span>
+                <h2 class="text-2xl sm:text-3xl font-black text-white mt-1">সাধারণ কিছু প্রশ্ন</h2>
+                <p class="text-xs text-slate-500 mt-2">আপনার প্রশ্নের উত্তর হয়তো এখানেই আছে</p>
+            </div>
+            <div class="max-w-3xl mx-auto space-y-3">
+                <div class="faq-item glass-panel rounded-2xl border border-slate-800 overflow-hidden" onclick="toggleFAQ(this)">
+                    <div class="flex items-center justify-between gap-4 p-4 cursor-pointer">
+                        <div class="flex items-center gap-3">
+                            <div class="w-8 h-8 rounded-lg bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 text-xs">
+                                <i class="fa-solid fa-clock"></i>
+                            </div>
+                            <span class="font-bold text-white text-xs sm:text-sm">আপনারা কত দ্রুত সাড়া দেন?</span>
+                        </div>
+                        <i class="fa-solid fa-chevron-down faq-icon text-slate-400 text-xs shrink-0"></i>
+                    </div>
+                    <div class="faq-answer px-4">
+                        <p class="pb-4 text-xs text-slate-300 leading-relaxed pl-11">সাধারণত ২-৪ ঘণ্টার মধ্যে উত্তর দেওয়া হয়। ব্যস্ত সময়ে সর্বোচ্চ ২৪ ঘণ্টা লাগতে পারে। জরুরি প্রয়োজনে সরাসরি কল করুন।</p>
+                    </div>
+                </div>
+                <div class="faq-item glass-panel rounded-2xl border border-slate-800 overflow-hidden" onclick="toggleFAQ(this)">
+                    <div class="flex items-center justify-between gap-4 p-4 cursor-pointer">
+                        <div class="flex items-center gap-3">
+                            <div class="w-9 h-9 rounded-lg bg-gold-500/20 border border-gold-500/40 flex items-center justify-center text-gold-400 text-xs">
+                                <i class="fa-solid fa-truck-fast"></i>
+                            </div>
+                            <span class="font-bold text-white text-xs sm:text-sm">অর্ডার সংক্রান্ত সমস্যা কোথায় জানাবো?</span>
+                        </div>
+                        <i class="fa-solid fa-chevron-down faq-icon text-slate-400 text-xs shrink-0"></i>
+                    </div>
+                    <div class="faq-answer px-4">
+                        <p class="pb-4 text-xs text-slate-300 leading-relaxed pl-12">অর্ডার নম্বরসহ আমাদের হটলাইনে কল করুন অথবা এই ফর্মে "অর্ডার সংক্রান্ত" বিষয় সিলেক্ট করে মেসেজ দিন। আমাদের টিম দ্রুত ব্যবস্থা নেবে।</p>
+                    </div>
+                </div>
+                <div class="faq-item glass-panel rounded-2xl border border-slate-800 overflow-hidden" onclick="toggleFAQ(this)">
+                    <div class="flex items-center justify-between gap-4 p-4 cursor-pointer">
+                        <div class="flex items-center gap-3">
+                            <div class="w-9 h-9 rounded-lg bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 text-xs">
+                                <i class="fa-solid fa-store"></i>
+                            </div>
+                            <span class="font-bold text-white text-xs sm:text-sm">স্টোর কি সরাসরি ভিজিট করা যাবে?</span>
+                        </div>
+                        <i class="fa-solid fa-chevron-down faq-icon text-slate-400 text-xs shrink-0"></i>
+                    </div>
+                    <div class="faq-answer px-4">
+                        <p class="pb-4 text-xs text-slate-300 leading-relaxed pl-12">হ্যাঁ, বসুন্ধরা সিটির আমাদের স্টোরে সরাসরি এসে পণ্য দেখে কিনতে পারবেন। খোলার সময়: শনি-বৃহঃ সকাল ১০টা - রাত ৯টা।</p>
+                    </div>
+                </div>
+                <div class="faq-item glass-panel rounded-2xl border border-slate-800 overflow-hidden" onclick="toggleFAQ(this)">
+                    <div class="flex items-center justify-between gap-4 p-4 cursor-pointer">
+                        <div class="flex items-center gap-3">
+                            <div class="w-9 h-9 rounded-lg bg-gold-500/20 border border-gold-500/40 flex items-center justify-center text-gold-400 text-xs">
+                                <i class="fa-solid fa-comment-dots"></i>
+                            </div>
+                            <span class="font-bold text-white text-xs sm:text-sm">মেসেজ পাঠানোর পর কী হবে?</span>
+                        </div>
+                        <i class="fa-solid fa-chevron-down faq-icon text-slate-400 text-xs shrink-0"></i>
+                    </div>
+                    <div class="faq-answer px-4">
+                        <p class="pb-4 text-xs text-slate-300 leading-relaxed pl-12">মেসেজ পাঠানোর পর আপনি একটি নিশ্চিতকরণ SMS পাবেন। আমাদের টিম যাচাই করে ইমেইল বা ফোনে উত্তর দেবে।</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center mt-6">
+                <a href="#" onclick="playSound('click'); return false;" class="inline-flex items-center gap-2 text-xs font-bold text-emerald-400 hover:text-emerald-300 transition">
+                    <i class="fa-solid fa-circle-question"></i> সব প্রশ্ন দেখুন FAQ পেজে →
+                </a>
+            </div>
+        </section>
+
+    </main>
+    <!-- ==================== END MAIN CONTENT ==================== -->
+
+    <!-- SUCCESS MODAL -->
+    <div id="successModal" class="fixed inset-0 z-50 hidden bg-dark-950/90 modal-backdrop flex items-center justify-center p-4">
+        <div class="glass-panel-glow w-full max-w-md rounded-3xl p-8 border border-emerald-500/50 relative shadow-2xl success-pop text-center">
+            <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-emerald-500 via-gold-500 to-emerald-400"></div>
+
+            <div class="w-20 h-20 mx-auto rounded-full bg-emerald-500/20 border-2 border-emerald-500 flex items-center justify-center mb-5 animate-bounce">
+                <i class="fa-solid fa-check text-emerald-400 text-3xl"></i>
+            </div>
+
+            <h2 class="text-2xl font-black text-white mb-2">মেসেজ পাঠানো হয়েছে!</h2>
+            <p class="text-sm text-slate-400 mb-5">ধন্যবাদ! আপনার মেসেজ সফলভাবে গ্রহণ করা হয়েছে। আমাদের টিম শীঘ্রই আপনার সাথে যোগাযোগ করবে।</p>
+
+            <div class="bg-dark-950 border border-emerald-500/30 rounded-xl p-4 mb-5 text-left space-y-2">
+                <div class="flex justify-between items-center text-xs">
+                    <span class="text-slate-500">টিকেট নম্বর</span>
+                    <span class="font-tech font-bold text-emerald-400" id="ticketNumber">#AUR-2026-0001</span>
+                </div>
+                <div class="flex justify-between items-center text-xs">
+                    <span class="text-slate-500">প্রত্যাশিত সাড়া</span>
+                    <span class="font-bold text-gold-400">২৪ ঘণ্টার মধ্যে</span>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-center gap-2">
+                <a href="tel:01800122334" onmouseenter="playSound('hover')" class="inline-flex items-center gap-2 py-2.5 px-5 bg-gradient-to-r from-emerald-500 to-gold-500 text-slate-950 font-black text-xs rounded-xl shadow-lg shadow-emerald-500/20 hover:scale-105 transition">
+                    <i class="fa-solid fa-phone"></i> কল করুন
+                </a>
+                <button onclick="closeSuccessModal()" onmouseenter="playSound('hover')" class="inline-flex items-center gap-2 py-2.5 px-5 bg-dark-950 border border-emerald-500/40 text-emerald-400 font-bold text-xs rounded-xl hover:bg-emerald-500/10 transition">
+                    <i class="fa-solid fa-xmark"></i> বন্ধ
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST -->
+    <div id="toastContainer" class="fixed bottom-6 right-6 z-[60] space-y-2 pointer-events-none"></div>
+
+    <script>
+        // 1. Cursor particle trail
+        const canvas = document.getElementById('cursorCanvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+        window.addEventListener('resize', resizeCanvas); resizeCanvas();
+        window.addEventListener('mousemove', (e) => {
+            for (let i = 0; i < 2; i++) {
+                particles.push({ x: e.clientX, y: e.clientY, size: Math.random() * 4 + 1, color: Math.random() > 0.5 ? '#10b981' : '#f59e0b', alpha: 1, vx: (Math.random() - 0.5) * 1.5, vy: (Math.random() - 0.5) * 1.5 });
+            }
+        });
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach((p, index) => {
+                p.x += p.vx; p.y += p.vy; p.alpha -= 0.025;
+                ctx.save(); ctx.globalAlpha = p.alpha; ctx.fillStyle = p.color;
+                ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+                if (p.alpha <= 0) particles.splice(index, 1);
+            });
+            requestAnimationFrame(animateParticles);
+        }
+        animateParticles();
+
+        // 2. Tilt + Magnetic
+        function initTiltCards() {
+            document.querySelectorAll('.tilt-card').forEach(card => {
+                if (card.dataset.tiltInit === '1') return;
+                card.dataset.tiltInit = '1';
+                card.addEventListener('mousemove', (e) => {
+                    const rect = card.getBoundingClientRect();
+                    const x = e.clientX - rect.left, y = e.clientY - rect.top;
+                    const cx = rect.width / 2, cy = rect.height / 2;
+                    card.style.transform = `perspective(1000px) rotateX(${((y - cy) / cy) * -10}deg) rotateY(${((x - cx) / cx) * 10}deg) scale3d(1.02, 1.02, 1.02)`;
+                    const flare = card.querySelector('.flare-overlay');
+                    if (flare) { flare.style.setProperty('--x', `${(x / rect.width) * 100}%`); flare.style.setProperty('--y', `${(y / rect.height) * 100}%`); }
+                });
+                card.addEventListener('mouseleave', () => { card.style.transform = `perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)`; });
+            });
+        }
+        function initMagneticButtons() {
+            document.querySelectorAll('.magnetic-btn').forEach(btn => {
+                if (btn.dataset.magInit === '1') return;
+                btn.dataset.magInit = '1';
+                btn.addEventListener('mousemove', (e) => {
+                    const rect = btn.getBoundingClientRect();
+                    btn.style.transform = `translate(${(e.clientX - rect.left - rect.width / 2) * 0.25}px, ${(e.clientY - rect.top - rect.height / 2) * 0.25}px)`;
+                });
+                btn.addEventListener('mouseleave', () => { btn.style.transform = `translate(0px, 0px)`; });
+            });
+        }
+
+        // 3. Click ripple
+        window.addEventListener('click', (e) => {
+            playSound('pop');
+            const ripple = document.createElement('div');
+            ripple.className = 'click-ripple';
+            ripple.style.left = `${e.clientX - 20}px`; ripple.style.top = `${e.clientY - 20}px`;
+            ripple.style.width = '40px'; ripple.style.height = '40px';
+            document.body.appendChild(ripple);
+            setTimeout(() => ripple.remove(), 600);
+        });
+
+        // 4. Reading progress
+        window.addEventListener('scroll', () => {
+            const s = window.scrollY, d = document.documentElement.scrollHeight - window.innerHeight;
+            document.getElementById('readingProgress').style.width = `${d > 0 ? (s / d) * 100 : 0}%`;
+        });
+
+        // 5. Form validation
+        function validateField(input) {
+            if (input.required && !input.value.trim()) {
+                input.classList.add('error');
+                input.classList.remove('success');
+            } else {
+                input.classList.remove('error');
+                input.classList.add('success');
+            }
+        }
+        function validateEmail(input) {
+            if (input.value.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.value)) {
+                input.classList.add('error');
+                input.classList.remove('success');
+            } else if (input.value.trim()) {
+                input.classList.remove('error');
+                input.classList.add('success');
+            } else {
+                input.classList.remove('error', 'success');
+            }
+        }
+        function formatPhone(input) {
+            input.value = input.value.replace(/\D/g, '').slice(0, 11);
+            if (input.value.length === 11) input.classList.add('success');
+            else input.classList.remove('success');
+        }
+
+        // 6. Character counter
+        function updateCharCount(input) {
+            const count = input.value.length;
+            const bengaliDigits = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
+            function toBn(num) { return num.toString().split('').map(d => bengaliDigits[parseInt(d)] || d).join(''); }
+            document.getElementById('charCount').textContent = toBn(count);
+            if (count > 450) {
+                document.getElementById('charCount').classList.add('text-rose-400');
+            } else {
+                document.getElementById('charCount').classList.remove('text-rose-400');
+            }
+        }
+
+        // 7. Submit form
+        function submitContactForm(e) {
+            e.preventDefault();
+            playSound('click');
+
+            const name = document.getElementById('contactName').value.trim();
+            const phone = document.getElementById('contactPhone').value.trim();
+            const email = document.getElementById('contactEmail').value.trim();
+            const subject = document.getElementById('contactSubject').value;
+            const message = document.getElementById('contactMessage').value.trim();
+            const agree = document.getElementById('contactAgree').checked;
+
+            if (!name || !phone || !email || !subject || !message) {
+                playSound('error');
+                showToast('সব তথ্য পূরণ করুন', 'error');
+                return;
+            }
+            if (phone.length !== 11) {
+                playSound('error');
+                showToast('সঠিক ১১ ডিজিটের মোবাইল নম্বর দিন', 'error');
+                return;
+            }
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                playSound('error');
+                showToast('সঠিক ইমেইল দিন', 'error');
+                return;
+            }
+            if (!agree) {
+                playSound('error');
+                showToast('শর্তাবলীতে সম্মতি দিন', 'error');
+                return;
+            }
+
+            // Loading state
+            const btn = e.target.querySelector('button[type="submit"]');
+            const original = btn.innerHTML;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>পাঠানো হচ্ছে...</span>';
+            btn.disabled = true;
+
+            setTimeout(() => {
+                playSound('win');
+                if (typeof confetti === 'function') {
+                    confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 }, colors: ['#10b981', '#f59e0b', '#34d399'] });
+                    setTimeout(() => confetti({ particleCount: 60, spread: 60, origin: { x: 0.3, y: 0.5 } }), 300);
+                    setTimeout(() => confetti({ particleCount: 60, spread: 60, origin: { x: 0.7, y: 0.5 } }), 500);
+                }
+
+                // Generate ticket
+                const ticket = '#AUR-2026-' + Math.floor(1000 + Math.random() * 9000);
+                document.getElementById('ticketNumber').textContent = ticket;
+
+                // Reset form
+                btn.innerHTML = original;
+                btn.disabled = false;
+                document.getElementById('contactFormEl').reset();
+                document.querySelectorAll('.form-input').forEach(i => i.classList.remove('success', 'error'));
+                document.getElementById('charCount').textContent = '০';
+
+                // Show success
+                document.getElementById('successModal').classList.remove('hidden');
+                document.body.style.overflow = 'hidden';
+            }, 1500);
+        }
+
+        function closeSuccessModal() {
+            playSound('click');
+            document.getElementById('successModal').classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+
+        // 8. FAQ Accordion
+        function toggleFAQ(el) {
+            playSound('click');
+            const isOpen = el.classList.contains('open');
+            document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
+            if (!isOpen) el.classList.add('open');
+        }
+
+        // 9. Toast
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            const colors = {
+                success: { bg: 'bg-emerald-500/20', border: 'border-emerald-500/50', text: 'text-emerald-300', icon: 'fa-circle-check' },
+                error: { bg: 'bg-rose-500/20', border: 'border-rose-500/50', text: 'text-rose-300', icon: 'fa-circle-exclamation' }
+            };
+            const c = colors[type] || colors.success;
+            toast.className = `toast pointer-events-auto glass-panel-glow rounded-xl border ${c.border} ${c.bg} px-4 py-3 flex items-center gap-2.5 shadow-2xl min-w-[220px]`;
+            toast.innerHTML = `<i class="fa-solid ${c.icon} ${c.text} text-sm"></i><span class="text-xs font-bold text-white">${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.classList.add('toast-out');
+                setTimeout(() => toast.remove(), 350);
+            }, 3000);
+        }
+
+        // Modal backdrop
+        document.getElementById('successModal').addEventListener('click', (e) => {
+            if (e.target.id === 'successModal') closeSuccessModal();
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeSuccessModal();
+        });
+
+        // Initialize
+        window.addEventListener('DOMContentLoaded', () => {
+            initTiltCards();
+            initMagneticButtons();
+        });
+    </script>
+</body>
+</html>

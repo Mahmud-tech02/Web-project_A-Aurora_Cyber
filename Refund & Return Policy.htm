@@ -1,0 +1,1212 @@
+<!DOCTYPE html>
+<html lang="bn" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>রিফান্ড ও রিটার্ন পলিসি | AURORA CYBER</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&family=Orbitron:wght@600;700;800;900&display=swap" rel="stylesheet">
+
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Canvas Confetti Library -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        emerald: {
+                            950: '#022c22',
+                            900: '#064e3b',
+                            800: '#065f46',
+                            500: '#10b981',
+                            400: '#34d399',
+                        },
+                        gold: {
+                            400: '#fbbf24',
+                            500: '#f59e0b',
+                            600: '#d97706',
+                        },
+                        indigoCustom: {
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                        },
+                        dark: {
+                            950: '#050a0f',
+                            900: '#0f172a',
+                            800: '#1e293b',
+                            700: '#334155',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Hind Siliguri', 'sans-serif'],
+                        tech: ['Orbitron', 'sans-serif']
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'float': 'float 4s ease-in-out infinite',
+                        'glow': 'glow 2s ease-in-out infinite alternate',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-12px)' }
+                        },
+                        glow: {
+                            '0%': { boxShadow: '0 0 15px rgba(16, 185, 129, 0.3)' },
+                            '100%': { boxShadow: '0 0 35px rgba(245, 158, 11, 0.5)' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        html, body {
+            background-color: #050a0f;
+            color: #f8fafc;
+        }
+        body {
+            font-family: 'Hind Siliguri', sans-serif;
+            overflow-x: hidden;
+            background-color: #050a0f;
+        }
+
+        /* Glassmorphism - solid enough so nothing looks washed out */
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.92);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .glass-panel-glow {
+            background: rgba(15, 23, 42, 0.96);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            box-shadow: 0 0 30px rgba(16, 185, 129, 0.15);
+        }
+
+        .text-gradient-gold {
+            background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 50%, #10b981 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Interactive 3D Card Perspectivity */
+        .tilt-card {
+            transform-style: preserve-3d;
+            perspective: 1000px;
+            transition: transform 0.15s ease-out, box-shadow 0.15s ease-out;
+        }
+
+        .tilt-content {
+            transform: translateZ(30px);
+        }
+
+        /* Dynamic Flare Overlay */
+        .flare-overlay {
+            pointer-events: none;
+            background: radial-gradient(circle at var(--x, 50%) var(--y, 50%), rgba(255, 255, 255, 0.10) 0%, transparent 60%);
+        }
+
+        /* Tactile Click Ripple Effect */
+        .click-ripple {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(16, 185, 129, 0.4);
+            transform: scale(0);
+            animation: ripple-animation 0.6s linear;
+            pointer-events: none;
+        }
+
+        @keyframes ripple-animation {
+            to {
+                transform: scale(4);
+                opacity: 0;
+            }
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #050a0f;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #10b981;
+            border-radius: 3px;
+        }
+
+        /* Cursor Glow Particle Canvas */
+        #cursorCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 9999;
+        }
+
+        /* Policy Content Typography - crisp, no ghosting */
+        .policy-content p {
+            color: #cbd5e1;
+            line-height: 1.85;
+            font-size: 0.875rem;
+        }
+        .policy-content li {
+            color: #cbd5e1;
+            line-height: 1.8;
+            font-size: 0.875rem;
+        }
+        .policy-content strong {
+            color: #f8fafc;
+            font-weight: 700;
+        }
+
+        /* Reading progress bar */
+        #readingProgress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #10b981, #f59e0b);
+            z-index: 10000;
+            width: 0%;
+            transition: width 0.1s linear;
+        }
+
+        /* Return Steps Connector */
+        .step-connector {
+            background: linear-gradient(180deg, #10b981 0%, #f59e0b 100%);
+        }
+
+        /* Eligibility Card Hover */
+        .eligibility-card {
+            transition: all 0.3s ease;
+        }
+        .eligibility-card:hover {
+            transform: translateY(-4px);
+        }
+
+        /* Timeline Pulse Ring */
+        .pulse-ring {
+            animation: pulseRing 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        @keyframes pulseRing {
+            0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.5); }
+            70% { box-shadow: 0 0 0 12px rgba(16, 185, 129, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+        }
+
+        /* Refund Progress Bar Animation */
+        .refund-bar-fill {
+            transition: width 1.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* FAQ Mini Accordion */
+        .mini-faq-answer {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.35s ease, opacity 0.3s ease;
+            opacity: 0;
+        }
+        .mini-faq-item.open .mini-faq-answer {
+            max-height: 300px;
+            opacity: 1;
+        }
+        .mini-faq-item.open .mini-faq-icon {
+            transform: rotate(180deg);
+            color: #fbbf24;
+        }
+        .mini-faq-icon {
+            transition: transform 0.3s ease, color 0.3s ease;
+        }
+        .mini-faq-item.open {
+            border-color: rgba(16, 185, 129, 0.5);
+        }
+
+        /* Interactive Flip Card for Policy Highlights */
+        .flip-card {
+            perspective: 1000px;
+        }
+        .flip-card-inner {
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            transform-style: preserve-3d;
+            position: relative;
+        }
+        .flip-card:hover .flip-card-inner {
+            transform: rotateY(180deg);
+        }
+        .flip-card-front, .flip-card-back {
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+        }
+        .flip-card-back {
+            transform: rotateY(180deg);
+            position: absolute;
+            inset: 0;
+        }
+
+        /* Refund Calculator Slider */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 6px;
+            border-radius: 3px;
+            background: #1e293b;
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #10b981, #f59e0b);
+            cursor: pointer;
+            border: 2px solid #050a0f;
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.5);
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #10b981, #f59e0b);
+            cursor: pointer;
+            border: 2px solid #050a0f;
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.5);
+        }
+    </style>
+</head>
+<body class="selection:bg-emerald-500 selection:text-slate-950 relative">
+
+    <!-- Reading Progress Bar -->
+    <div id="readingProgress"></div>
+
+    <!-- Interactive Cursor Glow Particle Canvas -->
+    <canvas id="cursorCanvas"></canvas>
+
+    <!-- Web Audio API Synthesizer Script -->
+    <script>
+        let soundOn = true;
+        let audioCtx = null;
+        try {
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        } catch (e) {
+            audioCtx = null;
+        }
+
+        function playSound(type) {
+            if (!soundOn || !audioCtx) return;
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            if (type === 'hover') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(320, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(640, audioCtx.currentTime + 0.04);
+                gain.gain.setValueAtTime(0.015, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.04);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.04);
+            } else if (type === 'click') {
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(650, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(220, audioCtx.currentTime + 0.06);
+                gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.06);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.06);
+            } else if (type === 'win') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(440, audioCtx.currentTime);
+                osc.frequency.setValueAtTime(660, audioCtx.currentTime + 0.1);
+                osc.frequency.setValueAtTime(880, audioCtx.currentTime + 0.2);
+                gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.4);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.4);
+            } else if (type === 'pop') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(800, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(1200, audioCtx.currentTime + 0.05);
+                gain.gain.setValueAtTime(0.03, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.05);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.05);
+            }
+        }
+    </script>
+
+    <!-- Ambient Glow Background Orbs -->
+    <div class="fixed top-[-100px] left-[-100px] w-[500px] h-[500px] bg-emerald-600/10 rounded-full blur-[150px] pointer-events-none z-0"></div>
+    <div class="fixed top-1/2 right-[-100px] w-[550px] h-[550px] bg-gold-500/10 rounded-full blur-[170px] pointer-events-none z-0"></div>
+
+    <!-- ==================== MAIN CONTENT: REFUND & RETURN POLICY ==================== -->
+    <main class="relative z-10">
+
+        <!-- HERO SECTION -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 lg:py-20 relative">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                <div class="lg:col-span-7 space-y-6">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-950 border border-emerald-500/40 text-emerald-400 text-xs font-bold">
+                        <i class="fa-solid fa-arrows-rotate text-gold-500"></i>
+                        <span>৭ দিনের সহজ রিটার্ন গ্যারান্টি</span>
+                    </div>
+
+                    <h1 class="text-3xl sm:text-5xl lg:text-6xl font-black text-white leading-tight">
+                        রিফান্ড ও <br>
+                        <span class="text-gradient-gold">রিটার্ন পলিসি</span>
+                    </h1>
+
+                    <p class="text-slate-300 text-sm sm:text-base leading-relaxed max-w-2xl">
+                        আপনার সন্তুষ্টিই আমাদের প্রথম প্রায়োরিটি। পণ্য পছন্দ না হলে বা কোনো সমস্যা থাকলে ৭ দিনের মধ্যে সহজে রিটার্ন বা রিফান্ড নিতে পারবেন। নিচে সম্পূর্ণ প্রক্রিয়া ও শর্তাবলি বিস্তারিত দেওয়া হলো।
+                    </p>
+
+                    <!-- Meta info -->
+                    <div class="flex flex-wrap items-center gap-3 pt-2 text-[11px]">
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-950 border border-emerald-500/30 text-emerald-400 font-bold"><i class="fa-solid fa-calendar-check"></i> সর্বশেষ আপডেট: ১ জানুয়ারি, ২০২৬</span>
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-gold-500/10 border border-gold-500/30 text-gold-400 font-bold"><i class="fa-solid fa-clock"></i> পড়তে লাগবে ~৬ মিনিট</span>
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-950 border border-emerald-500/30 text-emerald-400 font-bold"><i class="fa-solid fa-shield-halved"></i> ১০০% গ্রাহক সুরক্ষা</span>
+                    </div>
+                </div>
+
+                <!-- 3D Tilt Visual Card -->
+                <div class="lg:col-span-5 relative flex items-center justify-center">
+                    <div class="absolute inset-0 bg-gold-500/15 rounded-full blur-3xl pointer-events-none"></div>
+                    <div id="refundTiltCard" class="tilt-card glass-panel-glow rounded-3xl p-6 border border-gold-500/30 w-full relative group cursor-grab active:cursor-grabbing animate-float">
+                        <div class="flare-overlay absolute inset-0 rounded-3xl"></div>
+                        <div class="tilt-content relative">
+                            <div class="w-20 h-20 mx-auto rounded-3xl bg-gradient-to-tr from-gold-500 via-emerald-500 to-gold-400 p-1 mb-4">
+                                <div class="w-full h-full bg-dark-950 rounded-[20px] flex items-center justify-center text-gold-400 text-3xl">
+                                    <i class="fa-solid fa-arrow-rotate-left"></i>
+                                </div>
+                            </div>
+                            <h3 class="text-center font-black text-lg text-white">৭ দিনের রিটার্ন উইন্ডো</h3>
+                            <p class="text-center text-[10px] font-bold text-emerald-400 tracking-widest uppercase mt-1">সম্পূর্ণ ঝামেলামুক্ত প্রক্রিয়া</p>
+                            <div class="mt-5 pt-4 border-t border-slate-800 grid grid-cols-3 gap-2 text-center">
+                                <div>
+                                    <i class="fa-solid fa-box-open text-emerald-400 text-base"></i>
+                                    <p class="text-[9px] text-slate-400 mt-1">পণ্য অক্ষত</p>
+                                </div>
+                                <div>
+                                    <i class="fa-solid fa-money-bill-transfer text-gold-400 text-base"></i>
+                                    <p class="text-[9px] text-slate-400 mt-1">দ্রুত রিফান্ড</p>
+                                </div>
+                                <div>
+                                    <i class="fa-solid fa-handshake text-emerald-400 text-base"></i>
+                                    <p class="text-[9px] text-slate-400 mt-1">সহজ প্রক্রিয়া</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- INTERACTIVE FLIP CARDS: POLICY HIGHLIGHTS -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div class="text-center mb-8">
+                <span class="text-xs font-tech font-bold text-gold-400 uppercase tracking-widest">// এক নজরে পলিসি</span>
+                <h2 class="text-2xl sm:text-3xl font-black text-white mt-1">কার্ডে হোভার করুন, বিস্তারিত জানুন</h2>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                <!-- Flip Card 1 -->
+                <div class="flip-card h-52">
+                    <div class="flip-card-inner h-full">
+                        <div class="flip-card-front glass-panel rounded-2xl border border-slate-800 h-full p-5 flex flex-col items-center justify-center text-center">
+                            <div class="w-14 h-14 rounded-2xl bg-emerald-950 border border-emerald-500/30 flex items-center justify-center text-emerald-400 text-xl mb-3">
+                                <i class="fa-solid fa-calendar-days"></i>
+                            </div>
+                            <h4 class="font-bold text-white text-sm">৭ দিনের রিটার্ন</h4>
+                            <p class="text-[10px] text-slate-500 mt-1">হোভার করুন বিস্তারিত জানতে</p>
+                        </div>
+                        <div class="flip-card-back glass-panel-glow rounded-2xl border border-emerald-500/40 h-full p-4 flex flex-col items-center justify-center text-center">
+                            <i class="fa-solid fa-circle-check text-emerald-400 text-xl mb-2"></i>
+                            <p class="text-[11px] text-slate-300 leading-relaxed">পণ্য পাওয়ার ৭ দিনের মধ্যে রিটার্নের আবেদন করতে পারবেন। পণ্য অবশ্যই অব্যবহৃত ও অক্ষত থাকতে হবে।</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Flip Card 2 -->
+                <div class="flip-card h-52">
+                    <div class="flip-card-inner h-full">
+                        <div class="flip-card-front glass-panel rounded-2xl border border-slate-800 h-full p-5 flex flex-col items-center justify-center text-center">
+                            <div class="w-14 h-14 rounded-2xl bg-gold-500/10 border border-gold-500/30 flex items-center justify-center text-gold-400 text-xl mb-3">
+                                <i class="fa-solid fa-money-bill-transfer"></i>
+                            </div>
+                            <h4 class="font-bold text-white text-sm">রিফান্ড সময়</h4>
+                            <p class="text-[10px] text-slate-500 mt-1">হোভার করুন বিস্তারিত জানতে</p>
+                        </div>
+                        <div class="flip-card-back glass-panel-glow rounded-2xl border border-gold-500/40 h-full p-4 flex flex-col items-center justify-center text-center">
+                            <i class="fa-solid fa-circle-check text-gold-400 text-xl mb-2"></i>
+                            <p class="text-[11px] text-slate-300 leading-relaxed">অনুমোদনের পর ৫-৭ কর্মদিবসের মধ্যে bKash/Nagad/ব্যাংকে রিফান্ড পৌঁছে যায়।</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Flip Card 3 -->
+                <div class="flip-card h-52">
+                    <div class="flip-card-inner h-full">
+                        <div class="flip-card-front glass-panel rounded-2xl border border-slate-800 h-full p-5 flex flex-col items-center justify-center text-center">
+                            <div class="w-14 h-14 rounded-2xl bg-emerald-950 border border-emerald-500/30 flex items-center justify-center text-emerald-400 text-xl mb-3">
+                                <i class="fa-solid fa-truck-fast"></i>
+                            </div>
+                            <h4 class="font-bold text-white text-sm">রিটার্ন ডেলিভারি</h4>
+                            <p class="text-[10px] text-slate-500 mt-1">হোভার করুন বিস্তারিত জানতে</p>
+                        </div>
+                        <div class="flip-card-back glass-panel-glow rounded-2xl border border-emerald-500/40 h-full p-4 flex flex-col items-center justify-center text-center">
+                            <i class="fa-solid fa-circle-check text-emerald-400 text-xl mb-2"></i>
+                            <p class="text-[11px] text-slate-300 leading-relaxed">আমাদের ত্রুটির কারণে রিটার্ন হলে ডেলিভারি চার্জ সম্পূর্ণ আমরা বহন করবো।</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Flip Card 4 -->
+                <div class="flip-card h-52">
+                    <div class="flip-card-inner h-full">
+                        <div class="flip-card-front glass-panel rounded-2xl border border-slate-800 h-full p-5 flex flex-col items-center justify-center text-center">
+                            <div class="w-14 h-14 rounded-2xl bg-gold-500/10 border border-gold-500/30 flex items-center justify-center text-gold-400 text-xl mb-3">
+                                <i class="fa-solid fa-ban"></i>
+                            </div>
+                            <h4 class="font-bold text-white text-sm">যা রিটার্ন হয় না</h4>
+                            <p class="text-[10px] text-slate-500 mt-1">হোভার করুন বিস্তারিত জানতে</p>
+                        </div>
+                        <div class="flip-card-back glass-panel-glow rounded-2xl border border-gold-500/40 h-full p-4 flex flex-col items-center justify-center text-center">
+                            <i class="fa-solid fa-circle-check text-gold-400 text-xl mb-2"></i>
+                            <p class="text-[11px] text-slate-300 leading-relaxed">ব্যবহৃত, ভাঙা, বা ওয়ারেন্টি কার্ডবিহীন পণ্য এবং ব্যক্তিগত হাইজিন পণ্য রিটার্নযোগ্য নয়।</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ELIGIBILITY SECTION: WHAT CAN / CANNOT BE RETURNED -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-12">
+            <div class="text-center mb-8">
+                <span class="text-xs font-tech font-bold text-emerald-400 uppercase tracking-widest">// রিটার্ন যোগ্যতা</span>
+                <h2 class="text-2xl sm:text-3xl font-black text-white mt-1">কী রিটার্ন করা যাবে, কী যাবে না</h2>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Eligible -->
+                <div class="glass-panel rounded-2xl border border-emerald-500/30 p-6 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
+                    <div class="flex items-center gap-3 mb-4 relative">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 text-lg">
+                            <i class="fa-solid fa-circle-check"></i>
+                        </div>
+                        <h3 class="text-lg font-black text-white">রিটার্ন যোগ্য</h3>
+                    </div>
+                    <ul class="space-y-3 relative">
+                        <li class="flex items-start gap-3 eligibility-card">
+                            <i class="fa-solid fa-check text-emerald-400 text-xs mt-1"></i>
+                            <span class="text-xs text-slate-300 leading-relaxed">পণ্য পাওয়ার ৭ দিনের মধ্যে আবেদন করা হয়েছে</span>
+                        </li>
+                        <li class="flex items-start gap-3 eligibility-card">
+                            <i class="fa-solid fa-check text-emerald-400 text-xs mt-1"></i>
+                            <span class="text-xs text-slate-300 leading-relaxed">পণ্য অব্যবহৃত, অক্ষত এবং আসল প্যাকেজিংয়ে আছে</span>
+                        </li>
+                        <li class="flex items-start gap-3 eligibility-card">
+                            <i class="fa-solid fa-check text-emerald-400 text-xs mt-1"></i>
+                            <span class="text-xs text-slate-300 leading-relaxed">সব এক্সেসরিজ, ম্যানুয়াল ও ওয়ারেন্টি কার্ড উপস্থিত</span>
+                        </li>
+                        <li class="flex items-start gap-3 eligibility-card">
+                            <i class="fa-solid fa-check text-emerald-400 text-xs mt-1"></i>
+                            <span class="text-xs text-slate-300 leading-relaxed">ডেলিভারিতে ড্যামেজ বা ভুল পণ্য পাওয়া গেছে</span>
+                        </li>
+                        <li class="flex items-start gap-3 eligibility-card">
+                            <i class="fa-solid fa-check text-emerald-400 text-xs mt-1"></i>
+                            <span class="text-xs text-slate-300 leading-relaxed">প্রোডাক্টে ম্যানুফ্যাকচারিং ত্রুটি রয়েছে</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Not Eligible -->
+                <div class="glass-panel rounded-2xl border border-rose-500/30 p-6 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-rose-500/10 rounded-full blur-3xl pointer-events-none"></div>
+                    <div class="flex items-center gap-3 mb-4 relative">
+                        <div class="w-10 h-10 rounded-xl bg-rose-500/20 border border-rose-500/40 flex items-center justify-center text-rose-400 text-lg">
+                            <i class="fa-solid fa-circle-xmark"></i>
+                        </div>
+                        <h3 class="text-lg font-black text-white">রিটার্ন যোগ্য নয়</h3>
+                    </div>
+                    <ul class="space-y-3 relative">
+                        <li class="flex items-start gap-3 eligibility-card">
+                            <i class="fa-solid fa-xmark text-rose-400 text-xs mt-1"></i>
+                            <span class="text-xs text-slate-300 leading-relaxed">৭ দিনের বেশি সময় পার হয়ে গেছে</span>
+                        </li>
+                        <li class="flex items-start gap-3 eligibility-card">
+                            <i class="fa-solid fa-xmark text-rose-400 text-xs mt-1"></i>
+                            <span class="text-xs text-slate-300 leading-relaxed">পণ্য ব্যবহৃত, scratched বা ক্ষতিগ্রস্ত</span>
+                        </li>
+                        <li class="flex items-start gap-3 eligibility-card">
+                            <i class="fa-solid fa-xmark text-rose-400 text-xs mt-1"></i>
+                            <span class="text-xs text-slate-300 leading-relaxed">ওয়ারেন্টি কার্ড বা এক্সেসরিজ অনুপস্থিত</span>
+                        </li>
+                        <li class="flex items-start gap-3 eligibility-card">
+                            <i class="fa-solid fa-xmark text-rose-400 text-xs mt-1"></i>
+                            <span class="text-xs text-slate-300 leading-relaxed">ব্যক্তিগত হাইজিন পণ্য (ইয়ারবাডস, ঘড়ির স্ট্র্যাপ ইত্যাদি)</span>
+                        </li>
+                        <li class="flex items-start gap-3 eligibility-card">
+                            <i class="fa-solid fa-xmark text-rose-400 text-xs mt-1"></i>
+                            <span class="text-xs text-slate-300 leading-relaxed">ব্যবহারকারীর ভুলে সৃষ্ট ক্ষতি</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- RETURN PROCESS: INTERACTIVE STEP TIMELINE -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-12">
+            <div class="text-center mb-10">
+                <span class="text-xs font-tech font-bold text-gold-400 uppercase tracking-widest">// রিটার্ন প্রক্রিয়া</span>
+                <h2 class="text-2xl sm:text-3xl font-black text-white mt-1">মাত্র ৪ ধাপে রিটার্ন সম্পন্ন করুন</h2>
+                <p class="text-xs text-slate-500 mt-2">ধাপে ক্লিক করুন বিস্তারিত জানতে</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                <!-- Step 1 -->
+                <div onclick="selectStep(1, this)" onmouseenter="playSound('hover')" class="step-card glass-panel rounded-2xl border border-slate-800 p-5 cursor-pointer transition-all duration-300 hover:border-emerald-500/60 relative overflow-hidden">
+                    <div class="absolute top-3 right-3 text-4xl font-tech font-black text-slate-800/50">০১</div>
+                    <div class="w-12 h-12 rounded-2xl bg-emerald-950 border border-emerald-500/30 flex items-center justify-center text-emerald-400 text-lg mb-3 relative">
+                        <i class="fa-solid fa-phone-volume"></i>
+                    </div>
+                    <h4 class="font-bold text-white text-sm mb-1 relative">১. যোগাযোগ করুন</h4>
+                    <p class="text-[11px] text-slate-400 leading-relaxed relative">হটলাইন ০১৮০০-১২২৩৩৪ বা WhatsApp-এ রিটার্নের আবেদন করুন।</p>
+                </div>
+
+                <!-- Step 2 -->
+                <div onclick="selectStep(2, this)" onmouseenter="playSound('hover')" class="step-card glass-panel rounded-2xl border border-slate-800 p-5 cursor-pointer transition-all duration-300 hover:border-gold-500/60 relative overflow-hidden">
+                    <div class="absolute top-3 right-3 text-4xl font-tech font-black text-slate-800/50">০২</div>
+                    <div class="w-12 h-12 rounded-2xl bg-gold-500/10 border border-gold-500/30 flex items-center justify-center text-gold-400 text-lg mb-3 relative">
+                        <i class="fa-solid fa-file-lines"></i>
+                    </div>
+                    <h4 class="font-bold text-white text-sm mb-1 relative">২. তথ্য দিন</h4>
+                    <p class="text-[11px] text-slate-400 leading-relaxed relative">অর্ডার নম্বর, সমস্যার বিবরণ ও প্রয়োজনে ছবি/ভিডিও পাঠান।</p>
+                </div>
+
+                <!-- Step 3 -->
+                <div onclick="selectStep(3, this)" onmouseenter="playSound('hover')" class="step-card glass-panel rounded-2xl border border-slate-800 p-5 cursor-pointer transition-all duration-300 hover:border-emerald-500/60 relative overflow-hidden">
+                    <div class="absolute top-3 right-3 text-4xl font-tech font-black text-slate-800/50">০৩</div>
+                    <div class="w-12 h-12 rounded-2xl bg-emerald-950 border border-emerald-500/30 flex items-center justify-center text-emerald-400 text-lg mb-3 relative">
+                        <i class="fa-solid fa-box"></i>
+                    </div>
+                    <h4 class="font-bold text-white text-sm mb-1 relative">৩. পণ্য পাঠান</h4>
+                    <p class="text-[11px] text-slate-400 leading-relaxed relative">অনুমোদনের পর পণ্য প্যাক করে কুরিয়ারে পাঠান বা পিকআপের ব্যবস্থা করুন।</p>
+                </div>
+
+                <!-- Step 4 -->
+                <div onclick="selectStep(4, this)" onmouseenter="playSound('hover')" class="step-card glass-panel rounded-2xl border border-slate-800 p-5 cursor-pointer transition-all duration-300 hover:border-gold-500/60 relative overflow-hidden">
+                    <div class="absolute top-3 right-3 text-4xl font-tech font-black text-slate-800/50">০৪</div>
+                    <div class="w-12 h-12 rounded-2xl bg-gold-500/10 border border-gold-500/30 flex items-center justify-center text-gold-400 text-lg mb-3 relative">
+                        <i class="fa-solid fa-wallet"></i>
+                    </div>
+                    <h4 class="font-bold text-white text-sm mb-1 relative">৪. রিফান্ড গ্রহণ</h4>
+                    <p class="text-[11px] text-slate-400 leading-relaxed relative">পণ্য যাচাইয়ের পর ৫-৭ কর্মদিবসের মধ্যে রিফান্ড সম্পন্ন হবে।</p>
+                </div>
+            </div>
+
+            <!-- Step Detail Panel -->
+            <div id="stepDetail" class="mt-6 glass-panel-glow rounded-2xl border border-emerald-500/40 p-6 hidden">
+                <div class="flex items-start gap-4">
+                    <div class="w-12 h-12 rounded-2xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 text-xl shrink-0">
+                        <i id="stepDetailIcon" class="fa-solid fa-circle-info"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <h3 id="stepDetailTitle" class="font-black text-white text-base mb-1"></h3>
+                        <p id="stepDetailText" class="text-xs text-slate-300 leading-relaxed"></p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- REFUND CALCULATOR: INTERACTIVE -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-12">
+            <div class="glass-panel-glow rounded-3xl border border-gold-500/40 p-6 sm:p-10 relative overflow-hidden">
+                <div class="absolute top-[-50px] right-[-50px] w-64 h-64 bg-gold-500/10 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center relative">
+
+                    <div class="lg:col-span-6 space-y-4">
+                        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gold-500/10 border border-gold-500/30 text-gold-400 text-xs font-bold">
+                            <i class="fa-solid fa-calculator"></i> রিফান্ড ক্যালকুলেটর
+                        </span>
+                        <h2 class="text-2xl sm:text-3xl font-black text-white">জানুন কত টাকা ফেরত পাবেন</h2>
+                        <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">আপনার অর্ডারের পরিমাণ এবং রিটার্নের দিন কত হয়েছে, তা স্লাইডার দিয়ে নির্ধারণ করুন — সাথে সাথে আনুমানিক রিফান্ড দেখতে পাবেন।</p>
+
+                        <div class="space-y-5 pt-2">
+                            <div>
+                                <div class="flex justify-between text-xs mb-2">
+                                    <span class="text-slate-400">অর্ডারের পরিমাণ:</span>
+                                    <span id="orderAmountLabel" class="text-emerald-400 font-tech font-bold">৳৩,৪৯০</span>
+                                </div>
+                                <input type="range" id="orderAmount" min="500" max="20000" step="100" value="3490" oninput="calculateRefund()" class="w-full">
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-xs mb-2">
+                                    <span class="text-slate-400">রিটার্নের দিন সংখ্যা:</span>
+                                    <span id="daysLabel" class="text-gold-400 font-tech font-bold">৩ দিন</span>
+                                </div>
+                                <input type="range" id="returnDays" min="1" max="10" step="1" value="3" oninput="calculateRefund()" class="w-full">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-6">
+                        <div class="glass-panel rounded-2xl border border-emerald-500/30 p-6 text-center">
+                            <span class="text-xs text-slate-400 uppercase font-tech block mb-2">আনুমানিক রিফান্ড</span>
+                            <span id="refundAmount" class="text-4xl font-tech font-black text-emerald-400 block">৳৩,৪৯০</span>
+                            <span id="refundStatus" class="inline-block mt-2 px-3 py-1 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/40">১০০% ফুল রিফান্ড</span>
+
+                            <div class="mt-4 pt-4 border-t border-slate-800 space-y-2 text-left text-xs">
+                                <div class="flex justify-between">
+                                    <span class="text-slate-400">অর্ডার মূল্য:</span>
+                                    <span id="calcOrderAmount" class="text-white font-bold">৳৩,৪৯০</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-slate-400">রিটার্ন চার্জ:</span>
+                                    <span id="calcReturnCharge" class="text-white font-bold">৳০</span>
+                                </div>
+                                <div class="flex justify-between pt-2 border-t border-slate-800">
+                                    <span class="text-emerald-400 font-bold">মোট রিফান্ড:</span>
+                                    <span id="calcTotalRefund" class="text-emerald-400 font-tech font-bold">৳৩,৪৯০</span>
+                                </div>
+                            </div>
+
+                            <button onclick="claimRefund()" onmouseenter="playSound('hover')" class="magnetic-btn w-full mt-4 py-3 bg-gradient-to-r from-emerald-500 to-gold-500 text-slate-950 font-black text-xs rounded-xl shadow-lg shadow-emerald-500/20">
+                                <i class="fa-solid fa-paper-plane mr-1.5"></i> রিফান্ডের জন্য আবেদন করুন
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- POLICY CONTENT: DETAILED SECTIONS -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-10">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+                <!-- Sticky TOC -->
+                <aside class="lg:col-span-4 lg:sticky lg:top-6 space-y-5">
+                    <div class="glass-panel rounded-2xl p-5 border border-slate-800">
+                        <h4 class="font-bold text-white text-sm mb-3 flex items-center gap-2">
+                            <i class="fa-solid fa-list-ul text-emerald-400 text-xs"></i> সূচিপত্র
+                        </h4>
+                        <nav id="tocNav" class="space-y-0.5 text-xs">
+                            <a href="#sec-1" class="toc-link block px-3 py-2 rounded-r-lg text-slate-400 hover:text-emerald-400">১. রিটার্ন উইন্ডো</a>
+                            <a href="#sec-2" class="toc-link block px-3 py-2 rounded-r-lg text-slate-400 hover:text-emerald-400">২. রিফান্ড পদ্ধতি</a>
+                            <a href="#sec-3" class="toc-link block px-3 py-2 rounded-r-lg text-slate-400 hover:text-emerald-400">৩. রিফান্ড সময়সূচি</a>
+                            <a href="#sec-4" class="toc-link block px-3 py-2 rounded-r-lg text-slate-400 hover:text-emerald-400">৪. ডেলিভারি চার্জ নীতি</a>
+                            <a href="#sec-5" class="toc-link block px-3 py-2 rounded-r-lg text-slate-400 hover:text-emerald-400">৫. এক্সচেঞ্জ প্রক্রিয়া</a>
+                            <a href="#sec-6" class="toc-link block px-3 py-2 rounded-r-lg text-slate-400 hover:text-emerald-400">৬. ওয়ারেন্টি সংক্রান্ত</a>
+                            <a href="#sec-7" class="toc-link block px-3 py-2 rounded-r-lg text-slate-400 hover:text-emerald-400">৭. জালিয়াতি প্রতিরোধ</a>
+                            <a href="#sec-8" class="toc-link block px-3 py-2 rounded-r-lg text-slate-400 hover:text-emerald-400">৮. যোগাযোগ</a>
+                        </nav>
+                    </div>
+
+                    <!-- Quick Help Card -->
+                    <div class="glass-panel-glow rounded-2xl p-5 border border-emerald-500/40 relative overflow-hidden">
+                        <div class="absolute top-[-30px] right-[-30px] w-32 h-32 bg-emerald-500/20 rounded-full blur-3xl pointer-events-none"></div>
+                        <div class="relative">
+                            <div class="w-12 h-12 rounded-2xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 text-xl mb-3 animate-float">
+                                <i class="fa-solid fa-headset"></i>
+                            </div>
+                            <h4 class="font-bold text-white text-sm mb-1">রিটার্নে সহায়তা দরকার?</h4>
+                            <p class="text-[11px] text-slate-400 leading-relaxed mb-4">আমাদের রিটার্ন টিমকে সরাসরি কল করুন অথবা WhatsApp-এ মেসেজ দিন। আমরা দ্রুত ব্যবস্থা নেবো।</p>
+                            <a href="tel:01800122334" onmouseenter="playSound('hover')" class="magnetic-btn flex items-center justify-center gap-2 w-full py-3 bg-gradient-to-r from-emerald-500 to-teal-600 text-slate-950 font-black text-xs rounded-xl shadow-lg shadow-emerald-500/20 mb-2">
+                                <i class="fa-solid fa-phone"></i> ০১৮০০-১২২৩৩৪
+                            </a>
+                            <a href="https://wa.me/8801800122334" target="_blank" rel="noopener noreferrer" onmouseenter="playSound('hover')" class="flex items-center justify-center gap-2 w-full py-3 bg-dark-950 border border-emerald-500/40 text-emerald-400 font-bold text-xs rounded-xl hover:bg-emerald-500/10 transition">
+                                <i class="fa-brands fa-whatsapp text-base"></i> WhatsApp সাপোর্ট
+                            </a>
+                        </div>
+                    </div>
+                </aside>
+
+                <!-- Policy Content -->
+                <div class="lg:col-span-8 space-y-5 policy-content" id="policyContent">
+
+                    <!-- Sec 1 -->
+                    <article id="sec-1" class="glass-panel rounded-2xl border border-slate-800 p-6 sm:p-8 scroll-mt-24">
+                        <div class="flex items-center gap-3 mb-3">
+                            <span class="w-9 h-9 rounded-xl bg-emerald-950 border border-emerald-500/30 flex items-center justify-center text-emerald-400 text-sm font-tech font-black shrink-0">০১</span>
+                            <h2 class="text-lg sm:text-xl font-black text-white">রিটার্ন উইন্ডো</h2>
+                        </div>
+                        <p>পণ্য ডেলিভারি পাওয়ার <strong>৭ দিনের মধ্যে</strong> রিটার্নের আবেদন করতে পারবেন। ৭ দিন অতিবাহিত হওয়ার পর কোনো রিটার্ন আবেদন গ্রহণ করা হয় না, তবে ওয়ারেন্টি সংক্রান্ত সমস্যার জন্য পৃথকভাবে সহায়তা প্রদান করা হয়।</p>
+                        <p class="mt-3">রিটার্নের জন্য পণ্য অবশ্যই অব্যবহৃত, অক্ষত এবং আসল প্যাকেজিংয়ে থাকতে হবে। সব এক্সেসরিজ, ম্যানুয়াল ও ওয়ারেন্টি কার্ড অবশ্যই উপস্থিত থাকতে হবে।</p>
+                    </article>
+
+                    <!-- Sec 2 -->
+                    <article id="sec-2" class="glass-panel rounded-2xl border border-slate-800 p-6 sm:p-8 scroll-mt-24">
+                        <div class="flex items-center gap-3 mb-3">
+                            <span class="w-9 h-9 rounded-xl bg-gold-500/10 border border-gold-500/30 flex items-center justify-center text-gold-400 text-sm font-tech font-black shrink-0">০২</span>
+                            <h2 class="text-lg sm:text-xl font-black text-white">রিফান্ড পদ্ধতি</h2>
+                        </div>
+                        <p>রিটার্নকৃত পণ্য আমাদের টিম কর্তৃক যাচাই সম্পন্ন হওয়ার পর নিম্নলিখিত পদ্ধতিতে রিফান্ড প্রদান করা হয়:</p>
+                        <ul class="list-disc pl-5 space-y-2 mt-3">
+                            <li><strong>bKash:</strong> গ্রাহকের bKash নম্বরে সরাসরি টাকা পাঠানো হয় (দ্রুততম পদ্ধতি)।</li>
+                            <li><strong>Nagad:</strong> গ্রাহকের Nagad নম্বরে রিফান্ড পাঠানো হয়।</li>
+                            <li><strong>Rocket:</strong> গ্রাহকের Rocket অ্যাকাউন্টে রিফান্ড পাঠানো হয়।</li>
+                            <li><strong>ব্যাংক ট্রান্সফার:</strong> বড় অংকের ক্ষেত্রে ব্যাংক ট্রান্সফারের মাধ্যমে রিফান্ড দেওয়া হয়।</li>
+                            <li><strong>স্টোর ক্রেডিট:</strong> চাইলে রিফান্ডের টাকা স্টোর ক্রেডিট হিসেবে রেখে ভবিষ্যতে কেনাকাটায় ব্যবহার করতে পারবেন।</li>
+                        </ul>
+                        <p class="mt-3">রিফান্ডের জন্য আপনার পছন্দের পদ্ধতি আমাদের সাপোর্ট টিমকে জানাতে হবে।</p>
+                    </article>
+
+                    <!-- Sec 3 -->
+                    <article id="sec-3" class="glass-panel rounded-2xl border border-slate-800 p-6 sm:p-8 scroll-mt-24">
+                        <div class="flex items-center gap-3 mb-3">
+                            <span class="w-9 h-9 rounded-xl bg-emerald-950 border border-emerald-500/30 flex items-center justify-center text-emerald-400 text-sm font-tech font-black shrink-0">০৩</span>
+                            <h2 class="text-lg sm:text-xl font-black text-white">রিফান্ড সময়সূচি</h2>
+                        </div>
+                        <p>রিটার্ন আবেদন অনুমোদনের পর রিফান্ড সাধারণত নিম্নলিখিত সময়সীমার মধ্যে সম্পন্ন হয়:</p>
+                        <ul class="list-disc pl-5 space-y-2 mt-3">
+                            <li><strong>বিকাশ/নগদ/রকেট:</strong> ৫-৭ কর্মদিবসের মধ্যে।</li>
+                            <li><strong>ব্যাংক ট্রান্সফার:</strong> ৭-১০ কর্মদিবসের মধ্যে।</li>
+                            <li><strong>স্টোর ক্রেডিট:</strong> ২৪ ঘণ্টার মধ্যে অ্যাকাউন্টে যুক্ত।</li>
+                        </ul>
+                        <p class="mt-3">ছুটির দিন বা ব্যাংকিং জটিলতার কারণে রিফান্ড কিছুটা বিলম্বিত হতে পারে। এমন পরিস্থিতিতে আমাদের সাপোর্ট টিম আপনাকে আপডেট জানিয়ে দেবে।</p>
+                    </article>
+
+                    <!-- Sec 4 -->
+                    <article id="sec-4" class="glass-panel rounded-2xl border border-slate-800 p-6 sm:p-8 scroll-mt-24">
+                        <div class="flex items-center gap-3 mb-3">
+                            <span class="w-9 h-9 rounded-xl bg-gold-500/10 border border-gold-500/30 flex items-center justify-center text-gold-400 text-sm font-tech font-black shrink-0">০৪</span>
+                            <h2 class="text-lg sm:text-xl font-black text-white">ডেলিভারি চার্জ নীতি</h2>
+                        </div>
+                        <p>রিটার্নের কারণে ডেলিভারি চার্জের ক্ষেত্রে নিম্নলিখিত নিয়ম প্রযোজ্য:</p>
+                        <ul class="list-disc pl-5 space-y-2 mt-3">
+                            <li><strong>আমাদের ত্রুটি:</strong> ভুল পণ্য, ড্যামেজ বা ম্যানুফ্যাকচারিং ত্রুটি হলে সম্পূর্ণ ডেলিভারি চার্জ আমরাই বহন করবো।</li>
+                            <li><strong>গ্রাহকের পছন্দ পরিবর্তন:</strong> পণ্য পছন্দ না হলে রিটার্ন ডেলিভারি চার্জ গ্রাহককে বহন করতে হবে।</li>
+                            <li><strong>ফ্রি ডেলিভারি অফার:</strong> ফ্রি ডেলিভারিতে কেনা পণ্য রিটার্ন করলে মূল ডেলিভারি চার্জ রিফান্ড থেকে বাদ যাবে।</li>
+                        </ul>
+                    </article>
+
+                    <!-- Sec 5 -->
+                    <article id="sec-5" class="glass-panel rounded-2xl border border-slate-800 p-6 sm:p-8 scroll-mt-24">
+                        <div class="flex items-center gap-3 mb-3">
+                            <span class="w-9 h-9 rounded-xl bg-emerald-950 border border-emerald-500/30 flex items-center justify-center text-emerald-400 text-sm font-tech font-black shrink-0">০৫</span>
+                            <h2 class="text-lg sm:text-xl font-black text-white">এক্সচেঞ্জ প্রক্রিয়া</h2>
+                        </div>
+                        <p>রিফান্ডের পরিবর্তে আপনি চাইলে পণ্য এক্সচেঞ্জও করতে পারেন। এক্সচেঞ্জ প্রক্রিয়াটি সম্পূর্ণ ফ্রি (শর্ত সাপেক্ষে):</p>
+                        <ul class="list-disc pl-5 space-y-2 mt-3">
+                            <li>একই পণ্যের ভিন্ন কালার বা সাইজ চাইলে সরাসরি এক্সচেঞ্জ করা যাবে।</li>
+                            <li>ভিন্ন পণ্যে এক্সচেঞ্জ করতে চাইলে দামের পার্থক্য সমন্বয় করতে হবে।</li>
+                            <li>এক্সচেঞ্জের জন্য পণ্য অবশ্যই অব্যবহৃত ও অক্ষত থাকতে হবে।</li>
+                            <li>এক্সচেঞ্জ প্রক্রিয়ায় সাধারণত ৩-৫ কর্মদিবস সময় লাগে।</li>
+                        </ul>
+                    </article>
+
+                    <!-- Sec 6 -->
+                    <article id="sec-6" class="glass-panel rounded-2xl border border-slate-800 p-6 sm:p-8 scroll-mt-24">
+                        <div class="flex items-center gap-3 mb-3">
+                            <span class="w-9 h-9 rounded-xl bg-gold-500/10 border border-gold-500/30 flex items-center justify-center text-gold-400 text-sm font-tech font-black shrink-0">০৬</span>
+                            <h2 class="text-lg sm:text-xl font-black text-white">ওয়ারেন্টি সংক্রান্ত</h2>
+                        </div>
+                        <p>পণ্যে ম্যানুফ্যাকচারিং ত্রুটি থাকলে ওয়ারেন্টি পিরিয়ডের মধ্যে বিনামূল্যে মেরামত বা রিপ্লেসমেন্ট দেওয়া হয়। ওয়ারেন্টি সংক্রান্ত সমস্যায় নিম্নলিখিত নিয়ম প্রযোজ্য:</p>
+                        <ul class="list-disc pl-5 space-y-2 mt-3">
+                            <li>ওয়ারেন্টি কার্ড ও ইনভয়েস অবশ্যই সংরক্ষণ করতে হবে।</li>
+                            <li>ইচ্ছাকৃত ক্ষতি বা পানি ঢুকে ক্ষতির 경우 ওয়ারেন্টি প্রযোজ্য নয়।</li>
+                            <li>ওয়ারেন্টি সার্ভিসিংয়ে সময় সাধারণত ৭-১৪ কর্মদিবস।</li>
+                            <li>ওয়ারেন্টি সংক্রান্ত যোগাযোগে সরাসরি হটলাইনে কল করুন।</li>
+                        </ul>
+                    </article>
+
+                    <!-- Sec 7 -->
+                    <article id="sec-7" class="glass-panel rounded-2xl border border-slate-800 p-6 sm:p-8 scroll-mt-24">
+                        <div class="flex items-center gap-3 mb-3">
+                            <span class="w-9 h-9 rounded-xl bg-emerald-950 border border-emerald-500/30 flex items-center justify-center text-emerald-400 text-sm font-tech font-black shrink-0">০৭</span>
+                            <h2 class="text-lg sm:text-xl font-black text-white">জালিয়াতি প্রতিরোধ</h2>
+                        </div>
+                        <p>রিটার্ন ও রিফান্ড প্রক্রিয়াকে জালিয়াতিমুক্ত রাখতে আমরা নিম্নলিখিত ব্যবস্থা গ্রহণ করি:</p>
+                        <ul class="list-disc pl-5 space-y-2 mt-3">
+                            <li>প্রতিটি রিটার্ন পণ্য আমাদের টিম কর্তৃক যাচাই করা হয়।</li>
+                            <li>অর্ডার ইনভয়েস ও প্যাকেজিং সিল যাচাই করা হয়।</li>
+                            <li>সন্দেহজনক রিটার্নে অতিরিক্ত তথ্য চাওয়া হতে পারে।</li>
+                            <li>বারবার রিটার্ন করা গ্রাহকদের ক্ষেত্রে বিশেষ যাচাই প্রক্রিয়া প্রয়োগ করা হয়।</li>
+                        </ul>
+                    </article>
+
+                    <!-- Sec 8 -->
+                    <article id="sec-8" class="glass-panel-glow rounded-2xl border border-emerald-500/40 p-6 sm:p-8 scroll-mt-24">
+                        <div class="flex items-center gap-3 mb-3">
+                            <span class="w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 text-sm font-tech font-black shrink-0">০৮</span>
+                            <h2 class="text-lg sm:text-xl font-black text-white">যোগাযোগ করুন</h2>
+                        </div>
+                        <p>রিটার্ন বা রিফান্ড সংক্রান্ত যেকোনো প্রশ্নে আমাদের সাথে যোগাযোগ করুন:</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4">
+                            <a href="tel:01800122334" onmouseenter="playSound('hover')" class="flex items-center gap-3 p-3 bg-dark-950 rounded-xl border border-slate-800 hover:border-emerald-500/50 transition">
+                                <i class="fa-solid fa-phone text-emerald-400"></i>
+                                <div class="min-w-0">
+                                    <p class="text-[10px] text-slate-500">হটলাইন</p>
+                                    <p class="text-xs text-white font-bold">০১৮০০-১২২৩৩৪</p>
+                                </div>
+                            </a>
+                            <a href="mailto:support@aurora.com.bd" onmouseenter="playSound('hover')" class="flex items-center gap-3 p-3 bg-dark-950 rounded-xl border border-slate-800 hover:border-emerald-500/50 transition">
+                                <i class="fa-solid fa-envelope text-gold-400"></i>
+                                <div class="min-w-0">
+                                    <p class="text-[10px] text-slate-500">ইমেইল</p>
+                                    <p class="text-xs text-white font-bold break-all">support@aurora.com.bd</p>
+                                </div>
+                            </a>
+                            <a href="https://wa.me/8801800122334" target="_blank" rel="noopener noreferrer" onmouseenter="playSound('hover')" class="flex items-center gap-3 p-3 bg-dark-950 rounded-xl border border-slate-800 hover:border-emerald-500/50 transition">
+                                <i class="fa-brands fa-whatsapp text-emerald-400"></i>
+                                <div class="min-w-0">
+                                    <p class="text-[10px] text-slate-500">WhatsApp</p>
+                                    <p class="text-xs text-white font-bold">সাপোর্ট টিম</p>
+                                </div>
+                            </a>
+                            <div class="flex items-center gap-3 p-3 bg-dark-950 rounded-xl border border-slate-800">
+                                <i class="fa-solid fa-location-dot text-gold-400"></i>
+                                <div class="min-w-0">
+                                    <p class="text-[10px] text-slate-500">ঠিকানা</p>
+                                    <p class="text-xs text-white font-bold">বসুন্ধরা সিটি, ঢাকা</p>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- MINI FAQ -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-12">
+            <div class="text-center mb-8">
+                <span class="text-xs font-tech font-bold text-gold-400 uppercase tracking-widest">// সংক্ষিপ্ত জিজ্ঞাসা</span>
+                <h2 class="text-2xl sm:text-3xl font-black text-white mt-1">রিটার্ন সংক্রান্ত সাধারণ প্রশ্ন</h2>
+            </div>
+            <div class="max-w-3xl mx-auto space-y-3">
+                <div class="mini-faq-item glass-panel rounded-2xl border border-slate-800 overflow-hidden transition-all duration-300" data-cat="return">
+                    <button onclick="toggleMiniFAQ(this)" onmouseenter="playSound('hover')" class="w-full flex items-center justify-between gap-4 p-4 text-left">
+                        <span class="font-bold text-white text-xs sm:text-sm">রিটার্ন করতে কত দিন লাগে?</span>
+                        <i class="fa-solid fa-chevron-down mini-faq-icon text-slate-400 text-xs shrink-0"></i>
+                    </button>
+                    <div class="mini-faq-answer px-4">
+                        <p class="pb-4 text-xs text-slate-300 leading-relaxed">আবেদন থেকে সম্পূর্ণ রিফান্ড পেতে সাধারণত ৭-১০ কর্মদিবস সময় লাগে। এর মধ্যে পণ্য যাচাই ২-৩ দিন এবং রিফান্ড প্রসেস ৫-৭ দিন অন্তর্ভুক্ত।</p>
+                    </div>
+                </div>
+                <div class="mini-faq-item glass-panel rounded-2xl border border-slate-800 overflow-hidden transition-all duration-300" data-cat="return">
+                    <button onclick="toggleMiniFAQ(this)" onmouseenter="playSound('hover')" class="w-full flex items-center justify-between gap-4 p-4 text-left">
+                        <span class="font-bold text-white text-xs sm:text-sm">রিটার্ন ডেলিভারি চার্জ কে বহন করবে?</span>
+                        <i class="fa-solid fa-chevron-down mini-faq-icon text-slate-400 text-xs shrink-0"></i>
+                    </button>
+                    <div class="mini-faq-answer px-4">
+                        <p class="pb-4 text-xs text-slate-300 leading-relaxed">আমাদের ত্রুটির কারণে রিটার্ন হলে ডেলিভারি চার্জ সম্পূর্ণ আমরা বহন করবো। তবে গ্রাহকের পছন্দ পরিবর্তনের কারণে রিটার্ন করলে ডেলিভারি চার্জ গ্রাহককে বহন করতে হবে।</p>
+                    </div>
+                </div>
+                <div class="mini-faq-item glass-panel rounded-2xl border border-slate-800 overflow-hidden transition-all duration-300" data-cat="return">
+                    <button onclick="toggleMiniFAQ(this)" onmouseenter="playSound('hover')" class="w-full flex items-center justify-between gap-4 p-4 text-left">
+                        <span class="font-bold text-white text-xs sm:text-sm">রিফান্ড কি ক্যাশে পাওয়া যাবে?</span>
+                        <i class="fa-solid fa-chevron-down mini-faq-icon text-slate-400 text-xs shrink-0"></i>
+                    </button>
+                    <div class="mini-faq-answer px-4">
+                        <p class="pb-4 text-xs text-slate-300 leading-relaxed">না, রিফান্ড সরাসরি ক্যাশে দেওয়া হয় না। তবে bKash, Nagad, Rocket বা ব্যাংক ট্রান্সফারের মাধ্যমে রিফান্ড পাঠানো হয়। চাইলে স্টোর ক্রেডিট হিসেবেও রাখতে পারেন।</p>
+                    </div>
+                </div>
+                <div class="mini-faq-item glass-panel rounded-2xl border border-slate-800 overflow-hidden transition-all duration-300" data-cat="return">
+                    <button onclick="toggleMiniFAQ(this)" onmouseenter="playSound('hover')" class="w-full flex items-center justify-between gap-4 p-4 text-left">
+                        <span class="font-bold text-white text-xs sm:text-sm">ভাঙা পণ্য পেলে কী করবো?</span>
+                        <i class="fa-solid fa-chevron-down mini-faq-icon text-slate-400 text-xs shrink-0"></i>
+                    </button>
+                    <div class="mini-faq-answer px-4">
+                        <p class="pb-4 text-xs text-slate-300 leading-relaxed">ডেলিভারি ম্যানের সামনেই পণ্য খুলে চেক করুন। ড্যামেজ পেলে সাথে সাথে ফেরত দিন এবং ছবি/ভিডিও সহ আমাদের হটলাইনে জানান। আমরা দ্রুত রিপ্লেসমেন্ট ব্যবস্থা করবো।</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CTA SECTION -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-14 pb-20">
+            <div class="glass-panel-glow rounded-3xl p-8 sm:p-12 border border-gold-500/40 text-center relative overflow-hidden">
+                <div class="absolute top-[-50px] left-[-50px] w-48 h-48 bg-gold-500/20 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="absolute bottom-[-50px] right-[-50px] w-48 h-48 bg-emerald-500/20 rounded-full blur-3xl pointer-events-none"></div>
+
+                <div class="relative z-10">
+                    <div class="w-16 h-16 mx-auto rounded-2xl bg-gold-500/20 border border-gold-500/40 flex items-center justify-center text-gold-400 text-2xl mb-5 animate-float">
+                        <i class="fa-solid fa-hand-holding-heart"></i>
+                    </div>
+                    <h2 class="text-2xl sm:text-4xl font-black text-white mb-3">আপনার সন্তুষ্টিই আমাদের সাফল্য</h2>
+                    <p class="text-xs sm:text-sm text-slate-400 max-w-xl mx-auto mb-6">
+                        রিটার্ন বা রিফান্ডে কোনো সমস্যা হলে সরাসরি আমাদের সাথে কথা বলুন। আমাদের টিম সবসময় আপনার পাশে — কারণ আপনার আস্থাই আমাদের সবচেয়ে বড় সম্পদ।
+                    </p>
+                    <div class="flex flex-wrap items-center justify-center gap-4">
+                        <a href="https://wa.me/8801800122334" target="_blank" rel="noopener noreferrer" onclick="playSound('click')" class="magnetic-btn inline-flex items-center gap-2 py-4 px-8 bg-gradient-to-r from-emerald-500 via-teal-500 to-gold-500 text-slate-950 font-black text-sm rounded-2xl shadow-xl shadow-emerald-500/20 hover:scale-[1.02] transition transform">
+                            <i class="fa-brands fa-whatsapp"></i> WhatsApp-এ রিটার্ন আবেদন
+                        </a>
+                        <a href="tel:01800122334" onmouseenter="playSound('hover')" class="inline-flex items-center gap-2 py-4 px-8 bg-dark-950 border border-emerald-500/40 text-emerald-400 font-bold text-sm rounded-2xl hover:bg-emerald-500/10 transition">
+                            <i class="fa-solid fa-phone"></i> কল করুন
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+    <!-- ==================== END MAIN CONTENT ==================== -->
+
+    <!-- CORE JAVASCRIPT & TACTILE INTERACTION ENGINES -->
+    <script>
+        // 1. Fluid Custom Canvas Cursor / Particle Trail
+        const canvas = document.getElementById('cursorCanvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        window.addEventListener('mousemove', (e) => {
+            for (let i = 0; i < 2; i++) {
+                particles.push({
+                    x: e.clientX,
+                    y: e.clientY,
+                    size: Math.random() * 4 + 1,
+                    color: Math.random() > 0.5 ? '#10b981' : '#f59e0b',
+                    alpha: 1,
+                    vx: (Math.random() - 0.5) * 1.5,
+                    vy: (Math.random() - 0.5) * 1.5
+                });
+            }
+        });
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach((p, index) => {
+                p.x += p.vx;
+                p.y += p.vy;
+                p.alpha -= 0.025;
+
+                ctx.save();
+                ctx.globalAlpha = p.alpha;
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+
+                if (p.alpha <= 0) particles.splice(index, 1);
+            });
+            requestAnimationFrame(animateParticles);
+        }
+        animateParticles();
+
+        // 2. Interactive 3D Perspective Tilt for Cards
+        function initTiltCards() {
+            const cards = document.querySelectorAll('.tilt-card');
+            cards.forEach(card => {
+                card.addEventListener('mousemove', (e) => {
+                    const rect = card.getBoundingClientRect();
+                    const x = e.clientX - rect.left;
+                    const y = e.clientY - rect.top;
+                    const centerX = rect.width / 2;
+                    const centerY = rect.height / 2;
+
+                    const rotateX = ((y - centerY) / centerY) * -12;
+                    const rotateY = ((x - centerX) / centerX) * 12;
+
+                    card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.02, 1.02, 1.02)`;
+
+                    const flare = card.querySelector('.flare-overlay');
+                    if (flare) {
+                        flare.style.setProperty('--x', `${(x / rect.width) * 100}%`);
+                        flare.style.setProperty('--y', `${(y / rect.height) * 100}%`);
+                    }
+                });
+
+                card.addEventListener('mouseleave', () => {
+                    card.style.transform = `perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)`;
+                });
+            });
+        }
+
+        // 3. Magnetic UI Buttons Movement
+        function initMagneticButtons() {
+            const btns = document.querySelectorAll('.magnetic-btn');
+            btns.forEach(btn => {
+                btn.addEventListener('mousemove', (e) => {
+                    const rect = btn.getBoundingClientRect();
+                    const x = e.clientX - rect.left - rect.width / 2;
+                    const y = e.clientY - rect.top - rect.height / 2;
+                    btn.style.transform = `translate(${x * 0.25}px, ${y * 0.25}px)`;
+                });
+
+                btn.addEventListener('mouseleave', () => {
+                    btn.style.transform = `translate(0px, 0px)`;
+                });
+            });
+        }
+
+        // 4. Alive Touch Wave Ripple Click Effect
+        window.addEventListener('click', (e) => {
+            playSound('pop');
+            const ripple = document.createElement('div');
+            ripple.className = 'click-ripple';
+            ripple.style.left = `${e.clientX - 20}px`;
+            ripple.style.top = `${e.clientY - 20}px`;
+            ripple.style.width = '40px';
+            ripple.style.height = '40px';
+            document.body.appendChild(ripple);
+
+            setTimeout(() => {
+                ripple.remove();
+            }, 600);
+        });
+
+        // 5. Reading Progress Bar
+        window.addEventListener('scroll', () => {
+            const scrollTop = window.scrollY;
+            const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+            const progress = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+            document.getElementById('readingProgress').style.width = `${progress}%`;
+        });
+
+        // 6. TOC Smooth Scroll + Active Link
+        document.querySelectorAll('.toc-link').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                playSound('click');
+                const target = document.querySelector(link.getAttribute('href'));
+                if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+        });
+
+        const sections = document.querySelectorAll('article[id^="sec-"]');
+        const tocLinks = document.querySelectorAll('.toc-link');
+        const sectionObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const id = entry.target.getAttribute('id');
+                    tocLinks.forEach(link => {
+                        link.classList.toggle('active', link.getAttribute('href') === `#${id}`);
+                    });
+                }
+            });
+        }, { rootMargin: '-20% 0px -70% 0px', threshold: 0 });
+        sections.forEach(s => sectionObserver.observe(s));
+
+        // 7. Interactive Step Timeline
+        const stepData = {
+            1: { title: '১. যোগাযোগ করুন', text: 'হটলাইন ০১৮০০-১২২৩৩৪ নম্বরে কল করুন অথবা WhatsApp-এ মেসেজ দিন। আপনার অর্ডার নম্বর ও রিটার্নের কারণ জানান। আমাদের টিম সাথে সাথে আপনার আবেদন গ্রহণ করবে এবং পরবর্তী নির্দেশনা দেবে।', icon: 'fa-phone-volume' },
+            2: { title: '২. তথ্য দিন', text: 'অর্ডার নম্বর, সমস্যার বিস্তারিত বিবরণ এবং প্রয়োজনে পণ্যের ছবি বা ভিডিও পাঠান। আমাদের টিম আপনার তথ্য যাচাই করে ২৪ ঘণ্টার মধ্যে অনুমোদন দেবে।', icon: 'fa-file-lines' },
+            3: { title: '৩. পণ্য পাঠান', text: 'অনুমোদনের পর পণ্যটি নিরাপদে প্যাক করে আমাদের দেওয়া ঠিকানায় কুরিয়ারে পাঠান অথবা পিকআপের ব্যবস্থা করুন। প্যাকেজিং সিল ও এক্সেসরিজ অক্ষত রাখুন।', icon: 'fa-box' },
+            4: { title: '৪. রিফান্ড গ্রহণ', text: 'পণ্য আমাদের কাছে পৌঁছানোর পর টিম যাচাই করবে। যাচাই সম্পন্ন হলে ৫-৭ কর্মদিবসের মধ্যে আপনার bKash/Nagad/ব্যাংক অ্যাকাউন্টে রিফান্ড পৌঁছে যাবে।', icon: 'fa-wallet' }
+        };
+
+        function selectStep(step, card) {
+            playSound('click');
+            document.querySelectorAll('.step-card').forEach(c => {
+                c.classList.remove('border-emerald-500/80', 'bg-emerald-950/30');
+                c.classList.add('border-slate-800');
+            });
+            card.classList.remove('border-slate-800');
+            card.classList.add('border-emerald-500/80', 'bg-emerald-950/30');
+
+            const detail = document.getElementById('stepDetail');
+            document.getElementById('stepDetailIcon').className = `fa-solid ${stepData[step].icon}`;
+            document.getElementById('stepDetailTitle').textContent = stepData[step].title;
+            document.getElementById('stepDetailText').textContent = stepData[step].text;
+            detail.classList.remove('hidden');
+            detail.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        // 8. Refund Calculator
+        function calculateRefund() {
+            const orderAmount = parseInt(document.getElementById('orderAmount').value);
+            const days = parseInt(document.getElementById('returnDays').value);
+
+            const bengaliDigits = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
+            function toBn(num) {
+                return num.toString().split('').map(d => bengaliDigits[parseInt(d)] || d).join('');
+            }
+
+            document.getElementById('orderAmountLabel').textContent = `৳${toBn(orderAmount.toLocaleString('en-US'))}`;
+            document.getElementById('daysLabel').textContent = `${toBn(days)} দিন`;
+
+            let refundPercent = 100;
+            let charge = 0;
+            let statusText = '১০০% ফুল রিফান্ড';
+            let statusClass = 'bg-emerald-500/20 text-emerald-400 border-emerald-500/40';
+
+            if (days <= 7) {
+                refundPercent = 100;
+                charge = 0;
+                statusText = '১০০% ফুল রিফান্ড';
+                statusClass = 'bg-emerald-500/20 text-emerald-400 border-emerald-500/40';
+            } else if (days <= 10) {
+                refundPercent = 80;
+                charge = Math.round(orderAmount * 0.2);
+                statusText = '৮০% রিফান্ড (উইন্ডো পার)';
+                statusClass = 'bg-gold-500/20 text-gold-400 border-gold-500/40';
+            } else {
+                refundPercent = 0;
+                charge = orderAmount;
+                statusText = 'রিটার্ন উইন্ডো শেষ';
+                statusClass = 'bg-rose-500/20 text-rose-400 border-rose-500/40';
+            }
+
+            const refund = orderAmount - charge;
+
+            document.getElementById('refundAmount').textContent = `৳${toBn(refund.toLocaleString('en-US'))}`;
+            document.getElementById('calcOrderAmount').textContent = `৳${toBn(orderAmount.toLocaleString('en-US'))}`;
+            document.getElementById('calcReturnCharge').textContent = `৳${toBn(charge.toLocaleString('en-US'))}`;
+            document.getElementById('calcTotalRefund').textContent = `৳${toBn(refund.toLocaleString('en-US'))}`;
+
+            const statusEl = document.getElementById('refundStatus');
+            statusEl.textContent = statusText;
+            statusEl.className = `inline-block mt-2 px-3 py-1 rounded-full text-[10px] font-bold border ${statusClass}`;
+        }
+
+        function claimRefund() {
+            playSound('win');
+            if (typeof confetti === 'function') {
+                confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
+            }
+            setTimeout(() => {
+                alert("ধন্যবাদ! আপনার রিফান্ড আবেদন গ্রহণ করা হয়েছে। আমাদের টিম ২৪ ঘণ্টার মধ্যে আপনার সাথে যোগাযোগ করবে।");
+            }, 300);
+        }
+
+        // 9. Mini FAQ Accordion
+        function toggleMiniFAQ(button) {
+            playSound('click');
+            const item = button.closest('.mini-faq-item');
+            const isOpen = item.classList.contains('open');
+            document.querySelectorAll('.mini-faq-item').forEach(i => i.classList.remove('open'));
+            if (!isOpen) item.classList.add('open');
+        }
+
+        // Initialize
+        window.onload = function() {
+            initTiltCards();
+            initMagneticButtons();
+            calculateRefund();
+
+            // Set first step as active
+            const firstStep = document.querySelector('.step-card');
+            if (firstStep) {
+                firstStep.classList.remove('border-slate-800');
+                firstStep.classList.add('border-emerald-500/80', 'bg-emerald-950/30');
+            }
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="bn" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>আমাদের সম্পর্কে | AURORA CYBER</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&family=Orbitron:wght@600;700;800;900&display=swap" rel="stylesheet">
+
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Canvas Confetti Library -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        emerald: {
+                            950: '#022c22',
+                            900: '#064e3b',
+                            800: '#065f46',
+                            500: '#10b981',
+                            400: '#34d399',
+                        },
+                        gold: {
+                            400: '#fbbf24',
+                            500: '#f59e0b',
+                            600: '#d97706',
+                        },
+                        indigoCustom: {
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                        },
+                        dark: {
+                            950: '#050a0f',
+                            900: '#0f172a',
+                            800: '#1e293b',
+                            700: '#334155',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Hind Siliguri', 'sans-serif'],
+                        tech: ['Orbitron', 'sans-serif']
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'float': 'float 4s ease-in-out infinite',
+                        'glow': 'glow 2s ease-in-out infinite alternate',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-12px)' }
+                        },
+                        glow: {
+                            '0%': { boxShadow: '0 0 15px rgba(16, 185, 129, 0.3)' },
+                            '100%': { boxShadow: '0 0 35px rgba(245, 158, 11, 0.5)' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Hind Siliguri', sans-serif;
+            background-color: #050a0f;
+            color: #f8fafc;
+            overflow-x: hidden;
+        }
+
+        /* Glassmorphism Styles */
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.75);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .glass-panel-glow {
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            box-shadow: 0 0 30px rgba(16, 185, 129, 0.15);
+        }
+
+        .text-gradient-gold {
+            background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 50%, #10b981 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Interactive 3D Card Perspectivity */
+        .tilt-card {
+            transform-style: preserve-3d;
+            perspective: 1000px;
+            transition: transform 0.15s ease-out, box-shadow 0.15s ease-out;
+        }
+
+        .tilt-content {
+            transform: translateZ(30px);
+        }
+
+        /* Dynamic Flare Overlay */
+        .flare-overlay {
+            pointer-events: none;
+            background: radial-gradient(circle at var(--x, 50%) var(--y, 50%), rgba(255, 255, 255, 0.15) 0%, transparent 60%);
+        }
+
+        /* Tactile Click Ripple Effect */
+        .click-ripple {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(16, 185, 129, 0.4);
+            transform: scale(0);
+            animation: ripple-animation 0.6s linear;
+            pointer-events: none;
+        }
+
+        @keyframes ripple-animation {
+            to {
+                transform: scale(4);
+                opacity: 0;
+            }
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #050a0f;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #10b981;
+            border-radius: 3px;
+        }
+
+        /* Cursor Glow Particle Canvas */
+        #cursorCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 9999;
+        }
+
+        /* Timeline Line */
+        .timeline-line {
+            background: linear-gradient(180deg, #10b981 0%, #f59e0b 100%);
+        }
+
+        /* Animated Counter */
+        .counter-value {
+            font-variant-numeric: tabular-nums;
+        }
+    </style>
+</head>
+<body class="selection:bg-emerald-500 selection:text-slate-950 relative">
+
+    <!-- Interactive Cursor Glow Particle Canvas -->
+    <canvas id="cursorCanvas"></canvas>
+
+    <!-- Web Audio API Synthesizer Script -->
+    <script>
+        let soundOn = true;
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playSound(type) {
+            if (!soundOn) return;
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            if (type === 'hover') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(320, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(640, audioCtx.currentTime + 0.04);
+                gain.gain.setValueAtTime(0.015, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.04);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.04);
+            } else if (type === 'click') {
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(650, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(220, audioCtx.currentTime + 0.06);
+                gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.06);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.06);
+            } else if (type === 'win') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(440, audioCtx.currentTime);
+                osc.frequency.setValueAtTime(660, audioCtx.currentTime + 0.1);
+                osc.frequency.setValueAtTime(880, audioCtx.currentTime + 0.2);
+                gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.4);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.4);
+            } else if (type === 'pop') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(800, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(1200, audioCtx.currentTime + 0.05);
+                gain.gain.setValueAtTime(0.03, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.05);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.05);
+            }
+        }
+    </script>
+
+    <!-- Ambient Glow Background Orbs -->
+    <div class="fixed top-[-100px] left-[-100px] w-[500px] h-[500px] bg-emerald-600/10 rounded-full blur-[150px] pointer-events-none z-0"></div>
+    <div class="fixed top-1/2 right-[-100px] w-[550px] h-[550px] bg-gold-500/10 rounded-full blur-[170px] pointer-events-none z-0"></div>
+    <div class="fixed bottom-[-100px] left-1/3 w-[450px] h-[450px] bg-emerald-600/10 rounded-full blur-[140px] pointer-events-none z-0"></div>
+
+    <!-- ==================== MAIN CONTENT: ABOUT PAGE ==================== -->
+    <main class="relative z-10">
+
+        <!-- HERO SECTION -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 lg:py-20 relative">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                <div class="lg:col-span-7 space-y-6">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-950/80 border border-emerald-500/40 text-emerald-400 text-xs font-bold animate-pulse-slow">
+                        <i class="fa-solid fa-shield-halved text-gold-500"></i>
+                        <span>২০১৯ সাল থেকে বিশ্বস্ত টেক পার্টনার</span>
+                    </div>
+
+                    <h1 class="text-3xl sm:text-5xl lg:text-6xl font-black text-white leading-tight">
+                        আমাদের গল্প, <br>
+                        <span class="text-gradient-gold">আপনার বিশ্বাসের গল্প!</span>
+                    </h1>
+
+                    <p class="text-slate-400 text-sm sm:text-base leading-relaxed max-w-2xl">
+                        AURORA.BD শুরু হয়েছিল একটি ছোট্ট স্বপ্ন নিয়ে — বাংলাদেশের মানুষের হাতে অরিজিনাল ও প্রিমিয়াম টেক গ্যাজেট পৌঁছে দেওয়া, কোনো প্রতারণা ছাড়াই। আজ আমরা গর্বিত যে হাজারো গ্রাহকের বিশ্বাস অর্জন করতে পেরেছি।
+                    </p>
+
+                    <!-- Live Stats Counter -->
+                    <div class="grid grid-cols-3 gap-4 pt-4 max-w-lg">
+                        <div class="glass-panel rounded-2xl p-4 text-center border border-slate-800 hover:border-emerald-500/50 transition">
+                            <span class="counter-value text-2xl sm:text-3xl font-tech font-black text-emerald-400 block" data-target="50">০</span>
+                            <span class="text-[10px] sm:text-xs text-slate-400 mt-1 block">হাজার+ খুশি গ্রাহক</span>
+                        </div>
+                        <div class="glass-panel rounded-2xl p-4 text-center border border-slate-800 hover:border-gold-500/50 transition">
+                            <span class="counter-value text-2xl sm:text-3xl font-tech font-black text-gold-400 block" data-target="130">০</span>
+                            <span class="text-[10px] sm:text-xs text-slate-400 mt-1 block">প্রিমিয়াম প্রোডাক্ট</span>
+                        </div>
+                        <div class="glass-panel rounded-2xl p-4 text-center border border-slate-800 hover:border-emerald-500/50 transition">
+                            <span class="counter-value text-2xl sm:text-3xl font-tech font-black text-emerald-400 block" data-target="7">০</span>
+                            <span class="text-[10px] sm:text-xs text-slate-400 mt-1 block">বছরের অভিজ্ঞতা</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3D Tilt Visual Card -->
+                <div class="lg:col-span-5 relative flex items-center justify-center">
+                    <div class="absolute inset-0 bg-emerald-500/20 rounded-full blur-3xl pointer-events-none"></div>
+                    <div id="aboutTiltCard" class="tilt-card glass-panel-glow rounded-3xl p-6 border border-emerald-500/30 w-full relative group cursor-grab active:cursor-grabbing animate-float">
+                        <div class="flare-overlay absolute inset-0 rounded-3xl"></div>
+                        <div class="tilt-content relative">
+                            <div class="w-20 h-20 mx-auto rounded-3xl bg-gradient-to-tr from-emerald-500 via-gold-500 to-emerald-400 p-1 mb-4">
+                                <div class="w-full h-full bg-dark-950 rounded-[20px] flex items-center justify-center font-tech font-black text-emerald-400 text-3xl">
+                                    A
+                                </div>
+                            </div>
+                            <h3 class="text-center font-tech font-black text-xl text-white tracking-wider">AURORA<span class="text-gold-500">.</span>BD</h3>
+                            <p class="text-center text-[10px] font-bold text-emerald-400 tracking-widest uppercase mt-1">সাইবার টেক শপ</p>
+                            <div class="mt-5 pt-4 border-t border-slate-800/80 grid grid-cols-2 gap-3 text-center">
+                                <div>
+                                    <i class="fa-solid fa-medal text-gold-400 text-lg"></i>
+                                    <p class="text-[10px] text-slate-400 mt-1">১০০% অরিজিনাল</p>
+                                </div>
+                                <div>
+                                    <i class="fa-solid fa-truck-fast text-emerald-400 text-lg"></i>
+                                    <p class="text-[10px] text-slate-400 mt-1">দ্রুত ডেলিভারি</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- MISSION & VISION SECTION -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-14">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Mission -->
+                <div class="tilt-card glass-panel rounded-3xl p-6 sm:p-8 border border-slate-800 hover:border-emerald-500/60 transition group relative overflow-hidden">
+                    <div class="flare-overlay absolute inset-0 rounded-3xl"></div>
+                    <div class="tilt-content relative">
+                        <div class="w-14 h-14 rounded-2xl bg-emerald-950/60 border border-emerald-500/30 flex items-center justify-center text-emerald-400 text-2xl mb-4 group-hover:scale-110 transition">
+                            <i class="fa-solid fa-bullseye"></i>
+                        </div>
+                        <h3 class="text-xl font-black text-white mb-2">আমাদের মিশন</h3>
+                        <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+                            বাংলাদেশের প্রতিটি ঘরে অরিজিনাল, ওয়ারেন্টিসহ এবং সাশ্রয়ী দামে প্রিমিয়াম টেক গ্যাজেট পৌঁছে দেওয়া। গ্রাহকের বিশ্বাসই আমাদের সবচেয়ে বড় সম্পদ — তাই কোনো কমপ্রোমাইজ নয়।
+                        </p>
+                        <div class="flex items-center gap-2 pt-4">
+                            <span class="w-8 h-1 rounded-full bg-emerald-500"></span>
+                            <span class="w-4 h-1 rounded-full bg-gold-500"></span>
+                            <span class="w-2 h-1 rounded-full bg-slate-700"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Vision -->
+                <div class="tilt-card glass-panel rounded-3xl p-6 sm:p-8 border border-slate-800 hover:border-gold-500/60 transition group relative overflow-hidden">
+                    <div class="flare-overlay absolute inset-0 rounded-3xl"></div>
+                    <div class="tilt-content relative">
+                        <div class="w-14 h-14 rounded-2xl bg-gold-500/10 border border-gold-500/30 flex items-center justify-center text-gold-400 text-2xl mb-4 group-hover:scale-110 transition">
+                            <i class="fa-solid fa-eye"></i>
+                        </div>
+                        <h3 class="text-xl font-black text-white mb-2">আমাদের ভিশন</h3>
+                        <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+                            ২০৩০ সালের মধ্যে বাংলাদেশের #১ বিশ্বস্ত টেক ই-কমার্স প্ল্যাটফর্ম হওয়া — যেখানে গ্রাহক কোনো দ্বিধা ছাড়াই অনলাইনে গ্যাজেট কিনতে পারবেন, আর প্রতিটি অর্ডার হবে একটি আনন্দের অভিজ্ঞতা।
+                        </p>
+                        <div class="flex items-center gap-2 pt-4">
+                            <span class="w-8 h-1 rounded-full bg-gold-500"></span>
+                            <span class="w-4 h-1 rounded-full bg-emerald-500"></span>
+                            <span class="w-2 h-1 rounded-full bg-slate-700"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- WHY CHOOSE US SECTION -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-14">
+            <div class="text-center mb-10">
+                <span class="text-xs font-tech font-bold text-emerald-400 uppercase tracking-widest">// কেন আমাদের বেছে নেবেন</span>
+                <h2 class="text-2xl sm:text-3xl font-black text-white mt-1">আমাদের বিশেষত্ব</h2>
+                <p class="text-xs sm:text-sm text-slate-500 mt-2 max-w-xl mx-auto">আমরা শুধু প্রোডাক্ট বিক্রি করি না — আমরা দিই আস্থা, স্বচ্ছতা এবং দুর্দান্ত আফটার-সেলস সাপোর্ট।</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                <!-- Feature 1 -->
+                <div class="tilt-card glass-panel rounded-2xl p-6 border border-slate-800 hover:border-emerald-500/60 transition group relative overflow-hidden">
+                    <div class="flare-overlay absolute inset-0 rounded-2xl"></div>
+                    <div class="tilt-content relative">
+                        <div class="w-12 h-12 rounded-xl bg-emerald-950/60 border border-emerald-500/30 flex items-center justify-center text-emerald-400 text-xl mb-4 group-hover:rotate-6 transition">
+                            <i class="fa-solid fa-shield-check"></i>
+                        </div>
+                        <h4 class="font-bold text-white text-sm mb-1">১০০% অরিজিনাল গ্যারান্টি</h4>
+                        <p class="text-[11px] text-slate-400 leading-relaxed">প্রতিটি প্রোডাক্ট অফিশিয়াল সোর্স থেকে আনা এবং ওয়ারেন্টিসহ সরবরাহ করা হয়।</p>
+                    </div>
+                </div>
+
+                <!-- Feature 2 -->
+                <div class="tilt-card glass-panel rounded-2xl p-6 border border-slate-800 hover:border-gold-500/60 transition group relative overflow-hidden">
+                    <div class="flare-overlay absolute inset-0 rounded-2xl"></div>
+                    <div class="tilt-content relative">
+                        <div class="w-12 h-12 rounded-xl bg-gold-500/10 border border-gold-500/30 flex items-center justify-center text-gold-400 text-xl mb-4 group-hover:rotate-6 transition">
+                            <i class="fa-solid fa-hand-holding-dollar"></i>
+                        </div>
+                        <h4 class="font-bold text-white text-sm mb-1">ক্যাশ অন ডেলিভারি</h4>
+                        <p class="text-[11px] text-slate-400 leading-relaxed">পণ্য হাতে পেয়ে, দেখে-বুঝে তারপর টাকা দিন — কোনো অগ্রিম ঝামেলা নেই।</p>
+                    </div>
+                </div>
+
+                <!-- Feature 3 -->
+                <div class="tilt-card glass-panel rounded-2xl p-6 border border-slate-800 hover:border-emerald-500/60 transition group relative overflow-hidden">
+                    <div class="flare-overlay absolute inset-0 rounded-2xl"></div>
+                    <div class="tilt-content relative">
+                        <div class="w-12 h-12 rounded-xl bg-emerald-950/60 border border-emerald-500/30 flex items-center justify-center text-emerald-400 text-xl mb-4 group-hover:rotate-6 transition">
+                            <i class="fa-solid fa-truck-fast"></i>
+                        </div>
+                        <h4 class="font-bold text-white text-sm mb-1">২৪-৪৮ ঘণ্টায় ডেলিভারি</h4>
+                        <p class="text-[11px] text-slate-400 leading-relaxed">সারাদেশে দ্রুততম ডেলিভারি সার্ভিস — ঢাকায় ২৪ ঘণ্টা, বাইরে ৪৮ ঘণ্টা।</p>
+                    </div>
+                </div>
+
+                <!-- Feature 4 -->
+                <div class="tilt-card glass-panel rounded-2xl p-6 border border-slate-800 hover:border-gold-500/60 transition group relative overflow-hidden">
+                    <div class="flare-overlay absolute inset-0 rounded-2xl"></div>
+                    <div class="tilt-content relative">
+                        <div class="w-12 h-12 rounded-xl bg-gold-500/10 border border-gold-500/30 flex items-center justify-center text-gold-400 text-xl mb-4 group-hover:rotate-6 transition">
+                            <i class="fa-solid fa-arrows-rotate"></i>
+                        </div>
+                        <h4 class="font-bold text-white text-sm mb-1">৭ দিনের সহজ রিটার্ন</h4>
+                        <p class="text-[11px] text-slate-400 leading-relaxed">পণ্য পছন্দ না হলে ৭ দিনের মধ্যে সহজে রিটার্ন বা এক্সচেঞ্জ করতে পারবেন।</p>
+                    </div>
+                </div>
+
+                <!-- Feature 5 -->
+                <div class="tilt-card glass-panel rounded-2xl p-6 border border-slate-800 hover:border-emerald-500/60 transition group relative overflow-hidden">
+                    <div class="flare-overlay absolute inset-0 rounded-2xl"></div>
+                    <div class="tilt-content relative">
+                        <div class="w-12 h-12 rounded-xl bg-emerald-950/60 border border-emerald-500/30 flex items-center justify-center text-emerald-400 text-xl mb-4 group-hover:rotate-6 transition">
+                            <i class="fa-solid fa-headset"></i>
+                        </div>
+                        <h4 class="font-bold text-white text-sm mb-1">২৪/৭ কাস্টমার সাপোর্ট</h4>
+                        <p class="text-[11px] text-slate-400 leading-relaxed">যেকোনো সমস্যায় ফোন বা WhatsApp-এ আমাদের টিম সবসময় পাশে আছে।</p>
+                    </div>
+                </div>
+
+                <!-- Feature 6 -->
+                <div class="tilt-card glass-panel rounded-2xl p-6 border border-slate-800 hover:border-gold-500/60 transition group relative overflow-hidden">
+                    <div class="flare-overlay absolute inset-0 rounded-2xl"></div>
+                    <div class="tilt-content relative">
+                        <div class="w-12 h-12 rounded-xl bg-gold-500/10 border border-gold-500/30 flex items-center justify-center text-gold-400 text-xl mb-4 group-hover:rotate-6 transition">
+                            <i class="fa-solid fa-tags"></i>
+                        </div>
+                        <h4 class="font-bold text-white text-sm mb-1">সেরা দামের নিশ্চয়তা</h4>
+                        <p class="text-[11px] text-slate-400 leading-relaxed">বাজারের সেরা দামে প্রিমিয়াম গ্যাজেট — সাথে নিয়মিত ধামাকা অফার।</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- JOURNEY TIMELINE SECTION -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-14">
+            <div class="text-center mb-12">
+                <span class="text-xs font-tech font-bold text-gold-400 uppercase tracking-widest">// আমাদের যাত্রা</span>
+                <h2 class="text-2xl sm:text-3xl font-black text-white mt-1">শূন্য থেকে শীর্ষে</h2>
+            </div>
+
+            <div class="relative max-w-3xl mx-auto">
+                <!-- Vertical Line -->
+                <div class="absolute left-4 sm:left-1/2 top-0 bottom-0 w-0.5 timeline-line opacity-40 transform sm:-translate-x-1/2"></div>
+
+                <!-- Timeline Item 1 -->
+                <div class="relative flex items-start sm:items-center mb-10 sm:mb-12">
+                    <div class="absolute left-4 sm:left-1/2 w-4 h-4 rounded-full bg-emerald-500 border-4 border-dark-950 transform -translate-x-1/2 z-10 animate-pulse"></div>
+                    <div class="ml-12 sm:ml-0 sm:w-1/2 sm:pr-12 sm:text-right">
+                        <div class="glass-panel rounded-2xl p-4 border border-slate-800 hover:border-emerald-500/60 transition">
+                            <span class="text-[10px] font-tech font-bold text-emerald-400">২০১৯</span>
+                            <h4 class="font-bold text-white text-sm mt-1">যাত্রা শুরু</h4>
+                            <p class="text-[11px] text-slate-400 mt-1">একটি ছোট অনলাইন পেজ দিয়ে AURORA.BD-এর পথচলা শুরু।</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Timeline Item 2 -->
+                <div class="relative flex items-start sm:items-center mb-10 sm:mb-12">
+                    <div class="absolute left-4 sm:left-1/2 w-4 h-4 rounded-full bg-gold-500 border-4 border-dark-950 transform -translate-x-1/2 z-10"></div>
+                    <div class="ml-12 sm:ml-0 sm:w-1/2 sm:ml-auto sm:pl-12">
+                        <div class="glass-panel rounded-2xl p-4 border border-slate-800 hover:border-gold-500/60 transition">
+                            <span class="text-[10px] font-tech font-bold text-gold-400">২০২১</span>
+                            <h4 class="font-bold text-white text-sm mt-1">১০,০০০+ গ্রাহক</h4>
+                            <p class="text-[11px] text-slate-400 mt-1">মাত্র দুই বছরে ১০ হাজারের বেশি সন্তুষ্ট গ্রাহকের আস্থা অর্জন।</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Timeline Item 3 -->
+                <div class="relative flex items-start sm:items-center mb-10 sm:mb-12">
+                    <div class="absolute left-4 sm:left-1/2 w-4 h-4 rounded-full bg-emerald-500 border-4 border-dark-950 transform -translate-x-1/2 z-10"></div>
+                    <div class="ml-12 sm:ml-0 sm:w-1/2 sm:pr-12 sm:text-right">
+                        <div class="glass-panel rounded-2xl p-4 border border-slate-800 hover:border-emerald-500/60 transition">
+                            <span class="text-[10px] font-tech font-bold text-emerald-400">২০২৩</span>
+                            <h4 class="font-bold text-white text-sm mt-1">অফিশিয়াল ওয়ারেন্টি পার্টনারশিপ</h4>
+                            <p class="text-[11px] text-slate-400 mt-1">একাধিক ব্র্যান্ডের সাথে অফিশিয়াল ওয়ারেন্টি পার্টনারশিপ চালু।</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Timeline Item 4 -->
+                <div class="relative flex items-start sm:items-center">
+                    <div class="absolute left-4 sm:left-1/2 w-4 h-4 rounded-full bg-gold-500 border-4 border-dark-950 transform -translate-x-1/2 z-10 animate-pulse"></div>
+                    <div class="ml-12 sm:ml-0 sm:w-1/2 sm:ml-auto sm:pl-12">
+                        <div class="glass-panel rounded-2xl p-4 border border-gold-500/40 hover:border-gold-500/80 transition">
+                            <span class="text-[10px] font-tech font-bold text-gold-400">২০২৬</span>
+                            <h4 class="font-bold text-white text-sm mt-1">৫০,০০০+ খুশি গ্রাহক</h4>
+                            <p class="text-[11px] text-slate-400 mt-1">আজ আমরা গর্বিত — ৫০ হাজারের বেশি গ্রাহকের বিশ্বস্ত টেক পার্টনার।</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TEAM SECTION -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-14">
+            <div class="text-center mb-10">
+                <span class="text-xs font-tech font-bold text-emerald-400 uppercase tracking-widest">// আমাদের টিম</span>
+                <h2 class="text-2xl sm:text-3xl font-black text-white mt-1">যাদের হাত ধরে এগিয়ে চলা</h2>
+                <p class="text-xs sm:text-sm text-slate-500 mt-2 max-w-xl mx-auto">আমাদের পেছনের শক্তি — কিছু নিবেদিতপ্রাণ মানুষ, যারা আপনার সন্তুষ্টির জন্য দিনরাত কাজ করে।</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 max-w-4xl mx-auto">
+                <!-- Team Member 1 -->
+                <div class="tilt-card glass-panel rounded-3xl p-6 border border-slate-800 hover:border-emerald-500/60 transition text-center group relative overflow-hidden">
+                    <div class="flare-overlay absolute inset-0 rounded-3xl"></div>
+                    <div class="tilt-content relative">
+                        <div class="w-20 h-20 mx-auto rounded-full bg-gradient-to-tr from-emerald-500 via-gold-500 to-emerald-400 p-0.5 mb-4 group-hover:scale-110 transition">
+                            <div class="w-full h-full bg-dark-950 rounded-full flex items-center justify-center text-emerald-400 text-2xl font-black font-tech">ত</div>
+                        </div>
+                        <h4 class="font-bold text-white text-sm">তানভীর ইসলাম</h4>
+                        <p class="text-[10px] text-emerald-400 font-bold mt-0.5">প্রতিষ্ঠাতা ও সিইও</p>
+                        <p class="text-[11px] text-slate-400 mt-2 leading-relaxed">টেক প্যাশনেট এবং AURORA-র স্বপ্নদ্রষ্টা। গ্রাহক সন্তুষ্টিই তাঁর প্রথম প্রায়োরিটি।</p>
+                        <div class="flex items-center justify-center gap-3 mt-3">
+                            <a href="#" class="text-slate-500 hover:text-emerald-400 transition text-xs"><i class="fa-brands fa-facebook"></i></a>
+                            <a href="#" class="text-slate-500 hover:text-emerald-400 transition text-xs"><i class="fa-brands fa-linkedin"></i></a>
+                            <a href="#" class="text-slate-500 hover:text-emerald-400 transition text-xs"><i class="fa-brands fa-whatsapp"></i></a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Team Member 2 -->
+                <div class="tilt-card glass-panel rounded-3xl p-6 border border-slate-800 hover:border-gold-500/60 transition text-center group relative overflow-hidden">
+                    <div class="flare-overlay absolute inset-0 rounded-3xl"></div>
+                    <div class="tilt-content relative">
+                        <div class="w-20 h-20 mx-auto rounded-full bg-gradient-to-tr from-gold-500 via-emerald-500 to-gold-400 p-0.5 mb-4 group-hover:scale-110 transition">
+                            <div class="w-full h-full bg-dark-950 rounded-full flex items-center justify-center text-gold-400 text-2xl font-black font-tech">স</div>
+                        </div>
+                        <h4 class="font-bold text-white text-sm">সাদিয়া রহমান</h4>
+                        <p class="text-[10px] text-gold-400 font-bold mt-0.5">কাস্টমার সাকসেস হেড</p>
+                        <p class="text-[11px] text-slate-400 mt-2 leading-relaxed">গ্রাহকদের প্রতিটি প্রশ্নের উত্তর দিতে সবসময় প্রস্তুত। তাঁর হাসিমুখ সাপোর্টই আমাদের পরিচয়।</p>
+                        <div class="flex items-center justify-center gap-3 mt-3">
+                            <a href="#" class="text-slate-500 hover:text-emerald-400 transition text-xs"><i class="fa-brands fa-facebook"></i></a>
+                            <a href="#" class="text-slate-500 hover:text-emerald-400 transition text-xs"><i class="fa-brands fa-linkedin"></i></a>
+                            <a href="#" class="text-slate-500 hover:text-emerald-400 transition text-xs"><i class="fa-brands fa-whatsapp"></i></a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Team Member 3 -->
+                <div class="tilt-card glass-panel rounded-3xl p-6 border border-slate-800 hover:border-emerald-500/60 transition text-center group relative overflow-hidden">
+                    <div class="flare-overlay absolute inset-0 rounded-3xl"></div>
+                    <div class="tilt-content relative">
+                        <div class="w-20 h-20 mx-auto rounded-full bg-gradient-to-tr from-emerald-500 via-gold-500 to-emerald-400 p-0.5 mb-4 group-hover:scale-110 transition">
+                            <div class="w-full h-full bg-dark-950 rounded-full flex items-center justify-center text-emerald-400 text-2xl font-black font-tech">র</div>
+                        </div>
+                        <h4 class="font-bold text-white text-sm">রাফি আহমেদ</h4>
+                        <p class="text-[10px] text-emerald-400 font-bold mt-0.5">টেকনিক্যাল লিড</p>
+                        <p class="text-[11px] text-slate-400 mt-2 leading-relaxed">প্রতিটি প্রোডাক্টের কোয়ালিটি চেক ও ওয়ারেন্টি সাপোর্টের মূল কারিগর।</p>
+                        <div class="flex items-center justify-center gap-3 mt-3">
+                            <a href="#" class="text-slate-500 hover:text-emerald-400 transition text-xs"><i class="fa-brands fa-facebook"></i></a>
+                            <a href="#" class="text-slate-500 hover:text-emerald-400 transition text-xs"><i class="fa-brands fa-linkedin"></i></a>
+                            <a href="#" class="text-slate-500 hover:text-emerald-400 transition text-xs"><i class="fa-brands fa-whatsapp"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CTA SECTION -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-14 pb-20">
+            <div class="glass-panel-glow rounded-3xl p-8 sm:p-12 border border-emerald-500/40 text-center relative overflow-hidden">
+                <div class="absolute top-[-50px] left-[-50px] w-48 h-48 bg-emerald-500/20 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="absolute bottom-[-50px] right-[-50px] w-48 h-48 bg-gold-500/20 rounded-full blur-3xl pointer-events-none"></div>
+
+                <div class="relative z-10">
+                    <div class="w-16 h-16 mx-auto rounded-2xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 text-2xl mb-5 animate-float">
+                        <i class="fa-solid fa-rocket"></i>
+                    </div>
+                    <h2 class="text-2xl sm:text-4xl font-black text-white mb-3">আজই শুরু করুন আপনার স্মার্ট শপিং!</h2>
+                    <p class="text-xs sm:text-sm text-slate-400 max-w-xl mx-auto mb-6">
+                        হাজারো খুশি গ্রাহকের মতো আপনিও হয়ে উঠুন AURORA পরিবারের অংশ। অরিজিনাল গ্যাজেট, দ্রুত ডেলিভারি এবং ক্যাশ অন ডেলিভারি সুবিধা — সব এক জায়গায়।
+                    </p>
+                    <div class="flex flex-wrap items-center justify-center gap-4">
+                        <a href="#allProductsTitle" onclick="playSound('click')" class="magnetic-btn inline-flex items-center gap-2 py-4 px-8 bg-gradient-to-r from-emerald-500 via-teal-500 to-gold-500 text-slate-950 font-black text-sm rounded-2xl shadow-xl shadow-emerald-500/20 hover:scale-[1.02] transition transform">
+                            <i class="fa-solid fa-bolt-lightning"></i> এখনই শপিং করুন
+                        </a>
+                        <a href="https://wa.me/8801800122334" target="_blank" rel="noopener noreferrer" onmouseenter="playSound('hover')" class="inline-flex items-center gap-2 py-4 px-8 bg-dark-950 border border-emerald-500/40 text-emerald-400 font-bold text-sm rounded-2xl hover:bg-emerald-500/10 transition">
+                            <i class="fa-brands fa-whatsapp"></i> WhatsApp-এ কথা বলুন
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+    <!-- ==================== END MAIN CONTENT ==================== -->
+
+    <!-- CORE JAVASCRIPT & TACTILE INTERACTION ENGINES -->
+    <script>
+        // 1. Fluid Custom Canvas Cursor / Particle Trail
+        const canvas = document.getElementById('cursorCanvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        window.addEventListener('mousemove', (e) => {
+            for (let i = 0; i < 2; i++) {
+                particles.push({
+                    x: e.clientX,
+                    y: e.clientY,
+                    size: Math.random() * 4 + 1,
+                    color: Math.random() > 0.5 ? '#10b981' : '#f59e0b',
+                    alpha: 1,
+                    vx: (Math.random() - 0.5) * 1.5,
+                    vy: (Math.random() - 0.5) * 1.5
+                });
+            }
+        });
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach((p, index) => {
+                p.x += p.vx;
+                p.y += p.vy;
+                p.alpha -= 0.025;
+
+                ctx.save();
+                ctx.globalAlpha = p.alpha;
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+
+                if (p.alpha <= 0) particles.splice(index, 1);
+            });
+            requestAnimationFrame(animateParticles);
+        }
+        animateParticles();
+
+        // 2. Interactive 3D Perspective Tilt for Cards
+        function initTiltCards() {
+            const cards = document.querySelectorAll('.tilt-card');
+            cards.forEach(card => {
+                card.addEventListener('mousemove', (e) => {
+                    const rect = card.getBoundingClientRect();
+                    const x = e.clientX - rect.left;
+                    const y = e.clientY - rect.top;
+                    const centerX = rect.width / 2;
+                    const centerY = rect.height / 2;
+
+                    const rotateX = ((y - centerY) / centerY) * -12;
+                    const rotateY = ((x - centerX) / centerX) * 12;
+
+                    card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.02, 1.02, 1.02)`;
+
+                    const flare = card.querySelector('.flare-overlay');
+                    if (flare) {
+                        flare.style.setProperty('--x', `${(x / rect.width) * 100}%`);
+                        flare.style.setProperty('--y', `${(y / rect.height) * 100}%`);
+                    }
+                });
+
+                card.addEventListener('mouseleave', () => {
+                    card.style.transform = `perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)`;
+                });
+            });
+        }
+
+        // 3. Magnetic UI Buttons Movement
+        function initMagneticButtons() {
+            const btns = document.querySelectorAll('.magnetic-btn');
+            btns.forEach(btn => {
+                btn.addEventListener('mousemove', (e) => {
+                    const rect = btn.getBoundingClientRect();
+                    const x = e.clientX - rect.left - rect.width / 2;
+                    const y = e.clientY - rect.top - rect.height / 2;
+                    btn.style.transform = `translate(${x * 0.25}px, ${y * 0.25}px)`;
+                });
+
+                btn.addEventListener('mouseleave', () => {
+                    btn.style.transform = `translate(0px, 0px)`;
+                });
+            });
+        }
+
+        // 4. Alive Touch Wave Ripple Click Effect
+        window.addEventListener('click', (e) => {
+            playSound('pop');
+            const ripple = document.createElement('div');
+            ripple.className = 'click-ripple';
+            ripple.style.left = `${e.clientX - 20}px`;
+            ripple.style.top = `${e.clientY - 20}px`;
+            ripple.style.width = '40px';
+            ripple.style.height = '40px';
+            document.body.appendChild(ripple);
+
+            setTimeout(() => {
+                ripple.remove();
+            }, 600);
+        });
+
+        // 5. Live Stats Counter Animation
+        function animateCounters() {
+            const counters = document.querySelectorAll('.counter-value');
+            const bengaliDigits = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
+
+            function toBengaliNumber(num) {
+                return num.toString().split('').map(d => bengaliDigits[parseInt(d)] || d).join('');
+            }
+
+            counters.forEach(counter => {
+                const target = parseInt(counter.getAttribute('data-target'));
+                let current = 0;
+                const increment = target / 80;
+                const updateCounter = () => {
+                    current += increment;
+                    if (current < target) {
+                        counter.textContent = toBengaliNumber(Math.ceil(current));
+                        requestAnimationFrame(updateCounter);
+                    } else {
+                        counter.textContent = toBengaliNumber(target);
+                    }
+                };
+                updateCounter();
+            });
+        }
+
+        // Trigger counters when stats section comes into view
+        const statsObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    animateCounters();
+                    statsObserver.disconnect();
+                }
+            });
+        }, { threshold: 0.5 });
+
+        const statsContainer = document.querySelector('.counter-value');
+        if (statsContainer) {
+            statsObserver.observe(statsContainer.closest('.grid'));
+        }
+
+        // Initialize Controls
+        window.onload = function() {
+            initTiltCards();
+            initMagneticButtons();
+        };
+    </script>
+</body>
+</html>

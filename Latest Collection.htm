@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="bn" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>সর্বশেষ কালেকশন | AURORA CYBER</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&family=Orbitron:wght@600;700;800;900&display=swap" rel="stylesheet">
+
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Canvas Confetti Library -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        emerald: {
+                            950: '#022c22',
+                            900: '#064e3b',
+                            800: '#065f46',
+                            500: '#10b981',
+                            400: '#34d399',
+                        },
+                        gold: {
+                            400: '#fbbf24',
+                            500: '#f59e0b',
+                            600: '#d97706',
+                        },
+                        indigoCustom: {
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                        },
+                        dark: {
+                            950: '#050a0f',
+                            900: '#0f172a',
+                            800: '#1e293b',
+                            700: '#334155',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Hind Siliguri', 'sans-serif'],
+                        tech: ['Orbitron', 'sans-serif']
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'float': 'float 4s ease-in-out infinite',
+                        'glow': 'glow 2s ease-in-out infinite alternate',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-12px)' }
+                        },
+                        glow: {
+                            '0%': { boxShadow: '0 0 15px rgba(16, 185, 129, 0.3)' },
+                            '100%': { boxShadow: '0 0 35px rgba(245, 158, 11, 0.5)' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        html, body {
+            background-color: #050a0f;
+            color: #f8fafc;
+        }
+        body {
+            font-family: 'Hind Siliguri', sans-serif;
+            overflow-x: hidden;
+            background-color: #050a0f;
+        }
+
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.92);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .glass-panel-glow {
+            background: rgba(15, 23, 42, 0.96);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            box-shadow: 0 0 30px rgba(16, 185, 129, 0.15);
+        }
+
+        .text-gradient-gold {
+            background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 50%, #10b981 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .tilt-card {
+            transform-style: preserve-3d;
+            perspective: 1000px;
+            transition: transform 0.15s ease-out, box-shadow 0.15s ease-out;
+        }
+
+        .tilt-content {
+            transform: translateZ(30px);
+        }
+
+        .flare-overlay {
+            pointer-events: none;
+            background: radial-gradient(circle at var(--x, 50%) var(--y, 50%), rgba(255, 255, 255, 0.10) 0%, transparent 60%);
+        }
+
+        .click-ripple {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(16, 185, 129, 0.4);
+            transform: scale(0);
+            animation: ripple-animation 0.6s linear;
+            pointer-events: none;
+        }
+
+        @keyframes ripple-animation {
+            to {
+                transform: scale(4);
+                opacity: 0;
+            }
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #050a0f;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #10b981;
+            border-radius: 3px;
+        }
+
+        #cursorCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 9999;
+        }
+
+        #readingProgress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #10b981, #f59e0b);
+            z-index: 10000;
+            width: 0%;
+            transition: width 0.1s linear;
+        }
+
+        .filter-tab.active {
+            background: #10b981;
+            color: #050a0f;
+            border-color: #10b981;
+            box-shadow: 0 0 20px rgba(16, 185, 129, 0.3);
+        }
+
+        .new-badge {
+            animation: badgePulse 2s ease-in-out infinite;
+        }
+        @keyframes badgePulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.6); }
+            50% { box-shadow: 0 0 0 8px rgba(245, 158, 11, 0); }
+        }
+
+        .product-reveal {
+            animation: productReveal 0.5s cubic-bezier(0.4, 0, 0.2, 1) both;
+        }
+        @keyframes productReveal {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .wishlist-active {
+            background: #ec4899 !important;
+            color: white !important;
+            border-color: #ec4899 !important;
+        }
+
+        select.sort-select {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2310b981'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 0.75rem center;
+            background-size: 1rem;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+        }
+
+        .modal-backdrop {
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+        }
+
+        .recent-scroll::-webkit-scrollbar {
+            height: 4px;
+        }
+        .recent-scroll::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        .recent-scroll::-webkit-scrollbar-thumb {
+            background: #10b981;
+            border-radius: 2px;
+        }
+
+        .countdown-digit {
+            font-variant-numeric: tabular-nums;
+        }
+    </style>
+</head>
+<body class="selection:bg-emerald-500 selection:text-slate-950 relative">
+
+    <!-- Reading Progress Bar -->
+    <div id="readingProgress"></div>
+
+    <!-- Interactive Cursor Glow Particle Canvas -->
+    <canvas id="cursorCanvas"></canvas>
+
+    <!-- Web Audio API Synthesizer Script -->
+    <script>
+        let soundOn = true;
+        let audioCtx = null;
+        try {
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        } catch (e) {
+            audioCtx = null;
+        }
+
+        function playSound(type) {
+            if (!soundOn || !audioCtx) return;
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            if (type === 'hover') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(320, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(640, audioCtx.currentTime + 0.04);
+                gain.gain.setValueAtTime(0.015, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.04);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.04);
+            } else if (type === 'click') {
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(650, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(220, audioCtx.currentTime + 0.06);
+                gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.06);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.06);
+            } else if (type === 'win') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(440, audioCtx.currentTime);
+                osc.frequency.setValueAtTime(660, audioCtx.currentTime + 0.1);
+                osc.frequency.setValueAtTime(880, audioCtx.currentTime + 0.2);
+                gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.4);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.4);
+            } else if (type === 'pop') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(800, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(1200, audioCtx.currentTime + 0.05);
+                gain.gain.setValueAtTime(0.03, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.05);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.05);
+            }
+        }
+    </script>
+
+    <!-- Ambient Glow Background Orbs -->
+    <div class="fixed top-[-100px] left-[-100px] w-[500px] h-[500px] bg-emerald-600/10 rounded-full blur-[150px] pointer-events-none z-0"></div>
+    <div class="fixed top-1/2 right-[-100px] w-[550px] h-[550px] bg-gold-500/10 rounded-full blur-[170px] pointer-events-none z-0"></div>
+
+    <!-- ==================== MAIN CONTENT: LATEST COLLECTION ==================== -->
+    <main class="relative z-10">
+
+        <!-- HERO SECTION -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 lg:py-20 relative">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                <div class="lg:col-span-7 space-y-6">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-950 border border-emerald-500/40 text-emerald-400 text-xs font-bold">
+                        <i class="fa-solid fa-wand-magic-sparkles text-gold-500"></i>
+                        <span>নতুন সিজন, নতুন গ্যাজেট</span>
+                    </div>
+
+                    <h1 class="text-3xl sm:text-5xl lg:text-6xl font-black text-white leading-tight">
+                        সর্বশেষ <br>
+                        <span class="text-gradient-gold">কালেকশন ২০২৬</span>
+                    </h1>
+
+                    <p class="text-slate-300 text-sm sm:text-base leading-relaxed max-w-2xl">
+                        একদম নতুন সব প্রিমিয়াম গ্যাজেটের এক অনন্য কালেকশন। লেটেস্ট স্মার্টওয়াচ, TWS, গেমিং গিয়ার আরও কত কী! প্রতিটি পণ্য ১০০% অরিজিনাল, অফিশিয়াল ওয়ারেন্টিসহ।
+                    </p>
+
+                    <div class="grid grid-cols-3 gap-4 pt-2 max-w-lg">
+                        <div class="glass-panel rounded-2xl p-4 text-center border border-slate-800">
+                            <span class="text-2xl font-tech font-black text-emerald-400 block">১২</span>
+                            <span class="text-[10px] text-slate-400 mt-1 block">নতুন পণ্য</span>
+                        </div>
+                        <div class="glass-panel rounded-2xl p-4 text-center border border-slate-800">
+                            <span class="text-2xl font-tech font-black text-gold-400 block">১০০%</span>
+                            <span class="text-[10px] text-slate-400 mt-1 block">অরিজিনাল</span>
+                        </div>
+                        <div class="glass-panel rounded-2xl p-4 text-center border border-slate-800">
+                            <span class="text-2xl font-tech font-black text-emerald-400 block">৩৩%</span>
+                            <span class="text-[10px] text-slate-400 mt-1 block">ছাড় পর্যন্ত</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-5 relative flex items-center justify-center">
+                    <div class="absolute inset-0 bg-gold-500/15 rounded-full blur-3xl pointer-events-none"></div>
+                    <div id="latestTiltCard" class="tilt-card glass-panel-glow rounded-3xl p-6 border border-gold-500/30 w-full relative group cursor-grab active:cursor-grabbing animate-float">
+                        <div class="flare-overlay absolute inset-0 rounded-3xl"></div>
+                        <div class="tilt-content relative">
+                            <span class="absolute top-4 left-4 z-10 px-3 py-1 bg-gold-500 text-slate-950 font-bold text-[10px] rounded-full shadow-md new-badge">
+                                ✨ NEW ARRIVAL
+                            </span>
+                            <img src="https://images.unsplash.com/photo-1546435770-a3e426bf472b?auto=format&fit=crop&w=800&q=80" alt="Latest Product" class="w-full h-72 object-contain filter drop-shadow-[0_20px_30px_rgba(245,158,11,0.3)] pointer-events-none">
+                            <div class="mt-4 flex justify-between items-center text-[11px] border-t border-slate-800/80 pt-3">
+                                <span class="text-gold-400 font-bold"><i class="fa-solid fa-bolt mr-1"></i> ফ্ল্যাশ রিলিজ</span>
+                                <span class="font-tech text-emerald-400 font-bold">স্টক সীমিত</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- FLASH SALE COUNTDOWN -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="glass-panel-glow rounded-3xl p-6 border border-gold-500/40 flex flex-col md:flex-row items-center justify-between gap-6 relative overflow-hidden">
+                <div class="absolute top-[-30px] right-[-30px] w-48 h-48 bg-gold-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+                <div class="space-y-1 text-center md:text-left relative">
+                    <span class="px-3 py-1 bg-gold-500/20 text-gold-400 border border-gold-500/40 text-xs font-bold rounded-full">🔥 লঞ্চ অফার</span>
+                    <h3 class="text-xl font-bold text-white mt-1">নতুন কালেকশনে বিশেষ ছাড়!</h3>
+                    <p class="text-xs text-slate-400">প্রথম ১০০ জন গ্রাহকের জন্য অতিরিক্ত ১০% ছাড়</p>
+                </div>
+
+                <div class="flex gap-3 text-center font-tech">
+                    <div class="bg-dark-950 p-2.5 rounded-2xl border border-slate-800 w-16">
+                        <span id="cdHours" class="text-xl font-black text-emerald-400 countdown-digit">০৫</span>
+                        <span class="text-[9px] block text-slate-500 font-sans">ঘণ্টা</span>
+                    </div>
+                    <div class="bg-dark-950 p-2.5 rounded-2xl border border-slate-800 w-16">
+                        <span id="cdMins" class="text-xl font-black text-gold-400 countdown-digit">৪২</span>
+                        <span class="text-[9px] block text-slate-500 font-sans">মিনিট</span>
+                    </div>
+                    <div class="bg-dark-950 p-2.5 rounded-2xl border border-slate-800 w-16">
+                        <span id="cdSecs" class="text-xl font-black text-emerald-400 countdown-digit">১৯</span>
+                        <span class="text-[9px] block text-slate-500 font-sans">সেকেন্ড</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- FILTER & SORT TOOLBAR -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <div class="glass-panel rounded-2xl border border-slate-800 p-4">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="filterProducts('all', this)" onmouseenter="playSound('hover')" class="filter-tab active px-4 py-2 rounded-xl text-xs font-bold border border-slate-800 bg-dark-900 text-slate-300 transition">
+                            <i class="fa-solid fa-border-all mr-1.5"></i> সব
+                        </button>
+                        <button onclick="filterProducts('watch', this)" onmouseenter="playSound('hover')" class="filter-tab px-4 py-2 rounded-xl text-xs font-bold border border-slate-800 bg-dark-900 text-slate-300 transition">
+                            <i class="fa-solid fa-stopwatch mr-1.5"></i> স্মার্টওয়াচ
+                        </button>
+                        <button onclick="filterProducts('audio', this)" onmouseenter="playSound('hover')" class="filter-tab px-4 py-2 rounded-xl text-xs font-bold border border-slate-800 bg-dark-900 text-slate-300 transition">
+                            <i class="fa-solid fa-headphones mr-1.5"></i> অডিও
+                        </button>
+                        <button onclick="filterProducts('gaming', this)" onmouseenter="playSound('hover')" class="filter-tab px-4 py-2 rounded-xl text-xs font-bold border border-slate-800 bg-dark-900 text-slate-300 transition">
+                            <i class="fa-solid fa-gamepad mr-1.5"></i> গেমিং
+                        </button>
+                        <button onclick="filterProducts('accessories', this)" onmouseenter="playSound('hover')" class="filter-tab px-4 py-2 rounded-xl text-xs font-bold border border-slate-800 bg-dark-900 text-slate-300 transition">
+                            <i class="fa-solid fa-charging-station mr-1.5"></i> অ্যাক্সেসরিজ
+                        </button>
+                    </div>
+
+                    <div class="flex items-center gap-3">
+                        <span id="productCount" class="text-xs text-slate-400 whitespace-nowrap"><span class="text-emerald-400 font-bold">১২</span>টি পণ্য</span>
+                        <select onchange="sortProducts(this.value)" onmouseenter="playSound('hover')" class="sort-select px-4 py-2 pr-10 bg-dark-950 border border-slate-800 rounded-xl text-xs text-white focus:outline-none focus:border-emerald-500 cursor-pointer">
+                            <option value="newest">নতুন আগে</option>
+                            <option value="price-low">দাম: কম → বেশি</option>
+                            <option value="price-high">দাম: বেশি → কম</option>
+                            <option value="popular">সবচেয়ে জনপ্রিয়</option>
+                            <option value="discount">সর্বোচ্চ ছাড়</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PRODUCT GRID - EXACT SAME CARD AS HOME PAGE -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <div id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-5">
+                <!-- Rendered by JS using the SAME original home-page card markup -->
+            </div>
+
+            <!-- No Result -->
+            <div id="noProducts" class="hidden glass-panel rounded-3xl border border-slate-800 p-12 text-center">
+                <i class="fa-solid fa-box-open text-4xl text-slate-600 mb-3"></i>
+                <h3 class="font-bold text-white text-base">কোনো পণ্য খুঁজে পাওয়া যায়নি!</h3>
+                <p class="text-xs text-slate-500 mt-1 mb-4">অন্য ক্যাটাগরি দিয়ে চেষ্টা করুন।</p>
+                <button onclick="filterProducts('all', document.querySelector('.filter-tab'))" onmouseenter="playSound('hover')" class="px-5 py-2.5 bg-emerald-500 text-slate-950 font-black text-xs rounded-xl">
+                    <i class="fa-solid fa-rotate-left mr-1.5"></i> সব পণ্য দেখুন
+                </button>
+            </div>
+
+            <!-- Load More -->
+            <div class="text-center mt-10">
+                <button id="loadMoreBtn" onclick="loadMoreProducts()" onmouseenter="playSound('hover')" class="magnetic-btn inline-flex items-center gap-2 px-8 py-4 bg-dark-950 border border-emerald-500/40 text-emerald-400 font-black text-sm rounded-2xl hover:bg-emerald-500/10 transition">
+                    <i class="fa-solid fa-arrow-down"></i> আরও পণ্য দেখুন
+                </button>
+            </div>
+        </section>
+
+        <!-- FEATURED COLLECTION BANNER -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-14">
+            <div class="glass-panel-glow rounded-3xl border border-emerald-500/40 p-6 sm:p-10 relative overflow-hidden">
+                <div class="absolute top-[-50px] right-[-50px] w-64 h-64 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center relative">
+                    <div class="space-y-4">
+                        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-bold">
+                            <i class="fa-solid fa-star"></i> ফিচার্ড কালেকশন
+                        </span>
+                        <h2 class="text-2xl sm:text-4xl font-black text-white">সাইবার সিরিজ ২০২৬</h2>
+                        <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">আমাদের সবচেয়ে জনপ্রিয় AURORA Cyber Series-এর নতুন সংস্করণ। উন্নত প্রযুক্তি, প্রিমিয়াম ডিজাইন এবং অসাধারণ পারফরম্যান্স — সব একসাথে।</p>
+                        <div class="flex flex-wrap items-center gap-3 pt-2">
+                            <a href="#productGrid" onclick="playSound('click')" class="magnetic-btn inline-flex items-center gap-2 py-3 px-6 bg-gradient-to-r from-emerald-500 to-gold-500 text-slate-950 font-black text-xs rounded-xl shadow-lg shadow-emerald-500/20">
+                                <i class="fa-solid fa-bolt-lightning"></i> কালেকশন দেখুন
+                            </a>
+                            <a href="https://wa.me/8801800122334" target="_blank" rel="noopener noreferrer" onmouseenter="playSound('hover')" class="inline-flex items-center gap-2 py-3 px-6 bg-dark-950 border border-emerald-500/40 text-emerald-400 font-bold text-xs rounded-xl hover:bg-emerald-500/10 transition">
+                                <i class="fa-brands fa-whatsapp"></i> জিজ্ঞাসা করুন
+                            </a>
+                        </div>
+                    </div>
+                    <div class="relative">
+                        <div class="absolute inset-0 bg-emerald-500/20 rounded-full blur-3xl pointer-events-none"></div>
+                        <img src="https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=800&q=80" alt="Featured Collection" class="relative w-full h-64 sm:h-72 object-cover rounded-2xl border border-slate-800">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- RECENTLY VIEWED -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-20">
+            <div class="flex items-end justify-between gap-3 mb-5">
+                <div>
+                    <span class="text-xs font-tech font-bold text-gold-400 uppercase tracking-widest">// আপনি সম্প্রতি দেখেছেন</span>
+                    <h2 class="text-2xl font-black text-white mt-1">আপনার দৃষ্টি আকর্ষণ</h2>
+                </div>
+            </div>
+            <div class="recent-scroll flex gap-4 overflow-x-auto pb-3">
+                <div class="shrink-0 w-48 glass-panel rounded-2xl border border-slate-800 p-3 group cursor-pointer hover:border-emerald-500/50 transition">
+                    <img src="https://images.unsplash.com/photo-1508685096489-7aacd43bd3b1?auto=format&fit=crop&w=300&q=80" alt="" class="w-full h-32 object-cover rounded-xl mb-2 group-hover:scale-105 transition">
+                    <h4 class="text-xs font-bold text-white truncate">AURORA CyberWatch Pro</h4>
+                    <p class="text-xs font-tech font-bold text-emerald-400 mt-1">৳২,৯৯০</p>
+                </div>
+                <div class="shrink-0 w-48 glass-panel rounded-2xl border border-slate-800 p-3 group cursor-pointer hover:border-emerald-500/50 transition">
+                    <img src="https://images.unsplash.com/photo-1590658268037-6bf12165a8df?auto=format&fit=crop&w=300&q=80" alt="" class="w-full h-32 object-cover rounded-xl mb-2 group-hover:scale-105 transition">
+                    <h4 class="text-xs font-bold text-white truncate">সাইবার TWS ইয়ারবাডস</h4>
+                    <p class="text-xs font-tech font-bold text-emerald-400 mt-1">৳১,৮৫০</p>
+                </div>
+                <div class="shrink-0 w-48 glass-panel rounded-2xl border border-slate-800 p-3 group cursor-pointer hover:border-emerald-500/50 transition">
+                    <img src="https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=300&q=80" alt="" class="w-full h-32 object-cover rounded-xl mb-2 group-hover:scale-105 transition">
+                    <h4 class="text-xs font-bold text-white truncate">সাইবারস্পেস কীবোর্ড</h4>
+                    <p class="text-xs font-tech font-bold text-emerald-400 mt-1">৳৩,২০০</p>
+                </div>
+                <div class="shrink-0 w-48 glass-panel rounded-2xl border border-slate-800 p-3 group cursor-pointer hover:border-emerald-500/50 transition">
+                    <img src="https://images.unsplash.com/photo-1609592424009-88062828b122?auto=format&fit=crop&w=300&q=80" alt="" class="w-full h-32 object-cover rounded-xl mb-2 group-hover:scale-105 transition">
+                    <h4 class="text-xs font-bold text-white truncate">৬৫W ফাস্ট চার্জার</h4>
+                    <p class="text-xs font-tech font-bold text-emerald-400 mt-1">৳১,৪৫০</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+    <!-- ==================== END MAIN CONTENT ==================== -->
+
+    <!-- QUICK VIEW POPUP (same style as home page) -->
+    <div id="quickViewModal" class="fixed inset-0 z-50 hidden bg-dark-950/80 modal-backdrop flex items-center justify-center p-4">
+        <div class="glass-panel w-full max-w-2xl rounded-3xl p-6 border border-slate-800 relative shadow-2xl">
+            <button onclick="closeQuickView()" onmouseenter="playSound('hover')" class="absolute top-4 right-4 text-slate-400 hover:text-white w-8 h-8 rounded-full bg-dark-950 border border-slate-800 flex items-center justify-center">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+                <img id="qvImg" src="" alt="" class="w-full h-64 object-contain rounded-2xl bg-dark-950 p-4">
+                <div class="space-y-3">
+                    <span id="qvTag" class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-950 text-emerald-400 border border-emerald-500/30">অফিশিয়াল</span>
+                    <h3 id="qvTitle" class="text-xl font-bold text-white">প্রোডাক্ট নাম</h3>
+                    <p id="qvDesc" class="text-xs text-slate-400 leading-relaxed">বিস্তারিত তথ্য।</p>
+                    <div class="flex items-center gap-2">
+                        <span id="qvPrice" class="text-2xl font-tech font-bold text-emerald-400">৳০</span>
+                        <span id="qvOldPrice" class="text-xs text-slate-500 line-through">৳০</span>
+                    </div>
+                    <button id="qvBuyBtn" onmouseenter="playSound('hover')" class="magnetic-btn w-full py-3 bg-emerald-500 text-slate-950 font-bold text-xs rounded-xl">এখনই অর্ডার করুন</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CORE JAVASCRIPT -->
+    <script>
+        // 1. Cursor particle trail
+        const canvas = document.getElementById('cursorCanvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+        window.addEventListener('resize', resizeCanvas); resizeCanvas();
+        window.addEventListener('mousemove', (e) => {
+            for (let i = 0; i < 2; i++) {
+                particles.push({
+                    x: e.clientX, y: e.clientY,
+                    size: Math.random() * 4 + 1,
+                    color: Math.random() > 0.5 ? '#10b981' : '#f59e0b',
+                    alpha: 1,
+                    vx: (Math.random() - 0.5) * 1.5,
+                    vy: (Math.random() - 0.5) * 1.5
+                });
+            }
+        });
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach((p, index) => {
+                p.x += p.vx; p.y += p.vy; p.alpha -= 0.025;
+                ctx.save(); ctx.globalAlpha = p.alpha; ctx.fillStyle = p.color;
+                ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+                if (p.alpha <= 0) particles.splice(index, 1);
+            });
+            requestAnimationFrame(animateParticles);
+        }
+        animateParticles();
+
+        // 2. Tilt cards
+        function initTiltCards() {
+            document.querySelectorAll('.tilt-card').forEach(card => {
+                card.addEventListener('mousemove', (e) => {
+                    const rect = card.getBoundingClientRect();
+                    const x = e.clientX - rect.left, y = e.clientY - rect.top;
+                    const centerX = rect.width / 2, centerY = rect.height / 2;
+                    const rotateX = ((y - centerY) / centerY) * -12;
+                    const rotateY = ((x - centerX) / centerX) * 12;
+                    card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.02, 1.02, 1.02)`;
+                    const flare = card.querySelector('.flare-overlay');
+                    if (flare) {
+                        flare.style.setProperty('--x', `${(x / rect.width) * 100}%`);
+                        flare.style.setProperty('--y', `${(y / rect.height) * 100}%`);
+                    }
+                });
+                card.addEventListener('mouseleave', () => {
+                    card.style.transform = `perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)`;
+                });
+            });
+        }
+
+        // 3. Magnetic buttons
+        function initMagneticButtons() {
+            document.querySelectorAll('.magnetic-btn').forEach(btn => {
+                btn.addEventListener('mousemove', (e) => {
+                    const rect = btn.getBoundingClientRect();
+                    const x = e.clientX - rect.left - rect.width / 2;
+                    const y = e.clientY - rect.top - rect.height / 2;
+                    btn.style.transform = `translate(${x * 0.25}px, ${y * 0.25}px)`;
+                });
+                btn.addEventListener('mouseleave', () => { btn.style.transform = `translate(0px, 0px)`; });
+            });
+        }
+
+        // 4. Click ripple
+        window.addEventListener('click', (e) => {
+            playSound('pop');
+            const ripple = document.createElement('div');
+            ripple.className = 'click-ripple';
+            ripple.style.left = `${e.clientX - 20}px`;
+            ripple.style.top = `${e.clientY - 20}px`;
+            ripple.style.width = '40px'; ripple.style.height = '40px';
+            document.body.appendChild(ripple);
+            setTimeout(() => ripple.remove(), 600);
+        });
+
+        // 5. Reading progress
+        window.addEventListener('scroll', () => {
+            const scrollTop = window.scrollY;
+            const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+            const progress = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+            document.getElementById('readingProgress').style.width = `${progress}%`;
+        });
+
+        // 6. Countdown
+        let countdownTime = { hours: 5, mins: 42, secs: 19 };
+        function updateCountdown() {
+            const bengaliDigits = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
+            function toBn(num) { return num.toString().padStart(2, '0').split('').map(d => bengaliDigits[parseInt(d)] || d).join(''); }
+            if (countdownTime.secs > 0) countdownTime.secs--;
+            else if (countdownTime.mins > 0) { countdownTime.mins--; countdownTime.secs = 59; }
+            else if (countdownTime.hours > 0) { countdownTime.hours--; countdownTime.mins = 59; countdownTime.secs = 59; }
+            document.getElementById('cdHours').textContent = toBn(countdownTime.hours);
+            document.getElementById('cdMins').textContent = toBn(countdownTime.mins);
+            document.getElementById('cdSecs').textContent = toBn(countdownTime.secs);
+        }
+        setInterval(updateCountdown, 1000);
+
+        // 7. Product data
+        const allProducts = [
+            { id: 1, category: 'watch', catName: 'স্মার্টওয়াচ', name: 'AURORA CyberWatch Pro X', price: 2990, oldPrice: 4200, rating: 5, reviews: 28, stock: 12, isNew: true, popularity: 98, img: 'https://images.unsplash.com/photo-1508685096489-7aacd43bd3b1?auto=format&fit=crop&w=600&q=80', desc: '১.৮৫ ইঞ্চি অ্যামোলেড ডিসপ্লে, সেন্সর সহ ৭ দিনের ব্যাটারি লাইফ।' },
+            { id: 2, category: 'audio', catName: 'অডিও', name: 'সাইবার ট্রু ওয়্যারলেস ইয়ারবাডস', price: 1850, oldPrice: 2700, rating: 5, reviews: 19, stock: 8, isNew: true, popularity: 95, img: 'https://images.unsplash.com/photo-1590658268037-6bf12165a8df?auto=format&fit=crop&w=600&q=80', desc: 'অ্যাক্টিভ নয়েজ ক্যানসেলেশন, ক্রিস্টাল সাউন্ড এবং ৪০ ঘণ্টার প্লেব্যাক।' },
+            { id: 3, category: 'accessories', catName: 'অ্যাক্সেসরিজ', name: '৬৫W আল্ট্রা ফাস্ট চার্জার ডক', price: 1450, oldPrice: 2100, rating: 4, reviews: 12, stock: 15, isNew: true, popularity: 88, img: 'https://images.unsplash.com/photo-1609592424009-88062828b122?auto=format&fit=crop&w=600&q=80', desc: 'একসাথে ৩টি ডিভাইস দ্রুত চার্জিং সাপোর্ট করে।' },
+            { id: 4, category: 'gaming', catName: 'গেমিং', name: 'সাইবারস্পেস মেকানিক্যাল কীবোর্ড', price: 3200, oldPrice: 4500, rating: 5, reviews: 36, stock: 6, isNew: true, popularity: 92, img: 'https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=600&q=80', desc: 'RGB ব্যাকলিট, মেকানিক্যাল কী এবং আরামদায়ক টাইপিং।' },
+            { id: 5, category: 'audio', catName: 'অডিও', name: 'AURORA BassBoost হেডফোন', price: 2490, oldPrice: 3300, rating: 5, reviews: 41, stock: 10, isNew: false, popularity: 90, img: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=600&q=80', desc: 'গভীর বেস ও দীর্ঘ সময় ব্যবহারের জন্য আরামদায়ক ডিজাইন।' },
+            { id: 6, category: 'watch', catName: 'স্মার্টওয়াচ', name: 'স্মার্ট ফিটনেস ব্যান্ড S2', price: 1290, oldPrice: 1790, rating: 4, reviews: 16, stock: 18, isNew: true, popularity: 85, img: 'https://images.unsplash.com/photo-1575311373937-040b8e1fd5b6?auto=format&fit=crop&w=600&q=80', desc: 'দৈনিক অ্যাক্টিভিটি ট্র্যাকিং ও স্মার্ট নোটিফিকেশন।' },
+            { id: 7, category: 'accessories', catName: 'অ্যাক্সেসরিজ', name: 'ম্যাগনেটিক ওয়্যারলেস চার্জার', price: 990, oldPrice: 1490, rating: 4, reviews: 23, stock: 9, isNew: false, popularity: 78, img: 'https://images.unsplash.com/photo-1583394838336-acd977736f90?auto=format&fit=crop&w=600&q=80', desc: 'কমপ্যাক্ট ডিজাইন, দৈনন্দিন চার্জিংয়ের জন্য উপযোগী।' },
+            { id: 8, category: 'gaming', catName: 'গেমিং', name: 'RGB গেমিং মাউস X7', price: 1150, oldPrice: 1650, rating: 5, reviews: 31, stock: 14, isNew: true, popularity: 82, img: 'https://images.unsplash.com/photo-1527814050087-3793815479db?auto=format&fit=crop&w=600&q=80', desc: 'অ্যাডজাস্টেবল DPI ও RGB লাইটিংসহ গেমিং মাউস।' },
+            { id: 9, category: 'accessories', catName: 'অ্যাক্সেসরিজ', name: 'প্রিমিয়াম USB-C হাব ৬-ইন-১', price: 2190, oldPrice: 2890, rating: 5, reviews: 14, stock: 7, isNew: false, popularity: 80, img: 'https://images.unsplash.com/photo-1625842268584-8f3296236761?auto=format&fit=crop&w=600&q=80', desc: 'একাধিক পোর্টে ল্যাপটপ কানেক্টিভিটি বাড়ান সহজেই।' },
+            { id: 10, category: 'audio', catName: 'অডিও', name: 'কমপ্যাক্ট ব্লুটুথ স্পিকার', price: 1590, oldPrice: 2200, rating: 4, reviews: 25, stock: 11, isNew: true, popularity: 80, img: 'https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?auto=format&fit=crop&w=600&q=80', desc: 'ছোট আকারে শক্তিশালী সাউন্ড এবং পোর্টেবল ডিজাইন।' },
+            { id: 11, category: 'watch', catName: 'স্মার্টওয়াচ', name: 'AURORA Classic Smartwatch', price: 2790, oldPrice: 3690, rating: 5, reviews: 20, stock: 5, isNew: false, popularity: 85, img: 'https://images.unsplash.com/photo-1544117519-31a4b719223d?auto=format&fit=crop&w=600&q=80', desc: 'স্টাইলিশ লুক ও দৈনন্দিন স্মার্ট ফিচার।' },
+            { id: 12, category: 'gaming', catName: 'গেমিং', name: 'প্রো গেমিং কন্ট্রোলার', price: 1990, oldPrice: 2690, rating: 4, reviews: 18, stock: 4, isNew: false, popularity: 88, img: 'https://images.unsplash.com/photo-1606144042614-b2417e99c4e3?auto=format&fit=crop&w=600&q=80', desc: 'গেমিংয়ের জন্য আরামদায়ক গ্রিপ ও দ্রুত রেসপন্স।' }
+        ];
+
+        let currentProducts = [...allProducts];
+        let displayedCount = 10;
+        let currentSort = 'newest';
+        let currentCategory = 'all';
+        const wishlist = new Set();
+
+        // 8. Render products using the EXACT SAME card markup as the home page
+        function renderProducts(products) {
+            const grid = document.getElementById('productGrid');
+            const noResult = document.getElementById('noProducts');
+            const productCount = document.getElementById('productCount');
+            const loadMoreBtn = document.getElementById('loadMoreBtn');
+
+            const bengaliDigits = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
+            function toBn(num) { return num.toString().split('').map(d => bengaliDigits[parseInt(d)] || d).join(''); }
+
+            if (products.length === 0) {
+                grid.innerHTML = '';
+                noResult.classList.remove('hidden');
+                productCount.innerHTML = `<span class="text-emerald-400 font-bold">০</span>টি পণ্য`;
+                loadMoreBtn.style.display = 'none';
+                return;
+            }
+
+            noResult.classList.add('hidden');
+            productCount.innerHTML = `<span class="text-emerald-400 font-bold">${toBn(products.length)}</span>টি পণ্য`;
+
+            const displayProducts = products.slice(0, displayedCount);
+
+            // ⬇⬇⬇ EXACT SAME CARD MARKUP AS ORIGINAL HOME PAGE ⬇⬇⬇
+            grid.innerHTML = displayProducts.map(p => {
+                const discount = p.oldPrice > p.price ? Math.round((p.oldPrice - p.price) / p.oldPrice * 100) : 0;
+                const stars = '<i class="fa-solid fa-star"></i>'.repeat(Math.max(0, Math.min(5, p.rating || 0)));
+                const isOutOfStock = p.stock <= 0;
+                const isLowStock = p.stock > 0 && p.stock <= 5;
+                const stockLabel = isOutOfStock ? 'স্টক আউট' : (isLowStock ? 'স্টক কম' : 'স্টক আছে');
+                const stockClass = isOutOfStock ? 'text-rose-400 bg-rose-500/10 border-rose-500/30' : (isLowStock ? 'text-amber-300 bg-amber-500/10 border-amber-500/30' : 'text-emerald-400 bg-emerald-500/10 border-emerald-500/30');
+                const disabledAction = isOutOfStock ? 'disabled aria-disabled="true" title="এই পণ্যটি বর্তমানে স্টকে নেই"' : '';
+                const disabledButtonClass = isOutOfStock ? 'opacity-40 cursor-not-allowed grayscale' : '';
+                const isLiked = wishlist.has(p.id);
+                return `
+                <article class="tilt-card glass-panel rounded-2xl p-3 sm:p-4 border border-slate-800 hover:border-emerald-500/60 transition group flex flex-col min-w-0">
+                    <div class="relative overflow-hidden rounded-xl bg-dark-950 mb-3">
+                        <button type="button" onclick="toggleWishlist(${p.id}, this)" onmouseenter="playSound('hover')" aria-label="উইশলিস্টে রাখুন" title="উইশলিস্টে রাখুন" class="absolute top-2 left-2 z-10 w-8 h-8 rounded-full ${isLiked ? 'wishlist-active' : 'bg-dark-900/90 border border-slate-700 text-pink-400 hover:bg-pink-500 hover:text-white'} flex items-center justify-center text-xs"><i class="fa-${isLiked ? 'solid' : 'regular'} fa-heart"></i></button>
+                        <button type="button" onclick="quickView(${p.id})" onmouseenter="playSound('hover')" aria-label="দ্রুত দেখুন" class="absolute top-2 right-2 z-10 w-8 h-8 rounded-full bg-dark-900/90 text-slate-200 hover:text-emerald-400 flex items-center justify-center text-xs"><i class="fa-solid fa-eye"></i></button>
+                        <img src="${p.img}" alt="${p.name}" loading="lazy" class="w-full h-40 sm:h-44 object-cover group-hover:scale-105 transition duration-500">
+                    </div>
+                    <h3 title="${p.name}" class="font-bold text-white text-sm text-center truncate whitespace-nowrap mb-2">${p.name}</h3>
+                    <div class="flex items-center justify-between gap-2 text-[10px] mb-3">
+                        <div class="flex items-center gap-1 text-gold-400 min-w-0">${stars}<span class="text-slate-500 text-[9px] ml-1">(${p.reviews})</span></div>
+                        <span class="shrink-0 inline-flex items-center rounded-full border px-2 py-1 text-[9px] font-bold ${stockClass}">${stockLabel}</span>
+                    </div>
+                    <div class="mt-auto pt-3 border-t border-slate-800">
+                        <div class="flex items-center justify-between gap-1 mb-3 min-w-0">
+                            <div class="flex items-baseline gap-2 min-w-0 whitespace-nowrap"><span class="text-base sm:text-lg font-tech font-bold text-emerald-400">৳${p.price.toLocaleString('en-US')}</span><span class="text-[10px] sm:text-xs text-slate-500 line-through">৳${p.oldPrice.toLocaleString('en-US')}</span></div>
+                            <span class="shrink-0 text-[10px] font-bold text-gold-400">-${discount}%</span>
+                        </div>
+                        <div class="grid grid-cols-[1fr_42px] gap-2">
+                            <button type="button" onclick="openCheckoutModal('${p.name.replace(/'/g, "\\'")}', ${p.price})" onmouseenter="playSound('hover')" ${disabledAction} class="magnetic-btn w-full px-2 py-3 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs rounded-xl shadow-lg shadow-emerald-500/15 ${disabledButtonClass}">${isOutOfStock ? 'স্টক আউট' : 'এখনই অর্ডার'}</button>
+                            <button type="button" onclick="addToCart(${p.id})" onmouseenter="playSound('hover')" aria-label="কার্টে যোগ করুন" title="কার্টে যোগ করুন" ${disabledAction} class="w-[42px] py-3 bg-dark-950 border border-slate-700 hover:border-emerald-500 text-emerald-400 rounded-xl flex items-center justify-center ${disabledButtonClass}"><i class="fa-solid fa-cart-plus"></i></button>
+                        </div>
+                    </div>
+                </article>`;
+            }).join('');
+            // ⬆⬆⬆ END OF EXACT CARD MARKUP ⬆⬆⬆
+
+            initTiltCards();
+            initMagneticButtons();
+
+            if (displayedCount >= products.length) loadMoreBtn.style.display = 'none';
+            else loadMoreBtn.style.display = 'inline-flex';
+        }
+
+        // 9. Filter
+        function filterProducts(cat, btn) {
+            playSound('click');
+            currentCategory = cat;
+            displayedCount = 10;
+            document.querySelectorAll('.filter-tab').forEach(t => {
+                t.classList.remove('active');
+                t.classList.add('bg-dark-900', 'text-slate-300');
+            });
+            if (btn) {
+                btn.classList.add('active');
+                btn.classList.remove('bg-dark-900', 'text-slate-300');
+            }
+            currentProducts = cat === 'all' ? [...allProducts] : allProducts.filter(p => p.category === cat);
+            applySort();
+        }
+
+        // 10. Sort
+        function sortProducts(sortType) {
+            playSound('click');
+            currentSort = sortType;
+            applySort();
+        }
+
+        function applySort() {
+            let sorted = [...currentProducts];
+            switch (currentSort) {
+                case 'price-low': sorted.sort((a, b) => a.price - b.price); break;
+                case 'price-high': sorted.sort((a, b) => b.price - a.price); break;
+                case 'popular': sorted.sort((a, b) => b.popularity - a.popularity); break;
+                case 'discount': sorted.sort((a, b) => ((b.oldPrice - b.price) / b.oldPrice) - ((a.oldPrice - a.price) / a.oldPrice)); break;
+                case 'newest':
+                default: sorted.sort((a, b) => (b.isNew ? 1 : 0) - (a.isNew ? 1 : 0));
+            }
+            currentProducts = sorted;
+            renderProducts(currentProducts);
+        }
+
+        // 11. Load more
+        function loadMoreProducts() {
+            playSound('click');
+            displayedCount += 5;
+            renderProducts(currentProducts);
+        }
+
+        // 12. Wishlist
+        function toggleWishlist(id, btn) {
+            playSound('click');
+            if (wishlist.has(id)) {
+                wishlist.delete(id);
+                btn.classList.remove('wishlist-active');
+                btn.className = 'absolute top-2 left-2 z-10 w-8 h-8 rounded-full bg-dark-900/90 border border-slate-700 text-pink-400 hover:bg-pink-500 hover:text-white flex items-center justify-center text-xs';
+                btn.querySelector('i').className = 'fa-regular fa-heart';
+            } else {
+                wishlist.add(id);
+                btn.classList.add('wishlist-active');
+                btn.querySelector('i').className = 'fa-solid fa-heart';
+                if (typeof confetti === 'function') {
+                    const rect = btn.getBoundingClientRect();
+                    confetti({ particleCount: 25, spread: 40, origin: { x: (rect.left + rect.width/2) / window.innerWidth, y: (rect.top + rect.height/2) / window.innerHeight }, colors: ['#ec4899', '#f59e0b', '#10b981'] });
+                }
+            }
+        }
+
+        // 13. Add to cart
+        function addToCart(id) {
+            playSound('click');
+            if (typeof confetti === 'function') confetti({ particleCount: 50, spread: 60, origin: { y: 0.7 }, colors: ['#10b981', '#f59e0b'] });
+        }
+
+        // 14. Quick view (same as home page)
+        function quickView(id) {
+            playSound('click');
+            const p = allProducts.find(x => x.id === id);
+            if (!p) return;
+            document.getElementById('qvImg').src = p.img;
+            document.getElementById('qvTitle').innerText = p.name;
+            document.getElementById('qvDesc').innerText = p.desc;
+            document.getElementById('qvPrice').innerText = `৳${p.price}`;
+            document.getElementById('qvOldPrice').innerText = `৳${p.oldPrice}`;
+            document.getElementById('qvTag').innerText = p.catName;
+            document.getElementById('qvBuyBtn').onclick = () => { closeQuickView(); openCheckoutModal(p.name, p.price); };
+            document.getElementById('quickViewModal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+        function closeQuickView() {
+            playSound('click');
+            document.getElementById('quickViewModal').classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+
+        // 15. Checkout
+        function openCheckoutModal(name, price) {
+            playSound('click');
+            if (typeof confetti === 'function') confetti({ particleCount: 80, spread: 70, origin: { y: 0.6 } });
+            setTimeout(() => {
+                alert(`অর্ডার কনফার্ম!\n\nপণ্য: ${name}\nমূল্য: ৳${price.toLocaleString('en-US')}\n\nআমাদের প্রতিনিধি শীঘ্রই কল করে কনফার্ম করবেন।`);
+            }, 200);
+        }
+
+        document.getElementById('quickViewModal').addEventListener('click', (e) => { if (e.target.id === 'quickViewModal') closeQuickView(); });
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeQuickView(); });
+
+        window.onload = function() {
+            initTiltCards();
+            initMagneticButtons();
+            applySort();
+        };
+    </script>
+</body>
+</html>

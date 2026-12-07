@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="bn" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ব্র্যান্ডস | AURORA CYBER</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&family=Orbitron:wght@600;700;800;900&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        emerald: { 950: '#022c22', 900: '#064e3b', 800: '#065f46', 500: '#10b981', 400: '#34d399' },
+                        gold: { 400: '#fbbf24', 500: '#f59e0b', 600: '#d97706' },
+                        dark: { 950: '#050a0f', 900: '#0f172a', 800: '#1e293b', 700: '#334155' }
+                    },
+                    fontFamily: { sans: ['Hind Siliguri', 'sans-serif'], tech: ['Orbitron', 'sans-serif'] },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'float': 'float 4s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        float: { '0%, 100%': { transform: 'translateY(0px)' }, '50%': { transform: 'translateY(-12px)' } }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        html, body { background-color: #050a0f; color: #f8fafc; }
+        body { font-family: 'Hind Siliguri', sans-serif; overflow-x: hidden; background-color: #050a0f; }
+
+        .glass-panel { background: rgba(15, 23, 42, 0.92); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(255, 255, 255, 0.08); }
+        .glass-panel-glow { background: rgba(15, 23, 42, 0.96); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(16, 185, 129, 0.3); box-shadow: 0 0 30px rgba(16, 185, 129, 0.15); }
+        .text-gradient-gold { background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 50%, #10b981 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+        .tilt-card { transform-style: preserve-3d; perspective: 1000px; transition: transform 0.15s ease-out, box-shadow 0.15s ease-out; will-change: transform; }
+        .tilt-content { transform: translateZ(30px); }
+        .flare-overlay { pointer-events: none; background: radial-gradient(circle at var(--x, 50%) var(--y, 50%), rgba(255, 255, 255, 0.12) 0%, transparent 60%); }
+
+        .click-ripple { position: absolute; border-radius: 50%; background: rgba(16, 185, 129, 0.4); transform: scale(0); animation: ripple-animation 0.6s linear; pointer-events: none; }
+        @keyframes ripple-animation { to { transform: scale(4); opacity: 0; } }
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #050a0f; }
+        ::-webkit-scrollbar-thumb { background: #10b981; border-radius: 3px; }
+
+        #cursorCanvas { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 9999; }
+        #readingProgress { position: fixed; top: 0; left: 0; height: 3px; background: linear-gradient(90deg, #10b981, #f59e0b); z-index: 10000; width: 0%; transition: width 0.1s linear; }
+
+        /* ===== BRAND CARD ===== */
+        .brand-card {
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+        .brand-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at var(--x, 50%) var(--y, 50%), rgba(16, 185, 129, 0.15), transparent 60%);
+            opacity: 0;
+            transition: opacity 0.4s ease;
+            pointer-events: none;
+        }
+        .brand-card:hover::before { opacity: 1; }
+        .brand-card:hover {
+            transform: translateY(-6px);
+            border-color: rgba(16, 185, 129, 0.6);
+            box-shadow: 0 20px 40px rgba(16, 185, 129, 0.15);
+        }
+
+        .brand-card .brand-logo {
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .brand-card:hover .brand-logo {
+            transform: scale(1.1) rotate(-5deg);
+        }
+
+        /* Brand active */
+        .brand-card.active {
+            border-color: #10b981;
+            background: rgba(2, 44, 34, 0.5);
+            box-shadow: 0 0 30px rgba(16, 185, 129, 0.2);
+        }
+
+        /* Brand card entrance */
+        .brand-reveal { animation: brandReveal 0.5s cubic-bezier(0.4, 0, 0.2, 1) both; }
+        @keyframes brandReveal { from { opacity: 0; transform: translateY(20px) scale(0.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
+
+        /* Search input */
+        .brand-search-input {
+            transition: all 0.3s ease;
+        }
+        .brand-search-input:focus {
+            border-color: #10b981;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15), 0 0 25px rgba(16, 185, 129, 0.1);
+        }
+
+        /* Filter tab active */
+        .brand-tab.active {
+            background: #10b981;
+            color: #050a0f;
+            border-color: #10b981;
+            box-shadow: 0 0 20px rgba(16, 185, 129, 0.3);
+        }
+
+        /* Feature icon pulse */
+        .feature-icon { transition: all 0.3s ease; }
+        .feature-card:hover .feature-icon { transform: scale(1.15) rotate(-5deg); }
+
+        /* Success pop */
+        .success-pop { animation: successPop 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        @keyframes successPop { from { opacity: 0; transform: scale(0.8); } to { opacity: 1; transform: scale(1); } }
+
+        /* Toast */
+        .toast { animation: toastIn 0.35s cubic-bezier(0.4, 0, 0.2, 1); }
+        @keyframes toastIn { from { opacity: 0; transform: translateX(100px); } to { opacity: 1; transform: translateX(0); } }
+        .toast-out { animation: toastOut 0.35s ease forwards; }
+        @keyframes toastOut { to { opacity: 0; transform: translateX(100px); } }
+
+        /* Shimmer line on brand cards */
+        .brand-shimmer {
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #10b981, #f59e0b, transparent);
+            animation: brandShimmer 3s infinite;
+        }
+        @keyframes brandShimmer {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        /* Empty state */
+        .empty-float { animation: emptyFloat 3s ease-in-out infinite; }
+        @keyframes emptyFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+
+        /* Category pill horizontal scroll */
+        .cat-scroll::-webkit-scrollbar { height: 4px; }
+        .cat-scroll::-webkit-scrollbar-track { background: #0f172a; }
+        .cat-scroll::-webkit-scrollbar-thumb { background: #10b981; border-radius: 2px; }
+
+        /* Stat counter */
+        .stat-num { font-variant-numeric: tabular-nums; }
+    </style>
+</head>
+<body class="selection:bg-emerald-500 selection:text-slate-950 relative">
+
+    <div id="readingProgress"></div>
+    <canvas id="cursorCanvas"></canvas>
+
+    <script>
+        let soundOn = true;
+        let audioCtx = null;
+        try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { audioCtx = null; }
+
+        function playSound(type) {
+            if (!soundOn || !audioCtx) return;
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain); gain.connect(audioCtx.destination);
+
+            if (type === 'hover') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(320, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(640, audioCtx.currentTime + 0.04);
+                gain.gain.setValueAtTime(0.015, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.04);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.04);
+            } else if (type === 'click') {
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(650, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(220, audioCtx.currentTime + 0.06);
+                gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.06);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.06);
+            } else if (type === 'win') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(440, audioCtx.currentTime);
+                osc.frequency.setValueAtTime(660, audioCtx.currentTime + 0.1);
+                osc.frequency.setValueAtTime(880, audioCtx.currentTime + 0.2);
+                gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.4);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.4);
+            } else if (type === 'pop') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(800, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(1200, audioCtx.currentTime + 0.05);
+                gain.gain.setValueAtTime(0.03, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.05);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.05);
+            } else if (type === 'error') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(200, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(100, audioCtx.currentTime + 0.15);
+                gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.15);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.15);
+            }
+        }
+    </script>
+
+    <div class="fixed top-[-100px] left-[-100px] w-[500px] h-[500px] bg-emerald-600/10 rounded-full blur-[150px] pointer-events-none z-0"></div>
+    <div class="fixed top-1/2 right-[-100px] w-[550px] h-[550px] bg-gold-500/10 rounded-full blur-[170px] pointer-events-none z-0"></div>
+
+    <!-- ==================== MAIN CONTENT: BRANDS ==================== -->
+    <main class="relative z-10">
+
+        <!-- HERO -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-6 relative">
+            <div class="text-center max-w-3xl mx-auto">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-950 border border-emerald-500/40 text-emerald-400 text-xs font-bold mb-4">
+                    <i class="fa-solid fa-certificate text-gold-500"></i>
+                    <span>বিশ্বস্ত ব্র্যান্ড পার্টনার</span>
+                </div>
+                <h1 class="text-3xl sm:text-5xl font-black text-white leading-tight">
+                    আমাদের <span class="text-gradient-gold">ব্র্যান্ডস</span>
+                </h1>
+                <p class="text-slate-400 text-sm sm:text-base mt-3 leading-relaxed">
+                    AURORA.BD-তে পাচ্ছেন বিশ্বের সেরা ও দেশীয় প্রিমিয়াম ব্র্যান্ডের ১০০% অরিজিনাল গ্যাজেট। প্রতিটি ব্র্যান্ডের অফিশিয়াল ওয়ারেন্টিসহ।
+                </p>
+
+                <!-- Stats -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-6 max-w-2xl mx-auto">
+                    <div class="glass-panel rounded-2xl p-4 border border-slate-800">
+                        <span class="stat-num text-2xl font-tech font-black text-emerald-400 block" data-target="12">০</span>
+                        <span class="text-[10px] text-slate-400 mt-1 block">ব্র্যান্ড</span>
+                    </div>
+                    <div class="glass-panel rounded-2xl p-4 border border-slate-800">
+                        <span class="stat-num text-2xl font-tech font-black text-gold-400 block" data-target="130">০</span>
+                        <span class="text-[10px] text-slate-400 mt-1 block">প্রোডাক্ট</span>
+                    </div>
+                    <div class="glass-panel rounded-2xl p-4 border border-slate-800">
+                        <span class="stat-num text-2xl font-tech font-black text-emerald-400 block" data-target="50">০</span>
+                        <span class="text-[10px] text-slate-400 mt-1 block">হাজার+ গ্রাহক</span>
+                    </div>
+                    <div class="glass-panel rounded-2xl p-4 border border-slate-800">
+                        <span class="stat-num text-2xl font-tech font-black text-gold-400 block" data-target="100">০</span>
+                        <span class="text-[10px] text-slate-400 mt-1 block">% অরিজিনাল</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SEARCH + FILTER TABS -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <div class="glass-panel rounded-2xl border border-slate-800 p-4">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <!-- Search -->
+                    <div class="relative flex-1 max-w-md">
+                        <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 text-sm"></i>
+                        <input type="text" id="brandSearch" oninput="filterBrands()" placeholder="ব্র্যান্ড খুঁজুন..." class="brand-search-input w-full pl-11 pr-10 py-3 bg-dark-950 border border-slate-800 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none">
+                        <button id="brandClearBtn" onclick="clearBrandSearch()" onmouseenter="playSound('hover')" class="hidden absolute right-3 top-1/2 -translate-y-1/2 w-6 h-6 rounded-md bg-dark-900 border border-slate-800 text-slate-400 hover:text-emerald-400 flex items-center justify-center">
+                            <i class="fa-solid fa-xmark text-[10px]"></i>
+                        </button>
+                    </div>
+
+                    <!-- Category tabs -->
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="filterByCategory('all', this)" onmouseenter="playSound('hover')" class="brand-tab active px-3 py-1.5 rounded-lg text-[10px] font-bold border border-slate-800 bg-dark-900 text-slate-300 transition">
+                            <i class="fa-solid fa-border-all mr-1"></i> সব
+                        </button>
+                        <button onclick="filterByCategory('tech', this)" onmouseenter="playSound('hover')" class="brand-tab px-3 py-1.5 rounded-lg text-[10px] font-bold border border-slate-800 bg-dark-900 text-slate-300 transition">
+                            <i class="fa-solid fa-microchip mr-1"></i> টেক
+                        </button>
+                        <button onclick="filterByCategory('audio', this)" onmouseenter="playSound('hover')" class="brand-tab px-3 py-1.5 rounded-lg text-[10px] font-bold border border-slate-800 bg-dark-900 text-slate-300 transition">
+                            <i class="fa-solid fa-headphones mr-1"></i> অডিও
+                        </button>
+                        <button onclick="filterByCategory('gaming', this)" onmouseenter="playSound('hover')" class="brand-tab px-3 py-1.5 rounded-lg text-[10px] font-bold border border-slate-800 bg-dark-900 text-slate-300 transition">
+                            <i class="fa-solid fa-gamepad mr-1"></i> গেমিং
+                        </button>
+                        <button onclick="filterByCategory('accessories', this)" onmouseenter="playSound('hover')" class="brand-tab px-3 py-1.5 rounded-lg text-[10px] font-bold border border-slate-800 bg-dark-900 text-slate-300 transition">
+                            <i class="fa-solid fa-charging-station mr-1"></i> অ্যাক্সেসরিজ
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Result count -->
+                <div class="mt-3 pt-3 border-t border-slate-800 flex items-center justify-between">
+                    <span id="brandCount" class="text-[11px] text-slate-400"><span class="text-emerald-400 font-bold">১২</span>টি ব্র্যান্ড পাওয়া গেছে</span>
+                    <span id="activeFilterText" class="text-[10px] text-slate-500"></span>
+                </div>
+            </div>
+        </section>
+
+        <!-- BRANDS GRID -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <div id="brandsGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+                <!-- Rendered by JS -->
+            </div>
+
+            <!-- Empty State -->
+            <div id="emptyState" class="hidden glass-panel rounded-3xl border border-slate-800 p-12 text-center mt-4">
+                <div class="empty-float w-20 h-20 mx-auto rounded-2xl bg-dark-950 border border-slate-800 flex items-center justify-center text-slate-600 text-3xl mb-4">
+                    <i class="fa-solid fa-tag"></i>
+                </div>
+                <h3 class="font-black text-white text-lg mb-1">কোনো ব্র্যান্ড পাওয়া যায়নি!</h3>
+                <p class="text-xs text-slate-500 mb-4 max-w-sm mx-auto">অন্য কীওয়ার্ড দিয়ে চেষ্টা করুন অথবা ফিল্টার পরিবর্তন করুন।</p>
+                <button onclick="resetBrandFilters()" onmouseenter="playSound('hover')" class="px-5 py-2.5 bg-emerald-500 text-slate-950 font-black text-xs rounded-xl">
+                    <i class="fa-solid fa-rotate-left mr-1.5"></i> সব ফিল্টার মুছুন
+                </button>
+            </div>
+        </section>
+
+        <!-- WHY CHOOSE OUR BRANDS -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+            <div class="text-center mb-8">
+                <span class="text-xs font-tech font-bold text-gold-400 uppercase tracking-widest">// কেন আমাদের ব্র্যান্ড</span>
+                <h2 class="text-2xl sm:text-3xl font-black text-white mt-1">বিশ্বস্ত ব্র্যান্ড পার্টনারশিপ</h2>
+                <p class="text-xs text-slate-500 mt-2">প্রতিটি ব্র্যান্ডের অফিশিয়াল অনুমোদিত পার্টনার</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="feature-card tilt-card glass-panel rounded-2xl border border-slate-800 p-6 text-center relative overflow-hidden">
+                    <div class="flare-overlay absolute inset-0 rounded-2xl"></div>
+                    <div class="tilt-content relative">
+                        <div class="feature-icon w-14 h-14 mx-auto rounded-2xl bg-emerald-950 border border-emerald-500/30 flex items-center justify-center text-emerald-400 text-xl mb-3">
+                            <i class="fa-solid fa-shield-halved"></i>
+                        </div>
+                        <h4 class="font-bold text-white text-sm mb-1">১০০% অরিজিনাল</h4>
+                        <p class="text-[11px] text-slate-400 leading-relaxed">সব ব্র্যান্ডের অফিশিয়াল সোর্স থেকে সরাসরি</p>
+                    </div>
+                </div>
+                <div class="feature-card tilt-card glass-panel rounded-2xl border border-slate-800 p-6 text-center relative overflow-hidden">
+                    <div class="flare-overlay absolute inset-0 rounded-2xl"></div>
+                    <div class="tilt-content relative">
+                        <div class="feature-icon w-14 h-14 mx-auto rounded-2xl bg-gold-500/10 border border-gold-500/30 flex items-center justify-center text-gold-400 text-xl mb-3">
+                            <i class="fa-solid fa-certificate"></i>
+                        </div>
+                        <h4 class="font-bold text-white text-sm mb-1">অফিশিয়াল ওয়ারেন্টি</h4>
+                        <p class="text-[11px] text-slate-400 leading-relaxed">প্রতিটি প্রোডাক্টের সাথে ব্র্যান্ড ওয়ারেন্টি</p>
+                    </div>
+                </div>
+                <div class="feature-card tilt-card glass-panel rounded-2xl border border-slate-800 p-6 text-center relative overflow-hidden">
+                    <div class="flare-overlay absolute inset-0 rounded-2xl"></div>
+                    <div class="tilt-content relative">
+                        <div class="feature-icon w-14 h-14 mx-auto rounded-2xl bg-emerald-950 border border-emerald-500/30 flex items-center justify-center text-emerald-400 text-xl mb-3">
+                            <i class="fa-solid fa-truck-fast"></i>
+                        </div>
+                        <h4 class="font-bold text-white text-sm mb-1">দ্রুত ডেলিভারি</h4>
+                        <p class="text-[11px] text-slate-400 leading-relaxed">সারাদেশে ২৪-৪৮ ঘণ্টায় পণ্য পৌঁছে যায়</p>
+                    </div>
+                </div>
+                <div class="feature-card tilt-card glass-panel rounded-2xl border border-slate-800 p-6 text-center relative overflow-hidden">
+                    <div class="flare-overlay absolute inset-0 rounded-2xl"></div>
+                    <div class="tilt-content relative">
+                        <div class="feature-icon w-14 h-14 mx-auto rounded-2xl bg-gold-500/10 border border-gold-500/30 flex items-center justify-center text-gold-400 text-xl mb-3">
+                            <i class="fa-solid fa-headset"></i>
+                        </div>
+                        <h4 class="font-bold text-white text-sm mb-1">২৪/৭ সাপোর্ট</h4>
+                        <p class="text-[11px] text-slate-400 leading-relaxed">ব্র্যান্ড সংক্রান্ত যেকোনো সহায়তায় পাশে আছি</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- FEATURED BRAND BANNER -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 pb-20">
+            <div class="glass-panel-glow rounded-3xl border border-emerald-500/40 p-6 sm:p-10 relative overflow-hidden">
+                <div class="absolute top-[-50px] right-[-50px] w-64 h-64 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="absolute bottom-[-50px] left-[-50px] w-64 h-64 bg-gold-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center relative">
+                    <div class="space-y-4">
+                        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gold-500/10 border border-gold-500/30 text-gold-400 text-xs font-bold">
+                            <i class="fa-solid fa-star"></i> ফিচার্ড ব্র্যান্ড
+                        </span>
+                        <h2 class="text-2xl sm:text-4xl font-black text-white">AURORA <span class="text-gradient-gold">Originals</span></h2>
+                        <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">আমাদের নিজস্ব AURORA ব্র্যান্ডের প্রিমিয়াম গ্যাজেট কালেকশন। ডিজাইন, কোয়ালিটি ও ফিচারে সম্পূর্ণ নিজস্ব — ১০০% অরিজিনাল ওয়ারেন্টিসহ।</p>
+                        <div class="flex flex-wrap items-center gap-3 pt-2">
+                            <a href="#" onclick="playSound('click'); return false;" class="magnetic-btn inline-flex items-center gap-2 py-3 px-6 bg-gradient-to-r from-emerald-500 to-gold-500 text-slate-950 font-black text-xs rounded-xl shadow-lg shadow-emerald-500/20">
+                                <i class="fa-solid fa-bolt-lightning"></i> AURORA কালেকশন দেখুন
+                            </a>
+                            <a href="https://wa.me/8801800122334" target="_blank" rel="noopener noreferrer" onmouseenter="playSound('hover')" class="inline-flex items-center gap-2 py-3 px-6 bg-dark-950 border border-emerald-500/40 text-emerald-400 font-bold text-xs rounded-xl hover:bg-emerald-500/10 transition">
+                                <i class="fa-brands fa-whatsapp"></i> জিজ্ঞাসা করুন
+                            </a>
+                        </div>
+                    </div>
+                    <div class="relative">
+                        <div class="absolute inset-0 bg-emerald-500/20 rounded-full blur-3xl pointer-events-none"></div>
+                        <div class="grid grid-cols-3 gap-3">
+                            <div class="glass-panel rounded-2xl border border-slate-800 p-3 text-center">
+                                <i class="fa-solid fa-stopwatch text-emerald-400 text-2xl mb-2"></i>
+                                <p class="text-[10px] font-bold text-white">স্মার্টওয়াচ</p>
+                            </div>
+                            <div class="glass-panel rounded-2xl border border-slate-800 p-3 text-center">
+                                <i class="fa-solid fa-headphones text-gold-400 text-2xl mb-2"></i>
+                                <p class="text-[10px] font-bold text-white">অডিও</p>
+                            </div>
+                            <div class="glass-panel rounded-2xl border border-slate-800 p-3 text-center">
+                                <i class="fa-solid fa-gamepad text-emerald-400 text-2xl mb-2"></i>
+                                <p class="text-[10px] font-bold text-white">গেমিং</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+    <!-- ==================== END MAIN CONTENT ==================== -->
+
+    <!-- TOAST -->
+    <div id="toastContainer" class="fixed bottom-6 right-6 z-[60] space-y-2 pointer-events-none"></div>
+
+    <script>
+        // 1. Cursor particle trail
+        const canvas = document.getElementById('cursorCanvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+        window.addEventListener('resize', resizeCanvas); resizeCanvas();
+        window.addEventListener('mousemove', (e) => {
+            for (let i = 0; i < 2; i++) {
+                particles.push({ x: e.clientX, y: e.clientY, size: Math.random() * 4 + 1, color: Math.random() > 0.5 ? '#10b981' : '#f59e0b', alpha: 1, vx: (Math.random() - 0.5) * 1.5, vy: (Math.random() - 0.5) * 1.5 });
+            }
+        });
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach((p, index) => {
+                p.x += p.vx; p.y += p.vy; p.alpha -= 0.025;
+                ctx.save(); ctx.globalAlpha = p.alpha; ctx.fillStyle = p.color;
+                ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+                if (p.alpha <= 0) particles.splice(index, 1);
+            });
+            requestAnimationFrame(animateParticles);
+        }
+        animateParticles();
+
+        // 2. Tilt + Magnetic
+        function initTiltCards() {
+            document.querySelectorAll('.tilt-card').forEach(card => {
+                if (card.dataset.tiltInit === '1') return;
+                card.dataset.tiltInit = '1';
+                card.addEventListener('mousemove', (e) => {
+                    const rect = card.getBoundingClientRect();
+                    const x = e.clientX - rect.left, y = e.clientY - rect.top;
+                    const cx = rect.width / 2, cy = rect.height / 2;
+                    card.style.transform = `perspective(1000px) rotateX(${((y - cy) / cy) * -10}deg) rotateY(${((x - cx) / cx) * 10}deg) scale3d(1.02, 1.02, 1.02)`;
+                    const flare = card.querySelector('.flare-overlay');
+                    if (flare) { flare.style.setProperty('--x', `${(x / rect.width) * 100}%`); flare.style.setProperty('--y', `${(y / rect.height) * 100}%`); }
+                });
+                card.addEventListener('mouseleave', () => { card.style.transform = `perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)`; });
+            });
+        }
+        function initMagneticButtons() {
+            document.querySelectorAll('.magnetic-btn').forEach(btn => {
+                if (btn.dataset.magInit === '1') return;
+                btn.dataset.magInit = '1';
+                btn.addEventListener('mousemove', (e) => {
+                    const rect = btn.getBoundingClientRect();
+                    btn.style.transform = `translate(${(e.clientX - rect.left - rect.width / 2) * 0.25}px, ${(e.clientY - rect.top - rect.height / 2) * 0.25}px)`;
+                });
+                btn.addEventListener('mouseleave', () => { btn.style.transform = `translate(0px, 0px)`; });
+            });
+        }
+
+        // 3. Click ripple
+        window.addEventListener('click', (e) => {
+            playSound('pop');
+            const ripple = document.createElement('div');
+            ripple.className = 'click-ripple';
+            ripple.style.left = `${e.clientX - 20}px`; ripple.style.top = `${e.clientY - 20}px`;
+            ripple.style.width = '40px'; ripple.style.height = '40px';
+            document.body.appendChild(ripple);
+            setTimeout(() => ripple.remove(), 600);
+        });
+
+        // 4. Reading progress
+        window.addEventListener('scroll', () => {
+            const s = window.scrollY, d = document.documentElement.scrollHeight - window.innerHeight;
+            document.getElementById('readingProgress').style.width = `${d > 0 ? (s / d) * 100 : 0}%`;
+        });
+
+        // ============================================================
+        // BRANDS SYSTEM
+        // ============================================================
+        const brands = [
+            { id: 1, name: 'AURORA', category: 'tech', tagline: 'প্রিমিয়াম স্মার্ট গ্যাজেট', products: 32, rating: 5, featured: true, color: '#10b981', icon: 'fa-bolt', logo: 'A' },
+            { id: 2, name: 'CyberSpace', category: 'gaming', tagline: 'গেমিং গিয়ার এক্সপার্ট', products: 24, rating: 5, featured: false, color: '#f59e0b', icon: 'fa-gamepad', logo: 'C' },
+            { id: 3, name: 'SoundWave', category: 'audio', tagline: 'অডিও ও সাউন্ড সিস্টেম', products: 18, rating: 5, featured: false, color: '#34d399', icon: 'fa-headphones', logo: 'S' },
+            { id: 4, name: 'PowerCore', category: 'accessories', tagline: 'চার্জিং ও পাওয়ার সলিউশন', products: 22, rating: 4, featured: false, color: '#fbbf24', icon: 'fa-bolt-lightning', logo: 'P' },
+            { id: 5, name: 'TechNova', category: 'tech', tagline: 'ইনোভেটিভ টেকনোলজি', products: 15, rating: 4, featured: false, color: '#10b981', icon: 'fa-microchip', logo: 'T' },
+            { id: 6, name: 'AquaShield', category: 'accessories', tagline: 'ওয়াটারপ্রুফ কেস', products: 12, rating: 4, featured: false, color: '#f59e0b', icon: 'fa-shield-halved', logo: 'A' },
+            { id: 7, name: 'CyberAudio', category: 'audio', tagline: 'সাইবার সাউন্ড সিস্টেম', products: 14, rating: 5, featured: false, color: '#34d399', icon: 'fa-volume-high', logo: 'C' },
+            { id: 8, name: 'NeoGaming', category: 'gaming', tagline: 'নিও-জেনারেশন গেমিং', products: 20, rating: 4, featured: false, color: '#fbbf24', icon: 'fa-crosshairs', logo: 'N' },
+            { id: 9, name: 'SmartLife', category: 'tech', tagline: 'স্মার্ট হোম ও লাইফস্টাইল', products: 16, rating: 4, featured: false, color: '#10b981', icon: 'fa-house-signal', logo: 'S' },
+            { id: 10, name: 'Xenith', category: 'gaming', tagline: 'প্রিমিয়াম গেমিং পেরিফেরাল', products: 11, rating: 5, featured: false, color: '#f59e0b', icon: 'fa-trophy', logo: 'X' },
+            { id: 11, name: 'BeatBox', category: 'audio', tagline: 'বেস-বুস্ট সাউন্ড', products: 9, rating: 4, featured: false, color: '#34d399', icon: 'fa-music', logo: 'B' },
+            { id: 12, name: 'VoltEdge', category: 'accessories', tagline: 'ফাস্ট চার্জিং টেক', products: 13, rating: 4, featured: false, color: '#fbbf24', icon: 'fa-plug', logo: 'V' }
+        ];
+
+        let currentCategoryFilter = 'all';
+        let currentSearchQuery = '';
+
+        // 5. Render brands
+        function renderBrands() {
+            const grid = document.getElementById('brandsGrid');
+            const empty = document.getElementById('emptyState');
+            const count = document.getElementById('brandCount');
+            const activeText = document.getElementById('activeFilterText');
+
+            const bengaliDigits = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
+            function toBn(num) { return num.toString().split('').map(d => bengaliDigits[parseInt(d)] || d).join(''); }
+
+            let filtered = [...brands];
+
+            if (currentCategoryFilter !== 'all') {
+                filtered = filtered.filter(b => b.category === currentCategoryFilter);
+            }
+
+            if (currentSearchQuery) {
+                const q = currentSearchQuery.toLowerCase();
+                filtered = filtered.filter(b =>
+                    b.name.toLowerCase().includes(q) ||
+                    b.tagline.toLowerCase().includes(q)
+                );
+            }
+
+            // Sort: featured first, then by products descending
+            filtered.sort((a, b) => {
+                if (a.featured && !b.featured) return -1;
+                if (!a.featured && b.featured) return 1;
+                return b.products - a.products;
+            });
+
+            count.innerHTML = `<span class="text-emerald-400 font-bold">${toBn(filtered.length)}</span>টি ব্র্যান্ড পাওয়া গেছে`;
+
+            if (currentSearchQuery) activeText.textContent = `খোঁজা হচ্ছে: "${currentSearchQuery}"`;
+            else if (currentCategoryFilter !== 'all') {
+                const names = { tech: 'টেক', audio: 'অডিও', gaming: 'গেমিং', accessories: 'অ্যাক্সেসরিজ' };
+                activeText.textContent = `ক্যাটাগরি: ${names[currentCategoryFilter]}`;
+            }
+            else activeText.textContent = '';
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                empty.classList.remove('hidden');
+                return;
+            }
+            empty.classList.add('hidden');
+
+            grid.innerHTML = filtered.map((b, i) => `
+                <div onclick="selectBrand(${b.id})" onmouseenter="playSound('hover')" class="brand-card glass-panel rounded-2xl border border-slate-800 p-5 text-center brand-reveal relative overflow-hidden" style="animation-delay: ${i * 0.05}s" data-brand-id="${b.id}">
+                    <div class="brand-shimmer"></div>
+                    ${b.featured ? '<span class="absolute top-2 right-2 px-2 py-0.5 rounded-full text-[8px] font-black bg-gold-500 text-slate-950">⭐ ফিচার্ড</span>' : ''}
+                    <div class="brand-logo w-16 h-16 mx-auto rounded-2xl border-2 flex items-center justify-center text-2xl font-tech font-black mb-3" style="border-color: ${b.color}40; background: ${b.color}20; color: ${b.color}">
+                        ${b.logo}
+                    </div>
+                    <h3 class="font-black text-white text-sm truncate">${b.name}</h3>
+                    <p class="text-[10px] text-slate-400 mt-1 leading-relaxed line-clamp-2">${b.tagline}</p>
+                    <div class="flex items-center justify-center gap-1 text-gold-400 text-[10px] mt-2">
+                        ${'<i class="fa-solid fa-star"></i>'.repeat(b.rating)}
+                    </div>
+                    <div class="mt-3 pt-3 border-t border-slate-800 flex items-center justify-between">
+                        <span class="text-[10px] text-slate-500"><i class="fa-solid fa-box mr-1"></i>${toBn(b.products)}টি প্রোডাক্ট</span>
+                        <span class="text-[10px] font-bold text-emerald-400">দেখুন <i class="fa-solid fa-arrow-right text-[8px]"></i></span>
+                    </div>
+                </div>
+            `).join('');
+
+            initTiltCards();
+        }
+
+        // 6. Select brand
+        function selectBrand(id) {
+            playSound('click');
+            const brand = brands.find(b => b.id === id);
+            if (!brand) return;
+
+            // Confetti
+            if (typeof confetti === 'function') {
+                confetti({ particleCount: 80, spread: 70, origin: { y: 0.6 }, colors: ['#10b981', '#f59e0b', brand.color] });
+            }
+
+            showToast(`${brand.name} ব্র্যান্ডের ${brand.products}টি প্রোডাক্ট লোড হচ্ছে...`, 'success');
+            setTimeout(() => {
+                // In a real app, this would navigate to brand products page
+                // alert(`${brand.name} ব্র্যান্ডের সম্পূর্ণ কালেকশন`);
+            }, 500);
+        }
+
+        // 7. Filter by category
+        function filterByCategory(cat, btn) {
+            playSound('click');
+            currentCategoryFilter = cat;
+            document.querySelectorAll('.brand-tab').forEach(t => {
+                t.classList.remove('active');
+                t.classList.add('bg-dark-900', 'text-slate-300');
+            });
+            btn.classList.add('active');
+            btn.classList.remove('bg-dark-900', 'text-slate-300');
+            renderBrands();
+        }
+
+        // 8. Filter by search
+        let searchDebounce;
+        function filterBrands() {
+            const query = document.getElementById('brandSearch').value.trim();
+            document.getElementById('brandClearBtn').classList.toggle('hidden', !query);
+            clearTimeout(searchDebounce);
+            searchDebounce = setTimeout(() => {
+                currentSearchQuery = query;
+                renderBrands();
+            }, 150);
+        }
+
+        function clearBrandSearch() {
+            playSound('click');
+            document.getElementById('brandSearch').value = '';
+            document.getElementById('brandClearBtn').classList.add('hidden');
+            currentSearchQuery = '';
+            renderBrands();
+        }
+
+        function resetBrandFilters() {
+            playSound('click');
+            currentCategoryFilter = 'all';
+            currentSearchQuery = '';
+            document.getElementById('brandSearch').value = '';
+            document.getElementById('brandClearBtn').classList.add('hidden');
+            document.querySelectorAll('.brand-tab').forEach(t => {
+                t.classList.remove('active');
+                t.classList.add('bg-dark-900', 'text-slate-300');
+            });
+            document.querySelector('.brand-tab').classList.add('active');
+            renderBrands();
+        }
+
+        // 9. Stats counter animation
+        function animateStats() {
+            const counters = document.querySelectorAll('.stat-num');
+            const bengaliDigits = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
+            function toBn(num) { return num.toString().split('').map(d => bengaliDigits[parseInt(d)] || d).join(''); }
+
+            counters.forEach(counter => {
+                const target = parseInt(counter.getAttribute('data-target'));
+                let current = 0;
+                const increment = target / 60;
+                const update = () => {
+                    current += increment;
+                    if (current < target) {
+                        counter.textContent = toBn(Math.ceil(current));
+                        requestAnimationFrame(update);
+                    } else {
+                        counter.textContent = toBn(target);
+                    }
+                };
+                update();
+            });
+        }
+
+        // 10. Toast
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            const colors = {
+                success: { bg: 'bg-emerald-500/20', border: 'border-emerald-500/50', text: 'text-emerald-300', icon: 'fa-circle-check' }
+            };
+            const c = colors[type] || colors.success;
+            toast.className = `toast pointer-events-auto glass-panel-glow rounded-xl border ${c.border} ${c.bg} px-4 py-3 flex items-center gap-2.5 shadow-2xl min-w-[220px]`;
+            toast.innerHTML = `<i class="fa-solid ${c.icon} ${c.text} text-sm"></i><span class="text-xs font-bold text-white">${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.classList.add('toast-out');
+                setTimeout(() => toast.remove(), 350);
+            }, 3000);
+        }
+
+        // Initialize
+        window.addEventListener('DOMContentLoaded', () => {
+            initMagneticButtons();
+            renderBrands();
+            animateStats();
+        });
+    </script>
+</body>
+</html>

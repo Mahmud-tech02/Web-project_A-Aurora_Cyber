@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="bn" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>শর্তাবলী | AURORA CYBER</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&family=Orbitron:wght@600;700;800;900&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        emerald: { 950: '#022c22', 900: '#064e3b', 800: '#065f46', 500: '#10b981', 400: '#34d399' },
+                        gold: { 400: '#fbbf24', 500: '#f59e0b', 600: '#d97706' },
+                        dark: { 950: '#050a0f', 900: '#0f172a', 800: '#1e293b', 700: '#334155' }
+                    },
+                    fontFamily: { sans: ['Hind Siliguri', 'sans-serif'], tech: ['Orbitron', 'sans-serif'] },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'float': 'float 4s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        float: { '0%, 100%': { transform: 'translateY(0px)' }, '50%': { transform: 'translateY(-12px)' } }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        html, body { background-color: #050a0f; color: #f8fafc; }
+        body { font-family: 'Hind Siliguri', sans-serif; overflow-x: hidden; background-color: #050a0f; }
+
+        .glass-panel { background: rgba(15, 23, 42, 0.92); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(255, 255, 255, 0.08); }
+        .glass-panel-glow { background: rgba(15, 23, 42, 0.96); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(16, 185, 129, 0.3); box-shadow: 0 0 30px rgba(16, 185, 129, 0.15); }
+        .text-gradient-gold { background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 50%, #10b981 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+        .tilt-card { transform-style: preserve-3d; perspective: 1000px; transition: transform 0.15s ease-out, box-shadow 0.15s ease-out; will-change: transform; }
+        .tilt-content { transform: translateZ(30px); }
+        .flare-overlay { pointer-events: none; background: radial-gradient(circle at var(--x, 50%) var(--y, 50%), rgba(255, 255, 255, 0.12) 0%, transparent 60%); }
+
+        .click-ripple { position: absolute; border-radius: 50%; background: rgba(16, 185, 129, 0.4); transform: scale(0); animation: ripple-animation 0.6s linear; pointer-events: none; }
+        @keyframes ripple-animation { to { transform: scale(4); opacity: 0; } }
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #050a0f; }
+        ::-webkit-scrollbar-thumb { background: #10b981; border-radius: 3px; }
+
+        #cursorCanvas { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 9999; }
+        #readingProgress { position: fixed; top: 0; left: 0; height: 3px; background: linear-gradient(90deg, #10b981, #f59e0b); z-index: 10000; width: 0%; transition: width 0.1s linear; }
+
+        /* Policy content typography — crisp, no ghosting */
+        .policy-content p {
+            color: #cbd5e1;
+            line-height: 1.9;
+            font-size: 0.875rem;
+        }
+        .policy-content li {
+            color: #cbd5e1;
+            line-height: 1.85;
+            font-size: 0.875rem;
+        }
+        .policy-content strong {
+            color: #f8fafc;
+            font-weight: 700;
+        }
+
+        /* TOC active state */
+        .toc-link.active {
+            color: #34d399;
+            background: rgba(16, 185, 129, 0.12);
+            border-left-color: #10b981;
+            font-weight: 700;
+        }
+        .toc-link {
+            border-left: 2px solid transparent;
+            transition: all 0.25s ease;
+        }
+
+        /* Section number circle */
+        .section-num {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 900;
+            letter-spacing: 0.02em;
+        }
+
+        /* Highlight box */
+        .highlight-box {
+            animation: highlightGlow 3s ease-in-out infinite alternate;
+        }
+        @keyframes highlightGlow {
+            from { box-shadow: 0 0 15px rgba(245, 158, 11, 0.15); }
+            to { box-shadow: 0 0 30px rgba(245, 158, 11, 0.3); }
+        }
+
+        /* Agreement checkbox */
+        .agree-checkbox {
+            transition: all 0.25s ease;
+        }
+        .agree-checkbox:checked {
+            background-color: #10b981;
+            border-color: #10b981;
+        }
+
+        /* Accept button state */
+        .accept-btn {
+            transition: all 0.3s ease;
+        }
+        .accept-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+        .accept-btn:not(:disabled):hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 30px rgba(16, 185, 129, 0.3);
+        }
+
+        /* Print hint */
+        .print-hint {
+            animation: printPulse 2s ease-in-out infinite;
+        }
+        @keyframes printPulse {
+            0%, 100% { opacity: 0.6; }
+            50% { opacity: 1; }
+        }
+
+        /* Success pop */
+        .success-pop { animation: successPop 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        @keyframes successPop { from { opacity: 0; transform: scale(0.8); } to { opacity: 1; transform: scale(1); } }
+
+        /* Modal backdrop */
+        .modal-backdrop { backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+
+        /* Toast */
+        .toast { animation: toastIn 0.35s cubic-bezier(0.4, 0, 0.2, 1); }
+        @keyframes toastIn { from { opacity: 0; transform: translateX(100px); } to { opacity: 1; transform: translateX(0); } }
+        .toast-out { animation: toastOut 0.35s ease forwards; }
+        @keyframes toastOut { to { opacity: 0; transform: translateX(100px); } }
+
+        /* Search highlight */
+        .search-highlight {
+            background: rgba(245, 158, 11, 0.3);
+            border-radius: 3px;
+            padding: 1px 3px;
+        }
+
+        /* Last updated badge */
+        .update-badge {
+            animation: updatePulse 2.5s ease-in-out infinite;
+        }
+        @keyframes updatePulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.3); }
+            50% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
+        }
+
+        /* Section expand animation */
+        .section-expandable {
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+    </style>
+</head>
+<body class="selection:bg-emerald-500 selection:text-slate-950 relative">
+
+    <div id="readingProgress"></div>
+    <canvas id="cursorCanvas"></canvas>
+
+    <script>
+        let soundOn = true;
+        let audioCtx = null;
+        try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { audioCtx = null; }
+
+        function playSound(type) {
+            if (!soundOn || !audioCtx) return;
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain); gain.connect(audioCtx.destination);
+
+            if (type === 'hover') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(320, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(640, audioCtx.currentTime + 0.04);
+                gain.gain.setValueAtTime(0.015, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.04);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.04);
+            } else if (type === 'click') {
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(650, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(220, audioCtx.currentTime + 0.06);
+                gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.06);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.06);
+            } else if (type === 'win') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(440, audioCtx.currentTime);
+                osc.frequency.setValueAtTime(660, audioCtx.currentTime + 0.1);
+                osc.frequency.setValueAtTime(880, audioCtx.currentTime + 0.2);
+                gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.4);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.4);
+            } else if (type === 'pop') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(800, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(1200, audioCtx.currentTime + 0.05);
+                gain.gain.setValueAtTime(0.03, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.05);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.05);
+            } else if (type === 'error') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(200, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(100, audioCtx.currentTime + 0.15);
+                gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.15);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.15);
+            }
+        }
+    </script>
+
+    <div class="fixed top-[-100px] left-[-100px] w-[500px] h-[500px] bg-emerald-600/10 rounded-full blur-[150px] pointer-events-none z-0"></div>
+    <div class="fixed top-1/2 right-[-100px] w-[550px] h-[550px] bg-gold-500/10 rounded-full blur-[170px] pointer-events-none z-0"></div>
+
+    <!-- ==================== MAIN CONTENT: TERMS & CONDITIONS ==================== -->
+    <main class="relative z-10">
+
+        <!-- HERO -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16 relative">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                <div class="lg:col-span-7 space-y-6">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-950 border border-emerald-500/40 text-emerald-400 text-xs font-bold">
+                        <i class="fa-solid fa-file-contract text-gold-500"></i>
+                        <span>আইনি শর্তাবলী ও নিয়মাবলী</span>
+                    </div>
+
+                    <h1 class="text-3xl sm:text-5xl lg:text-6xl font-black text-white leading-tight">
+                        শর্তাবলী <br>
+                        <span class="text-gradient-gold">ও নিয়মাবলী</span>
+                    </h1>
+
+                    <p class="text-slate-300 text-sm sm:text-base leading-relaxed max-w-2xl">
+                        AURORA.BD ব্যবহার করার আগে অনুগ্রহ করে এই শর্তাবলী মনোযোগ দিয়ে পড়ুন। আমাদের ওয়েবসাইট ব্যবহার করা মানে আপনি এই শর্তাবলীতে সম্মত হচ্ছেন।
+                    </p>
+
+                    <!-- Meta info -->
+                    <div class="flex flex-wrap items-center gap-3 pt-2 text-[11px]">
+                        <span class="update-badge inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-950 border border-emerald-500/40 text-emerald-400 font-bold"><i class="fa-solid fa-calendar-check"></i> সর্বশেষ আপডেট: ১ জানুয়ারি, ২০২৬</span>
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-gold-500/10 border border-gold-500/30 text-gold-400 font-bold"><i class="fa-solid fa-clock"></i> পড়তে লাগবে ~৮ মিনিট</span>
+                        <button onclick="printPage()" onmouseenter="playSound('hover')" class="print-hint inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-dark-950 border border-slate-800 text-slate-400 font-bold hover:text-emerald-400 hover:border-emerald-500/40 transition">
+                            <i class="fa-solid fa-print"></i> প্রিন্ট করুন
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 3D Tilt Visual Card -->
+                <div class="lg:col-span-5 relative flex items-center justify-center">
+                    <div class="absolute inset-0 bg-gold-500/15 rounded-full blur-3xl pointer-events-none"></div>
+                    <div id="termsTiltCard" class="tilt-card glass-panel-glow rounded-3xl p-6 border border-gold-500/30 w-full relative group cursor-grab active:cursor-grabbing animate-float">
+                        <div class="flare-overlay absolute inset-0 rounded-3xl"></div>
+                        <div class="tilt-content relative">
+                            <div class="w-20 h-20 mx-auto rounded-3xl bg-gradient-to-tr from-gold-500 via-emerald-500 to-gold-400 p-1 mb-4">
+                                <div class="w-full h-full bg-dark-950 rounded-[20px] flex items-center justify-center text-gold-400 text-3xl">
+                                    <i class="fa-solid fa-file-contract"></i>
+                                </div>
+                            </div>
+                            <h3 class="text-center font-black text-lg text-white">স্বচ্ছ ও নিরাপদ শর্তাবলী</h3>
+                            <p class="text-center text-[10px] font-bold text-emerald-400 tracking-widest uppercase mt-1">আপনার সুরক্ষা আমাদের দায়িত্ব</p>
+                            <div class="mt-5 pt-4 border-t border-slate-800 grid grid-cols-3 gap-2 text-center">
+                                <div>
+                                    <i class="fa-solid fa-scale-balanced text-emerald-400 text-base"></i>
+                                    <p class="text-[9px] text-slate-400 mt-1">ন্যায্য</p>
+                                </div>
+                                <div>
+                                    <i class="fa-solid fa-shield-halved text-gold-400 text-base"></i>
+                                    <p class="text-[9px] text-slate-400 mt-1">সুরক্ষিত</p>
+                                </div>
+                                <div>
+                                    <i class="fa-solid fa-handshake text-emerald-400 text-base"></i>
+                                    <p class="text-[9px] text-slate-400 mt-1">স্বচ্ছ</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- IMPORTANT NOTICE BANNER -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="highlight-box glass-panel-glow rounded-2xl border border-gold-500/50 p-4 flex items-start gap-3 relative overflow-hidden">
+                <div class="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-gold-500 via-emerald-500 to-gold-400"></div>
+                <div class="w-10 h-10 rounded-xl bg-gold-500/20 border border-gold-500/40 flex items-center justify-center text-gold-400 shrink-0">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                </div>
+                <div class="flex-1 min-w-0">
+                    <p class="text-xs font-black text-gold-300 mb-0.5">গুরুত্বপূর্ণ নোটিশ</p>
+                    <p class="text-[11px] text-slate-300 leading-relaxed">এই শর্তাবলী যেকোনো সময় পরিবর্তন হতে পারে। বড় পরিবর্তন হলে ওয়েবসাইটে নোটিশ দেওয়া হবে। নিয়মিত এই পেজটি চেক করার অনুরোধ রইল।</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SEARCH BAR -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="glass-panel rounded-2xl border border-slate-800 p-3">
+                <div class="relative">
+                    <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 text-sm"></i>
+                    <input type="text" id="termsSearch" oninput="searchTerms()" placeholder="শর্তাবলীতে খুঁজুন (যেমন: রিফান্ড, ওয়ারেন্টি...)" class="w-full pl-11 pr-10 py-3 bg-dark-950 border border-slate-800 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 transition">
+                    <button id="termsClearBtn" onclick="clearTermsSearch()" onmouseenter="playSound('hover')" class="hidden absolute right-3 top-1/2 -translate-y-1/2 w-6 h-6 rounded-md bg-dark-900 border border-slate-800 text-slate-400 hover:text-emerald-400 flex items-center justify-center">
+                        <i class="fa-solid fa-xmark text-[10px]"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- TERMS BODY: TOC + CONTENT -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-16">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+                <!-- TABLE OF CONTENTS SIDEBAR -->
+                <aside class="lg:col-span-4 lg:sticky lg:top-6 space-y-4">
+
+                    <!-- TOC Card -->
+                    <div class="glass-panel rounded-2xl p-5 border border-slate-800">
+                        <h4 class="font-bold text-white text-sm mb-3 flex items-center gap-2">
+                            <i class="fa-solid fa-list-ul text-emerald-400 text-xs"></i> সূচিপত্র
+                        </h4>
+                        <nav id="tocNav" class="space-y-0.5 text-xs">
+                            <a href="#sec-1" class="toc-link block px-3 py-2 rounded-r-lg text-slate-400 hover:text-emerald-400">১. শর্তাবলীর স্বীকৃতি</a>
+                            <a href="#sec-2" class="toc-link block px-3 py-2 rounded-r-lg text-slate-400 hover:text-emerald-400">২. অ্যাকাউন্ট ও নিরাপত্তা</a>
+                            <a href="#sec-3" class="toc-link block px-3 py-2 rounded-r-lg text-slate-400 hover:text-emerald-400">৩. অর্ডার ও পেমেন্ট</a>
+                            <a href="#sec-4" class="toc-link block px-3 py-2 rounded-r-lg text-slate-400 hover:text-emerald-400">৪. পণ্যের মূল্য ও স্টক</a>
+                            <a href="#sec-5" class="toc-link block px-3 py-2 rounded-r-lg text-slate-400 hover:text-emerald-400">৫. ডেলিভারি শর্তাবলী</a>
+                            <a href="#sec-6" class="toc-link block px-3 py-2 rounded-r-lg text-slate-400 hover:text-emerald-400">৬. রিটার্ন, রিফান্ড ও ওয়ারেন্টি</a>
+                            <a href="#sec-7" class="toc-link block px-3 py-2 rounded-r-lg text-slate-400 hover:text-emerald-400">৭. বৌদ্ধিক সম্পত্তি অধিকার</a>
+                            <a href="#sec-8" class="toc-link block px-3 py-2 rounded-r-lg text-slate-400 hover:text-emerald-400">৮. ব্যবহারকারীর দায়িত্ব</a>
+                            <a href="#sec-9" class="toc-link block px-3 py-2 rounded-r-lg text-slate-400 hover:text-emerald-400">৯. নিষিদ্ধ কার্যকলাপ</a>
+                            <a href="#sec-10" class="toc-link block px-3 py-2 rounded-r-lg text-slate-400 hover:text-emerald-400">১০. দায়বদ্ধতার সীমা</a>
+                            <a href="#sec-11" class="toc-link block px-3 py-2 rounded-r-lg text-slate-400 hover:text-emerald-400">১১. বিরোধ নিষ্পত্তি</a>
+                            <a href="#sec-12" class="toc-link block px-3 py-2 rounded-r-lg text-slate-400 hover:text-emerald-400">১২. শর্তাবলীতে পরিবর্তন</a>
+                            <a href="#sec-13" class="toc-link block px-3 py-2 rounded-r-lg text-slate-400 hover:text-emerald-400">১৩. যোগাযোগ</a>
+                        </nav>
+                    </div>
+
+                    <!-- Accept Terms Card -->
+                    <div class="glass-panel-glow rounded-2xl p-5 border border-emerald-500/40 relative overflow-hidden">
+                        <div class="absolute top-[-30px] right-[-30px] w-32 h-32 bg-emerald-500/20 rounded-full blur-3xl pointer-events-none"></div>
+                        <div class="relative">
+                            <div class="w-12 h-12 rounded-2xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 text-xl mb-3 animate-float">
+                                <i class="fa-solid fa-handshake-angle"></i>
+                            </div>
+                            <h4 class="font-bold text-white text-sm mb-1">আপনি কি সম্মত?</h4>
+                            <p class="text-[11px] text-slate-400 leading-relaxed mb-3">এই শর্তাবলী মেনে নিয়ে এগিয়ে যান।</p>
+                            <label class="flex items-start gap-2 cursor-pointer mb-3">
+                                <input type="checkbox" id="agreeTerms" onchange="toggleAccept()" class="agree-checkbox accent-emerald-500 w-4 h-4 mt-0.5 rounded">
+                                <span class="text-[11px] text-slate-300 leading-relaxed">আমি সব শর্তাবলী পড়েছি ও সম্মত আছি</span>
+                            </label>
+                            <button id="acceptBtn" onclick="acceptTerms()" onmouseenter="playSound('hover')" disabled class="accept-btn w-full py-3 bg-gradient-to-r from-emerald-500 to-gold-500 text-slate-950 font-black text-xs rounded-xl shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-check-circle"></i> সম্মতি দিন
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Help Card -->
+                    <div class="glass-panel rounded-2xl border border-gold-500/40 p-4">
+                        <h4 class="font-bold text-white text-xs mb-1.5 flex items-center gap-2">
+                            <i class="fa-solid fa-circle-question text-gold-400"></i> প্রশ্ন আছে?
+                        </h4>
+                        <p class="text-[10px] text-slate-400 leading-relaxed mb-2">শর্তাবলী সংক্রান্ত যেকোনো প্রশ্নে যোগাযোগ করুন।</p>
+                        <div class="grid grid-cols-2 gap-2">
+                            <a href="tel:01800122334" onmouseenter="playSound('hover')" class="flex items-center justify-center gap-1.5 py-2 bg-emerald-500 text-slate-950 font-black text-[10px] rounded-lg">
+                                <i class="fa-solid fa-phone"></i> কল
+                            </a>
+                            <a href="mailto:legal@aurora.com.bd" onmouseenter="playSound('hover')" class="flex items-center justify-center gap-1.5 py-2 bg-dark-950 border border-emerald-500/40 text-emerald-400 font-bold text-[10px] rounded-lg">
+                                <i class="fa-solid fa-envelope"></i> ইমেইল
+                            </a>
+                        </div>
+                    </div>
+
+                </aside>
+
+                <!-- TERMS CONTENT -->
+                <div class="lg:col-span-8 space-y-5 policy-content" id="termsContent">
+
+                    <!-- Sec 1 -->
+                    <article id="sec-1" class="glass-panel rounded-2xl border border-slate-800 p-6 sm:p-8 scroll-mt-24">
+                        <div class="flex items-center gap-3 mb-3">
+                            <span class="w-9 h-9 rounded-xl bg-emerald-950 border border-emerald-500/30 flex items-center justify-center text-emerald-400 text-sm section-num shrink-0">০১</span>
+                            <h2 class="text-lg sm:text-xl font-black text-white">শর্তাবলীর স্বীকৃতি</h2>
+                        </div>
+                        <p>AURORA.BD ("আমরা", "আমাদের") ওয়েবসাইট, মোবাইল অ্যাপ বা যেকোনো মাধ্যমে সেবা ব্যবহার করার মাধ্যমে আপনি এই শর্তাবলীতে সম্মত হচ্ছেন। আপনি যদি এই শর্তাবলীর কোনো অংশে সম্মত না হন, তবে অনুগ্রহ করে আমাদের সেবা ব্যবহার করা থেকে বিরত থাকুন।</p>
+                        <p class="mt-3">এই শর্তাবলী আপনার এবং AURORA.BD-এর মধ্যে একটি আইনি চুক্তি হিসেবে গণ্য হবে।</p>
+                    </article>
+
+                    <!-- Sec 2 -->
+                    <article id="sec-2" class="glass-panel rounded-2xl border border-slate-800 p-6 sm:p-8 scroll-mt-24">
+                        <div class="flex items-center gap-3 mb-3">
+                            <span class="w-9 h-9 rounded-xl bg-gold-500/10 border border-gold-500/30 flex items-center justify-center text-gold-400 text-sm section-num shrink-0">০২</span>
+                            <h2 class="text-lg sm:text-xl font-black text-white">অ্যাকাউন্ট ও নিরাপত্তা</h2>
+                        </div>
+                        <p>আমাদের সেবা ব্যবহার করতে অ্যাকাউন্ট তৈরি করা বাধ্যতামূলক নয়, তবে কিছু ফিচারের জন্য অ্যাকাউন্ট প্রয়োজন। অ্যাকাউন্ট তৈরি করলে:</p>
+                        <ul class="list-disc pl-5 space-y-2 mt-3">
+                            <li>আপনি নিশ্চিত করছেন যে আপনার দেওয়া তথ্য <strong>সঠিক, সম্পূর্ণ ও হালনাগাদ</strong>।</li>
+                            <li>আপনি আপনার পাসওয়ার্ড গোপন রাখতে বাধ্য।</li>
+                            <li>আপনার অ্যাকাউন্টের অধীনে সমস্ত কার্যকলাপের দায়িত্ব আপনার।</li>
+                            <li>অননুমোদিত ব্যবহার শনাক্ত হলে আমরা অ্যাকাউন্ট <strong>স্থগিত বা বন্ধ</strong> করার অধিকার সংরক্ষণ করি।</li>
+                        </ul>
+                        <p class="mt-3">আপনার অ্যাকাউন্টে কোনো অননুমোদিত প্রবেশ suspect করলে সাথে সাথে আমাদের <strong>support@aurora.com.bd</strong>-এ জানান।</p>
+                    </article>
+
+                    <!-- Sec 3 -->
+                    <article id="sec-3" class="glass-panel rounded-2xl border border-slate-800 p-6 sm:p-8 scroll-mt-24">
+                        <div class="flex items-center gap-3 mb-3">
+                            <span class="w-9 h-9 rounded-xl bg-emerald-950 border border-emerald-500/30 flex items-center justify-center text-emerald-400 text-sm section-num shrink-0">০৩</span>
+                            <h2 class="text-lg sm:text-xl font-black text-white">অর্ডার ও পেমেন্ট</h2>
+                        </div>
+                        <p>AURORA.BD-তে অর্ডার করার সময় নিম্নলিখিত শর্তাবলী প্রযোজ্য:</p>
+                        <ul class="list-disc pl-5 space-y-2 mt-3">
+                            <li>সব অর্ডার আমাদের যাচাই প্রক্রিয়ার সাপেক্ষে <strong>গ্রহণযোগ্য</strong> হবে।</li>
+                            <li>পেমেন্ট পদ্ধতি হিসেবে <strong>ক্যাশ অন ডেলিভারি (COD)</strong>, bKash, Nagad, Rocket বা ব্যাংক ট্রান্সফার ব্যবহার করা যাবে।</li>
+                            <li>অ্যাডভান্সড পেমেন্টের ক্ষেত্রে <strong>৫% ডিসকাউন্ট</strong> প্রযোজ্য (শর্ত সাপেক্ষে)।</li>
+                            <li>ভুল বা অসম্পূর্ণ তথ্যে অর্ডার বাতিল হলে আমরা দায়ী থাকবো না।</li>
+                            <li>সন্দেহজনক বা জালিয়াতিমূলক অর্ডার বাতিল করার অধিকার আমাদের রয়েছে।</li>
+                        </ul>
+                    </article>
+
+                    <!-- Sec 4 -->
+                    <article id="sec-4" class="glass-panel rounded-2xl border border-slate-800 p-6 sm:p-8 scroll-mt-24">
+                        <div class="flex items-center gap-3 mb-3">
+                            <span class="w-9 h-9 rounded-xl bg-gold-500/10 border border-gold-500/30 flex items-center justify-center text-gold-400 text-sm section-num shrink-0">০৪</span>
+                            <h2 class="text-lg sm:text-xl font-black text-white">পণ্যের মূল্য ও স্টক</h2>
+                        </div>
+                        <p>পণ্যের মূল্য ও স্টক সংক্রান্ত শর্তাবলী:</p>
+                        <ul class="list-disc pl-5 space-y-2 mt-3">
+                            <li>সব মূল্য <strong>বাংলাদেশি টাকায় (৳)</strong> উল্লেখ করা।</li>
+                            <li>মূল্য যেকোনো সময় <strong>পরিবর্তন হতে পারে</strong> পূর্ব নোটিশ ছাড়াই।</li>
+                            <li>ওয়েবসাইটে ভুল মূল্য বা টাইপো থাকলে আমরা তা সংশোধন করার অধিকার রাখি।</li>
+                            <li>পণ্য স্টকে না থাকলে অর্ডার বাতিল বা বিকল্প প্রস্তাব করা হতে পারে।</li>
+                            <li>অফার ও ডিসকাউন্ট <strong>সীমিত সময়ের জন্য</strong> এবং শর্ত সাপেক্ষে।</li>
+                        </ul>
+                    </article>
+
+                    <!-- Sec 5 -->
+                    <article id="sec-5" class="glass-panel rounded-2xl border border-slate-800 p-6 sm:p-8 scroll-mt-24">
+                        <div class="flex items-center gap-3 mb-3">
+                            <span class="w-9 h-9 rounded-xl bg-emerald-950 border border-emerald-500/30 flex items-center justify-center text-emerald-400 text-sm section-num shrink-0">০৫</span>
+                            <h2 class="text-lg sm:text-xl font-black text-white">ডেলিভারি শর্তাবলী</h2>
+                        </div>
+                        <p>ডেলিভারি সংক্রান্ত শর্তাবলী:</p>
+                        <ul class="list-disc pl-5 space-y-2 mt-3">
+                            <li>ঢাকার ভেতরে <strong>২৪ ঘণ্টা</strong>, বাইরে <strong>২৪-৪৮ ঘণ্টা</strong> এবং দুর্গম এলাকায় <strong>৪৮-৭২ ঘণ্টা</strong> ডেলিভারি।</li>
+                            <li>প্রাকৃতিক দুর্যোগ, হরতাল বা অনিবার্য কারণে ডেলিভারি <strong>বিলম্বিত</strong> হতে পারে।</li>
+                            <li>ভুল ঠিকানার কারণে ডেলিভারি ব্যর্থ হলে <strong>পুনরায় পাঠাতে অতিরিক্ত চার্জ</strong> প্রযোজ্য।</li>
+                            <li>ডেলিভারির সময় পণ্য যাচাই করে নেওয়ার অনুরোধ রইল।</li>
+                            <li>বিস্তারিত জানতে আমাদের <strong>শিপিং নির্দেশিকা</strong> পেজ দেখুন।</li>
+                        </ul>
+                    </article>
+
+                    <!-- Sec 6 -->
+                    <article id="sec-6" class="glass-panel rounded-2xl border border-slate-800 p-6 sm:p-8 scroll-mt-24">
+                        <div class="flex items-center gap-3 mb-3">
+                            <span class="w-9 h-9 rounded-xl bg-gold-500/10 border border-gold-500/30 flex items-center justify-center text-gold-400 text-sm section-num shrink-0">০৬</span>
+                            <h2 class="text-lg sm:text-xl font-black text-white">রিটার্ন, রিফান্ড ও ওয়ারেন্টি</h2>
+                        </div>
+                        <p>রিটার্ন, রিফান্ড ও ওয়ারেন্টি সংক্রান্ত শর্তাবলী:</p>
+                        <ul class="list-disc pl-5 space-y-2 mt-3">
+                            <li>পণ্য পাওয়ার <strong>৭ দিনের মধ্যে</strong> রিটার্ন করা যাবে।</li>
+                            <li>রিটার্নের জন্য পণ্য অব্যবহৃত, অক্ষত এবং সম্পূর্ণ প্যাকেজিংসহ থাকতে হবে।</li>
+                            <li>আমাদের ত্রুটির কারণে রিটার্ন হলে ডেলিভারি চার্জ <strong>আমরা বহন করবো</strong>।</li>
+                            <li>ওয়ারেন্টি পিরিয়ড ব্র্যান্ড ও পণ্য অনুযায়ী ভিন্ন।</li>
+                            <li>বিস্তারিত জানতে আমাদের <strong>রিফান্ড ও রিটার্ন পলিসি</strong> পেজ দেখুন।</li>
+                        </ul>
+                    </article>
+
+                    <!-- Sec 7 -->
+                    <article id="sec-7" class="glass-panel rounded-2xl border border-slate-800 p-6 sm:p-8 scroll-mt-24">
+                        <div class="flex items-center gap-3 mb-3">
+                            <span class="w-9 h-9 rounded-xl bg-emerald-950 border border-emerald-500/30 flex items-center justify-center text-emerald-400 text-sm section-num shrink-0">০৭</span>
+                            <h2 class="text-lg sm:text-xl font-black text-white">বৌদ্ধিক সম্পত্তি অধিকার</h2>
+                        </div>
+                        <p>এই ওয়েবসাইটের সমস্ত বিষয়বস্তু — লেখা, ছবি, লোগো, ডিজাইন, গ্রাফিক্স, ভিডিও ও কোড — AURORA.BD বা সংশ্লিষ্ট ব্র্যান্ডের মালিকানাধীন।</p>
+                        <ul class="list-disc pl-5 space-y-2 mt-3">
+                            <li><strong>অনুমতি ছাড়া</strong> যেকোনো বিষয়বস্তু কপি, পুনঃপ্রকাশ বা বাণিজ্যিক ব্যবহার নিষিদ্ধ।</li>
+                            <li>AURORA-এর লোগো বা ট্রেডমার্ক <strong>অননুমোদিতভাবে</strong> ব্যবহার করা যাবে না।</li>
+                            <li>ব্যক্তিগত ব্যবহারের জন্য পেজ শেয়ার করা যাবে।</li>
+                        </ul>
+                    </article>
+
+                    <!-- Sec 8 -->
+                    <article id="sec-8" class="glass-panel rounded-2xl border border-slate-800 p-6 sm:p-8 scroll-mt-24">
+                        <div class="flex items-center gap-3 mb-3">
+                            <span class="w-9 h-9 rounded-xl bg-gold-500/10 border border-gold-500/30 flex items-center justify-center text-gold-400 text-sm section-num shrink-0">০৮</span>
+                            <h2 class="text-lg sm:text-xl font-black text-white">ব্যবহারকারীর দায়িত্ব</h2>
+                        </div>
+                        <p>আমাদের সেবা ব্যবহার করার সময় আপনি যা করতে <strong>সম্মত</strong> হচ্ছেন:</p>
+                        <ul class="list-disc pl-5 space-y-2 mt-3">
+                            <li>সঠিক ও সত্য তথ্য প্রদান করা।</li>
+                            <li>অন্য ব্যবহারকারীর অধিকার সম্মান করা।</li>
+                            <li>ওয়েবসাইটের স্বাভাবিক কার্যক্রমে বাধা না দেওয়া।</li>
+                            <li>কোনো বেআইনি কাজে সেবা ব্যবহার না করা।</li>
+                            <li>আমাদের সাপোর্ট টিমের সাথে সৌজন্যপূর্ণ আচরণ করা।</li>
+                        </ul>
+                    </article>
+
+                    <!-- Sec 9 -->
+                    <article id="sec-9" class="glass-panel rounded-2xl border border-slate-800 p-6 sm:p-8 scroll-mt-24">
+                        <div class="flex items-center gap-3 mb-3">
+                            <span class="w-9 h-9 rounded-xl bg-emerald-950 border border-emerald-500/30 flex items-center justify-center text-emerald-400 text-sm section-num shrink-0">০৯</span>
+                            <h2 class="text-lg sm:text-xl font-black text-white">নিষিদ্ধ কার্যকলাপ</h2>
+                        </div>
+                        <p>নিম্নলিখিত কার্যকলাপ সম্পূর্ণ <strong>নিষিদ্ধ</strong>:</p>
+                        <ul class="list-disc pl-5 space-y-2 mt-3">
+                            <li>জালিয়াতি বা প্রতারণামূলক অর্ডার তৈরি করা।</li>
+                            <li>ওয়েবসাইটে হ্যাকিং বা ক্ষতিকর কোড ইনজেক্ট করা।</li>
+                            <li>অন্যের অ্যাকাউন্টে অননুমোদিত প্রবেশ।</li>
+                            <li>স্প্যাম, ভুয়া রিভিউ বা মিথ্যা অভিযোগ।</li>
+                            <li>আমাদের সিস্টেম থেকে স্বয়ংক্রিয়ভাবে ডেটা সংগ্রহ (scraping)।</li>
+                        </ul>
+                        <p class="mt-3">এই নিয়ম ভঙ্গ করলে আমরা যেকোনো সময় অ্যাকাউন্ট বন্ধ বা আইনি ব্যবস্থা নিতে পারি।</p>
+                    </article>
+
+                    <!-- Sec 10 -->
+                    <article id="sec-10" class="glass-panel rounded-2xl border border-slate-800 p-6 sm:p-8 scroll-mt-24">
+                        <div class="flex items-center gap-3 mb-3">
+                            <span class="w-9 h-9 rounded-xl bg-gold-500/10 border border-gold-500/30 flex items-center justify-center text-gold-400 text-sm section-num shrink-0">১০</span>
+                            <h2 class="text-lg sm:text-xl font-black text-white">দায়বদ্ধতার সীমা</h2>
+                        </div>
+                        <p>AURORA.BD যতটা সম্ভব সঠিক তথ্য দেওয়ার চেষ্টা করে, তবে:</p>
+                        <ul class="list-disc pl-5 space-y-2 mt-3">
+                            <li>ওয়েবসাইটের তথ্যে <strong>ভুল বা ত্রুটি</strong> থাকলে আমরা দায়ী থাকবো না।</li>
+                            <li>ইন্টারনেট সমস্যা, সার্ভার ডাউন বা প্রযুক্তিগত সমস্যার কারণে সেবা বন্ধ হলে আমরা দায়ী থাকবো না।</li>
+                            <li>তৃতীয় পক্ষের (কুরিয়ার, পেমেন্ট গেটওয়ে) সমস্যায় আমরা সরাসরি দায়ী নই।</li>
+                            <li>সেবা ব্যবহার থেকে উদ্ভূত কোনো <strong>পরোক্ষ ক্ষতি</strong>র জন্য আমরা দায়ী নই।</li>
+                        </ul>
+                    </article>
+
+                    <!-- Sec 11 -->
+                    <article id="sec-11" class="glass-panel rounded-2xl border border-slate-800 p-6 sm:p-8 scroll-mt-24">
+                        <div class="flex items-center gap-3 mb-3">
+                            <span class="w-9 h-9 rounded-xl bg-emerald-950 border border-emerald-500/30 flex items-center justify-center text-emerald-400 text-sm section-num shrink-0">১১</span>
+                            <h2 class="text-lg sm:text-xl font-black text-white">বিরোধ নিষ্পত্তি</h2>
+                        </div>
+                        <p>কোনো বিরোধ বা অভিযোগ দেখা দিলে নিম্নলিখিত পদ্ধতিতে সমাধান করা হবে:</p>
+                        <ul class="list-disc pl-5 space-y-2 mt-3">
+                            <li>প্রথমে আমাদের কাস্টমার সাপোর্ট টিমের সাথে সরাসরি যোগাযোগ করুন।</li>
+                            <li>আমরা <strong>৭ কর্মদিবসের মধ্যে</strong> সমস্যা সমাধানের চেষ্টা করবো।</li>
+                            <li>সমাধান না হলে বাংলাদেশের প্রচলিত আইন অনুযায়ী ব্যবস্থা গ্রহণ করা হবে।</li>
+                            <li>এই শর্তাবলী <strong>বাংলাদেশের আইনের</strong> অধীন।</li>
+                        </ul>
+                    </article>
+
+                    <!-- Sec 12 -->
+                    <article id="sec-12" class="glass-panel rounded-2xl border border-slate-800 p-6 sm:p-8 scroll-mt-24">
+                        <div class="flex items-center gap-3 mb-3">
+                            <span class="w-9 h-9 rounded-xl bg-gold-500/10 border border-gold-500/30 flex items-center justify-center text-gold-400 text-sm section-num shrink-0">১২</span>
+                            <h2 class="text-lg sm:text-xl font-black text-white">শর্তাবলীতে পরিবর্তন</h2>
+                        </div>
+                        <p>আমরা যেকোনো সময় এই শর্তাবলী <strong>পরিবর্তন বা আপডেট</strong> করার অধিকার সংরক্ষণ করি। কোনো গুরুত্বপূর্ণ পরিবর্তন হলে:</p>
+                        <ul class="list-disc pl-5 space-y-2 mt-3">
+                            <li>ওয়েবসাইটে নোটিশ দেওয়া হবে।</li>
+                            <li>রেজিস্টার্ড ব্যবহারকারীদের ইমেইলে জানানো হবে।</li>
+                            <li>পরিবর্তনের পরেও ওয়েবসাইট ব্যবহার করা মানে আপনি <strong>নতুন শর্তাবলীতে সম্মত</strong> হচ্ছেন।</li>
+                        </ul>
+                    </article>
+
+                    <!-- Sec 13 -->
+                    <article id="sec-13" class="glass-panel-glow rounded-2xl border border-emerald-500/40 p-6 sm:p-8 scroll-mt-24">
+                        <div class="flex items-center gap-3 mb-3">
+                            <span class="w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 text-sm section-num shrink-0">১৩</span>
+                            <h2 class="text-lg sm:text-xl font-black text-white">যোগাযোগ করুন</h2>
+                        </div>
+                        <p>এই শর্তাবলী সম্পর্কে কোনো প্রশ্ন বা উদ্বেগ থাকলে আমাদের সাথে যোগাযোগ করুন:</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4">
+                            <a href="tel:01800122334" onmouseenter="playSound('hover')" class="flex items-center gap-3 p-3 bg-dark-950 rounded-xl border border-slate-800 hover:border-emerald-500/50 transition">
+                                <i class="fa-solid fa-phone text-emerald-400"></i>
+                                <div class="min-w-0">
+                                    <p class="text-[10px] text-slate-500">হটলাইন</p>
+                                    <p class="text-xs text-white font-bold">০১৮০০-১২২৩৩৪</p>
+                                </div>
+                            </a>
+                            <a href="mailto:legal@aurora.com.bd" onmouseenter="playSound('hover')" class="flex items-center gap-3 p-3 bg-dark-950 rounded-xl border border-slate-800 hover:border-emerald-500/50 transition">
+                                <i class="fa-solid fa-envelope text-gold-400"></i>
+                                <div class="min-w-0">
+                                    <p class="text-[10px] text-slate-500">ইমেইল</p>
+                                    <p class="text-xs text-white font-bold break-all">legal@aurora.com.bd</p>
+                                </div>
+                            </a>
+                            <a href="https://wa.me/8801800122334" target="_blank" rel="noopener noreferrer" onmouseenter="playSound('hover')" class="flex items-center gap-3 p-3 bg-dark-950 rounded-xl border border-slate-800 hover:border-emerald-500/50 transition">
+                                <i class="fa-brands fa-whatsapp text-emerald-400"></i>
+                                <div class="min-w-0">
+                                    <p class="text-[10px] text-slate-500">WhatsApp</p>
+                                    <p class="text-xs text-white font-bold">সাপোর্ট টিম</p>
+                                </div>
+                            </a>
+                            <div class="flex items-center gap-3 p-3 bg-dark-950 rounded-xl border border-slate-800">
+                                <i class="fa-solid fa-location-dot text-gold-400"></i>
+                                <div class="min-w-0">
+                                    <p class="text-[10px] text-slate-500">ঠিকানা</p>
+                                    <p class="text-xs text-white font-bold">বসুন্ধরা সিটি, ঢাকা</p>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+
+                </div>
+            </div>
+        </section>
+
+    </main>
+    <!-- ==================== END MAIN CONTENT ==================== -->
+
+    <!-- SUCCESS MODAL -->
+    <div id="successModal" class="fixed inset-0 z-50 hidden bg-dark-950/90 modal-backdrop flex items-center justify-center p-4">
+        <div class="glass-panel-glow w-full max-w-md rounded-3xl p-8 border border-emerald-500/50 relative shadow-2xl success-pop text-center">
+            <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-emerald-500 via-gold-500 to-emerald-400"></div>
+
+            <div class="w-20 h-20 mx-auto rounded-full bg-emerald-500/20 border-2 border-emerald-500 flex items-center justify-center mb-5 animate-bounce">
+                <i class="fa-solid fa-check text-emerald-400 text-3xl"></i>
+            </div>
+
+            <h2 class="text-2xl font-black text-white mb-2">ধন্যবাদ!</h2>
+            <p class="text-sm text-slate-400 mb-5">আপনি আমাদের শর্তাবলীতে সম্মতি দিয়েছেন। এখন নিরাপদে শপিং চালিয়ে যান।</p>
+
+            <div class="bg-dark-950 border border-emerald-500/30 rounded-xl p-3 mb-5">
+                <p class="text-[10px] text-slate-500 mb-1">সম্মতির সময়</p>
+                <p class="text-sm font-tech font-bold text-emerald-400" id="consentTime">এখনই</p>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-center gap-2">
+                <a href="#" onclick="playSound('click'); return false;" class="inline-flex items-center gap-2 py-2.5 px-5 bg-gradient-to-r from-emerald-500 to-gold-500 text-slate-950 font-black text-xs rounded-xl shadow-lg shadow-emerald-500/20 hover:scale-105 transition">
+                    <i class="fa-solid fa-shopping-bag"></i> শপিং করুন
+                </a>
+                <button onclick="closeSuccessModal()" onmouseenter="playSound('hover')" class="inline-flex items-center gap-2 py-2.5 px-5 bg-dark-950 border border-emerald-500/40 text-emerald-400 font-bold text-xs rounded-xl hover:bg-emerald-500/10 transition">
+                    <i class="fa-solid fa-xmark"></i> বন্ধ করুন
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST -->
+    <div id="toastContainer" class="fixed bottom-6 right-6 z-[60] space-y-2 pointer-events-none"></div>
+
+    <script>
+        // 1. Cursor particle trail
+        const canvas = document.getElementById('cursorCanvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+        window.addEventListener('resize', resizeCanvas); resizeCanvas();
+        window.addEventListener('mousemove', (e) => {
+            for (let i = 0; i < 2; i++) {
+                particles.push({ x: e.clientX, y: e.clientY, size: Math.random() * 4 + 1, color: Math.random() > 0.5 ? '#10b981' : '#f59e0b', alpha: 1, vx: (Math.random() - 0.5) * 1.5, vy: (Math.random() - 0.5) * 1.5 });
+            }
+        });
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach((p, index) => {
+                p.x += p.vx; p.y += p.vy; p.alpha -= 0.025;
+                ctx.save(); ctx.globalAlpha = p.alpha; ctx.fillStyle = p.color;
+                ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+                if (p.alpha <= 0) particles.splice(index, 1);
+            });
+            requestAnimationFrame(animateParticles);
+        }
+        animateParticles();
+
+        // 2. Tilt + Magnetic
+        function initTiltCards() {
+            document.querySelectorAll('.tilt-card').forEach(card => {
+                if (card.dataset.tiltInit === '1') return;
+                card.dataset.tiltInit = '1';
+                card.addEventListener('mousemove', (e) => {
+                    const rect = card.getBoundingClientRect();
+                    const x = e.clientX - rect.left, y = e.clientY - rect.top;
+                    const cx = rect.width / 2, cy = rect.height / 2;
+                    card.style.transform = `perspective(1000px) rotateX(${((y - cy) / cy) * -10}deg) rotateY(${((x - cx) / cx) * 10}deg) scale3d(1.02, 1.02, 1.02)`;
+                    const flare = card.querySelector('.flare-overlay');
+                    if (flare) { flare.style.setProperty('--x', `${(x / rect.width) * 100}%`); flare.style.setProperty('--y', `${(y / rect.height) * 100}%`); }
+                });
+                card.addEventListener('mouseleave', () => { card.style.transform = `perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)`; });
+            });
+        }
+        function initMagneticButtons() {
+            document.querySelectorAll('.magnetic-btn').forEach(btn => {
+                if (btn.dataset.magInit === '1') return;
+                btn.dataset.magInit = '1';
+                btn.addEventListener('mousemove', (e) => {
+                    const rect = btn.getBoundingClientRect();
+                    btn.style.transform = `translate(${(e.clientX - rect.left - rect.width / 2) * 0.25}px, ${(e.clientY - rect.top - rect.height / 2) * 0.25}px)`;
+                });
+                btn.addEventListener('mouseleave', () => { btn.style.transform = `translate(0px, 0px)`; });
+            });
+        }
+
+        // 3. Click ripple
+        window.addEventListener('click', (e) => {
+            playSound('pop');
+            const ripple = document.createElement('div');
+            ripple.className = 'click-ripple';
+            ripple.style.left = `${e.clientX - 20}px`; ripple.style.top = `${e.clientY - 20}px`;
+            ripple.style.width = '40px'; ripple.style.height = '40px';
+            document.body.appendChild(ripple);
+            setTimeout(() => ripple.remove(), 600);
+        });
+
+        // 4. Reading progress
+        window.addEventListener('scroll', () => {
+            const s = window.scrollY, d = document.documentElement.scrollHeight - window.innerHeight;
+            document.getElementById('readingProgress').style.width = `${d > 0 ? (s / d) * 100 : 0}%`;
+        });
+
+        // 5. TOC Smooth Scroll
+        document.querySelectorAll('.toc-link').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                playSound('click');
+                const target = document.querySelector(link.getAttribute('href'));
+                if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+        });
+
+        // 6. TOC Active Highlight (IntersectionObserver)
+        const sections = document.querySelectorAll('article[id^="sec-"]');
+        const tocLinks = document.querySelectorAll('.toc-link');
+        const sectionObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const id = entry.target.getAttribute('id');
+                    tocLinks.forEach(link => {
+                        link.classList.toggle('active', link.getAttribute('href') === `#${id}`);
+                    });
+                }
+            });
+        }, { rootMargin: '-20% 0px -70% 0px', threshold: 0 });
+        sections.forEach(s => sectionObserver.observe(s));
+
+        // 7. Search in Terms
+        function searchTerms() {
+            const query = document.getElementById('termsSearch').value.trim().toLowerCase();
+            document.getElementById('termsClearBtn').classList.toggle('hidden', !query);
+
+            // Remove old highlights
+            document.querySelectorAll('.search-highlight').forEach(el => {
+                el.outerHTML = el.innerHTML;
+            });
+
+            if (!query) {
+                sections.forEach(s => s.style.display = '');
+                return;
+            }
+
+            let matchCount = 0;
+            sections.forEach(sec => {
+                const text = sec.textContent.toLowerCase();
+                if (text.includes(query)) {
+                    sec.style.display = '';
+                    matchCount++;
+                } else {
+                    sec.style.display = 'none';
+                }
+            });
+
+            if (matchCount === 0) {
+                showToast(`"${query}" এর জন্য কিছু পাওয়া যায়নি`, 'error');
+            } else {
+                showToast(`${matchCount}টি সেকশনে পাওয়া গেছে`, 'success');
+            }
+        }
+
+        function clearTermsSearch() {
+            playSound('click');
+            document.getElementById('termsSearch').value = '';
+            document.getElementById('termsClearBtn').classList.add('hidden');
+            sections.forEach(s => s.style.display = '');
+        }
+
+        // 8. Print
+        function printPage() {
+            playSound('click');
+            showToast('প্রিন্ট ডায়ালগ খুলছে...', 'success');
+            setTimeout(() => window.print(), 400);
+        }
+
+        // 9. Accept Terms
+        function toggleAccept() {
+            const checked = document.getElementById('agreeTerms').checked;
+            const btn = document.getElementById('acceptBtn');
+            btn.disabled = !checked;
+            if (checked) playSound('click');
+        }
+
+        function acceptTerms() {
+            playSound('win');
+            if (typeof confetti === 'function') {
+                confetti({ particleCount: 150, spread: 90, origin: { y: 0.6 }, colors: ['#10b981', '#f59e0b', '#34d399'] });
+                setTimeout(() => confetti({ particleCount: 80, spread: 60, origin: { x: 0.2, y: 0.5 } }), 300);
+                setTimeout(() => confetti({ particleCount: 80, spread: 60, origin: { x: 0.8, y: 0.5 } }), 500);
+            }
+
+            const now = new Date();
+            const timeStr = now.toLocaleString('bn-BD', { hour: '2-digit', minute: '2-digit', day: 'numeric', month: 'long', year: 'numeric' });
+            document.getElementById('consentTime').textContent = timeStr;
+
+            document.getElementById('successModal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeSuccessModal() {
+            playSound('click');
+            document.getElementById('successModal').classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+
+        // 10. Toast
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            const colors = {
+                success: { bg: 'bg-emerald-500/20', border: 'border-emerald-500/50', text: 'text-emerald-300', icon: 'fa-circle-check' },
+                error: { bg: 'bg-rose-500/20', border: 'border-rose-500/50', text: 'text-rose-300', icon: 'fa-circle-exclamation' }
+            };
+            const c = colors[type] || colors.success;
+            toast.className = `toast pointer-events-auto glass-panel-glow rounded-xl border ${c.border} ${c.bg} px-4 py-3 flex items-center gap-2.5 shadow-2xl min-w-[220px]`;
+            toast.innerHTML = `<i class="fa-solid ${c.icon} ${c.text} text-sm"></i><span class="text-xs font-bold text-white">${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.classList.add('toast-out');
+                setTimeout(() => toast.remove(), 350);
+            }, 3000);
+        }
+
+        // Modal backdrop close
+        document.getElementById('successModal').addEventListener('click', (e) => {
+            if (e.target.id === 'successModal') closeSuccessModal();
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeSuccessModal();
+        });
+
+        // Initialize
+        window.addEventListener('DOMContentLoaded', () => {
+            initTiltCards();
+            initMagneticButtons();
+        });
+    </script>
+</body>
+</html>

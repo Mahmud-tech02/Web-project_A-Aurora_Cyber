@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="bn" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>404 — পেজটি পাওয়া যায়নি | AURORA CYBER</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&family=Orbitron:wght@600;700;800;900&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        emerald: { 950: '#022c22', 900: '#064e3b', 800: '#065f46', 500: '#10b981', 400: '#34d399' },
+                        gold: { 400: '#fbbf24', 500: '#f59e0b', 600: '#d97706' },
+                        dark: { 950: '#050a0f', 900: '#0f172a', 800: '#1e293b', 700: '#334155' }
+                    },
+                    fontFamily: { sans: ['Hind Siliguri', 'sans-serif'], tech: ['Orbitron', 'sans-serif'] },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'float': 'float 4s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        float: { '0%, 100%': { transform: 'translateY(0px)' }, '50%': { transform: 'translateY(-12px)' } }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        html, body { background-color: #050a0f; color: #f8fafc; }
+        body { font-family: 'Hind Siliguri', sans-serif; overflow-x: hidden; background-color: #050a0f; }
+
+        .glass-panel { background: rgba(15, 23, 42, 0.92); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(255, 255, 255, 0.08); }
+        .glass-panel-glow { background: rgba(15, 23, 42, 0.96); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(16, 185, 129, 0.3); box-shadow: 0 0 30px rgba(16, 185, 129, 0.15); }
+        .text-gradient-gold { background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 50%, #10b981 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+        .tilt-card { transform-style: preserve-3d; perspective: 1000px; transition: transform 0.15s ease-out, box-shadow 0.15s ease-out; will-change: transform; }
+        .tilt-content { transform: translateZ(30px); }
+        .flare-overlay { pointer-events: none; background: radial-gradient(circle at var(--x, 50%) var(--y, 50%), rgba(255, 255, 255, 0.12) 0%, transparent 60%); }
+
+        .click-ripple { position: absolute; border-radius: 50%; background: rgba(16, 185, 129, 0.4); transform: scale(0); animation: ripple-animation 0.6s linear; pointer-events: none; }
+        @keyframes ripple-animation { to { transform: scale(4); opacity: 0; } }
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #050a0f; }
+        ::-webkit-scrollbar-thumb { background: #10b981; border-radius: 3px; }
+
+        #cursorCanvas { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 9999; }
+
+        /* ===== 404 GLITCH TEXT ===== */
+        .glitch-404 {
+            position: relative;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 900;
+            color: #f8fafc;
+            letter-spacing: -0.02em;
+            text-shadow: 0 0 30px rgba(16, 185, 129, 0.5);
+            animation: glitchFloat 3s ease-in-out infinite;
+        }
+        @keyframes glitchFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+
+        .glitch-404::before,
+        .glitch-404::after {
+            content: attr(data-text);
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: transparent;
+        }
+
+        .glitch-404::before {
+            color: #10b981;
+            animation: glitchShift 3s infinite linear alternate-reverse;
+            clip-path: polygon(0 0, 100% 0, 100% 35%, 0 35%);
+            z-index: -1;
+        }
+
+        .glitch-404::after {
+            color: #f59e0b;
+            animation: glitchShift2 2s infinite linear alternate-reverse;
+            clip-path: polygon(0 65%, 100% 65%, 100% 100%, 0 100%);
+            z-index: -1;
+        }
+
+        @keyframes glitchShift {
+            0% { transform: translate(0, 0); }
+            20% { transform: translate(-3px, 2px); }
+            40% { transform: translate(3px, -2px); }
+            60% { transform: translate(-2px, 1px); }
+            80% { transform: translate(2px, -1px); }
+            100% { transform: translate(0, 0); }
+        }
+        @keyframes glitchShift2 {
+            0% { transform: translate(0, 0); }
+            25% { transform: translate(3px, -2px); }
+            50% { transform: translate(-3px, 2px); }
+            75% { transform: translate(2px, -1px); }
+            100% { transform: translate(0, 0); }
+        }
+
+        /* Scan line overlay */
+        .scan-line {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(transparent 50%, rgba(16, 185, 129, 0.03) 50%);
+            background-size: 100% 4px;
+            pointer-events: none;
+            border-radius: 1.5rem;
+            animation: scanMove 8s linear infinite;
+        }
+        @keyframes scanMove {
+            0% { background-position: 0 0; }
+            100% { background-position: 0 100px; }
+        }
+
+        /* Icon floating */
+        .lost-icon {
+            animation: lostFloat 3s ease-in-out infinite;
+        }
+        @keyframes lostFloat {
+            0%, 100% { transform: translateY(0) rotate(-5deg); }
+            50% { transform: translateY(-15px) rotate(5deg); }
+        }
+
+        /* Pulse rings around icon */
+        .pulse-ring {
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            border: 2px solid #10b981;
+            opacity: 0;
+            animation: pulseRing 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        .pulse-ring:nth-child(2) { animation-delay: 1s; }
+        .pulse-ring:nth-child(3) { animation-delay: 2s; }
+        @keyframes pulseRing {
+            0% { transform: scale(0.8); opacity: 0.8; }
+            100% { transform: scale(2.2); opacity: 0; }
+        }
+
+        /* Quick link card */
+        .quick-link-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+        }
+        .quick-link-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(16, 185, 129, 0.6);
+            box-shadow: 0 15px 30px rgba(16, 185, 129, 0.15);
+        }
+        .quick-link-card:hover .quick-icon {
+            transform: scale(1.15) rotate(-5deg);
+        }
+        .quick-icon { transition: transform 0.3s ease; }
+
+        /* Search input */
+        .search-input {
+            transition: all 0.3s ease;
+        }
+        .search-input:focus {
+            border-color: #10b981;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15), 0 0 25px rgba(16, 185, 129, 0.1);
+        }
+
+        /* Toast */
+        .toast { animation: toastIn 0.35s cubic-bezier(0.4, 0, 0.2, 1); }
+        @keyframes toastIn { from { opacity: 0; transform: translateX(100px); } to { opacity: 1; transform: translateX(0); } }
+        .toast-out { animation: toastOut 0.35s ease forwards; }
+        @keyframes toastOut { to { opacity: 0; transform: translateX(100px); } }
+
+        /* Countdown for redirect */
+        .countdown-num {
+            font-variant-numeric: tabular-nums;
+            animation: countPulse 1s ease-in-out infinite;
+        }
+        @keyframes countPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        /* Marquee floating particles */
+        .float-particle {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            border-radius: 50%;
+            background: #10b981;
+            animation: particleFloat 8s linear infinite;
+            pointer-events: none;
+        }
+        @keyframes particleFloat {
+            0% { transform: translateY(0) translateX(0); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(-200px) translateX(50px); opacity: 0; }
+        }
+
+        /* Broken link dashed animation */
+        .broken-link {
+            background: linear-gradient(90deg, #10b981 50%, transparent 50%);
+            background-size: 8px 2px;
+            background-repeat: repeat-x;
+            background-position: 0 100%;
+            animation: dashMove 1s linear infinite;
+        }
+        @keyframes dashMove {
+            to { background-position: 8px 100%; }
+        }
+
+        /* Success pop */
+        .success-pop { animation: successPop 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        @keyframes successPop { from { opacity: 0; transform: scale(0.8); } to { opacity: 1; transform: scale(1); } }
+    </style>
+</head>
+<body class="selection:bg-emerald-500 selection:text-slate-950 relative">
+
+    <canvas id="cursorCanvas"></canvas>
+
+    <script>
+        let soundOn = true;
+        let audioCtx = null;
+        try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { audioCtx = null; }
+
+        function playSound(type) {
+            if (!soundOn || !audioCtx) return;
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain); gain.connect(audioCtx.destination);
+
+            if (type === 'hover') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(320, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(640, audioCtx.currentTime + 0.04);
+                gain.gain.setValueAtTime(0.015, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.04);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.04);
+            } else if (type === 'click') {
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(650, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(220, audioCtx.currentTime + 0.06);
+                gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.06);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.06);
+            } else if (type === 'win') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(440, audioCtx.currentTime);
+                osc.frequency.setValueAtTime(660, audioCtx.currentTime + 0.1);
+                osc.frequency.setValueAtTime(880, audioCtx.currentTime + 0.2);
+                gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.4);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.4);
+            } else if (type === 'pop') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(800, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(1200, audioCtx.currentTime + 0.05);
+                gain.gain.setValueAtTime(0.03, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.05);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.05);
+            } else if (type === 'error') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(200, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(100, audioCtx.currentTime + 0.15);
+                gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.15);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.15);
+            }
+        }
+    </script>
+
+    <!-- Ambient Glow Orbs -->
+    <div class="fixed top-[-100px] left-[-100px] w-[500px] h-[500px] bg-emerald-600/10 rounded-full blur-[150px] pointer-events-none z-0"></div>
+    <div class="fixed top-1/2 right-[-100px] w-[550px] h-[550px] bg-gold-500/10 rounded-full blur-[170px] pointer-events-none z-0"></div>
+    <div class="fixed bottom-[-100px] left-1/3 w-[450px] h-[450px] bg-emerald-600/10 rounded-full blur-[140px] pointer-events-none z-0"></div>
+
+    <!-- Floating particles -->
+    <div id="particlesContainer" class="fixed inset-0 pointer-events-none z-0 overflow-hidden"></div>
+
+    <!-- ==================== MAIN CONTENT: 404 PAGE ==================== -->
+    <main class="relative z-10 min-h-screen flex items-center justify-center px-4 sm:px-6 lg:px-8 py-12">
+
+        <div class="max-w-4xl w-full">
+
+            <!-- Main 404 Card -->
+            <div class="glass-panel-glow rounded-3xl border border-emerald-500/40 p-6 sm:p-10 lg:p-14 relative overflow-hidden text-center">
+                <!-- Scan line -->
+                <div class="scan-line"></div>
+                <!-- Top border gradient -->
+                <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-emerald-500 via-gold-500 to-emerald-400"></div>
+
+                <!-- Lost Icon with pulse rings -->
+                <div class="relative w-32 h-32 sm:w-40 sm:h-40 mx-auto mb-6 flex items-center justify-center">
+                    <div class="pulse-ring"></div>
+                    <div class="pulse-ring"></div>
+                    <div class="pulse-ring"></div>
+                    <div class="lost-icon w-24 h-24 sm:w-32 sm:h-32 rounded-full bg-gradient-to-tr from-emerald-500 via-gold-500 to-emerald-400 p-1 relative z-10">
+                        <div class="w-full h-full bg-dark-950 rounded-full flex items-center justify-center text-emerald-400 text-4xl sm:text-5xl">
+                            <i class="fa-solid fa-compass"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 404 Glitch -->
+                <h1 class="glitch-404 text-7xl sm:text-9xl lg:text-[10rem] leading-none mb-4" data-text="404">404</h1>
+
+                <!-- Title -->
+                <h2 class="text-2xl sm:text-4xl lg:text-5xl font-black text-white mb-3">
+                    পেজটি <span class="text-gradient-gold">পাওয়া যায়নি!</span>
+                </h2>
+
+                <!-- Description -->
+                <p class="text-slate-400 text-sm sm:text-base leading-relaxed max-w-xl mx-auto mb-6">
+                    আপনি যে পেজটি খুঁজছেন সেটি হয়তো সরিয়ে ফেলা হয়েছে, নাম পরিবর্তন করা হয়েছে, অথবা কখনোই ছিল না। চিন্তা করবেন না — নিচের অপশনগুলো থেকে চালিয়ে যান।
+                </p>
+
+                <!-- Broken URL hint -->
+                <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-dark-950 border border-slate-800 mb-8 max-w-full">
+                    <i class="fa-solid fa-link-slash text-rose-400 text-xs shrink-0"></i>
+                    <span class="text-[11px] text-slate-400 truncate" id="brokenUrl">aurora.com.bd/<span class="broken-link text-slate-300">unknown-page</span></span>
+                </div>
+
+                <!-- Action buttons -->
+                <div class="flex flex-wrap items-center justify-center gap-3 mb-8">
+                    <a href="#" onclick="goHome(event)" onmouseenter="playSound('hover')" class="magnetic-btn inline-flex items-center gap-2 py-3.5 px-6 bg-gradient-to-r from-emerald-500 via-teal-500 to-gold-500 text-slate-950 font-black text-sm rounded-2xl shadow-xl shadow-emerald-500/20 hover:scale-[1.02] transition">
+                        <i class="fa-solid fa-house"></i> হোমে ফিরুন
+                    </a>
+                    <button onclick="goBack()" onmouseenter="playSound('hover')" class="inline-flex items-center gap-2 py-3.5 px-6 bg-dark-950 border border-slate-700 text-slate-200 font-bold text-sm rounded-2xl hover:border-emerald-500/50 transition">
+                        <i class="fa-solid fa-arrow-left"></i> পিছনে যান
+                    </button>
+                    <a href="tel:01800122334" onmouseenter="playSound('hover')" class="inline-flex items-center gap-2 py-3.5 px-6 bg-dark-950 border border-gold-500/40 text-gold-400 font-bold text-sm rounded-2xl hover:bg-gold-500/10 transition">
+                        <i class="fa-solid fa-headset"></i> সাপোর্ট
+                    </a>
+                </div>
+
+                <!-- Auto redirect countdown -->
+                <div class="inline-flex items-center gap-2 text-[11px] text-slate-500">
+                    <i class="fa-solid fa-clock text-emerald-400"></i>
+                    <span>হোম পেজে রিডাইরেক্ট হবে <span id="countdownNum" class="countdown-num text-emerald-400 font-tech font-bold">১০</span> সেকেন্ডে</span>
+                </div>
+            </div>
+
+            <!-- Search Bar -->
+            <div class="mt-6 glass-panel rounded-2xl border border-slate-800 p-4">
+                <p class="text-xs font-bold text-slate-300 mb-2"><i class="fa-solid fa-magnifying-glass text-emerald-400 mr-1.5"></i> কি খুঁজছিলেন? সার্চ করুন:</p>
+                <form onsubmit="handleSearch(event)" class="flex flex-col sm:flex-row gap-2">
+                    <div class="relative flex-1">
+                        <i class="fa-solid fa-search absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 text-xs"></i>
+                        <input type="text" id="searchInput" placeholder="প্রোডাক্ট, ব্র্যান্ড বা পেজ..." class="search-input w-full pl-10 pr-4 py-3 bg-dark-950 border border-slate-800 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none">
+                    </div>
+                    <button type="submit" onmouseenter="playSound('hover')" class="magnetic-btn px-6 py-3 bg-emerald-500 text-slate-950 font-black text-xs rounded-xl">
+                        খুঁজুন
+                    </button>
+                </form>
+
+                <!-- Popular searches -->
+                <div class="flex flex-wrap items-center gap-1.5 mt-3 pt-3 border-t border-slate-800">
+                    <span class="text-[10px] text-slate-500 font-bold mr-1">জনপ্রিয়:</span>
+                    <button onclick="quickSearch('স্মার্টওয়াচ')" onmouseenter="playSound('hover')" class="px-2.5 py-1 rounded-full bg-dark-950 border border-slate-800 text-[10px] text-slate-400 hover:text-emerald-400 hover:border-emerald-500/50 transition">স্মার্টওয়াচ</button>
+                    <button onclick="quickSearch('ইয়ারবাডস')" onmouseenter="playSound('hover')" class="px-2.5 py-1 rounded-full bg-dark-950 border border-slate-800 text-[10px] text-slate-400 hover:text-emerald-400 hover:border-emerald-500/50 transition">ইয়ারবাডস</button>
+                    <button onclick="quickSearch('গেমিং')" onmouseenter="playSound('hover')" class="px-2.5 py-1 rounded-full bg-dark-950 border border-slate-800 text-[10px] text-slate-400 hover:text-emerald-400 hover:border-emerald-500/50 transition">গেমিং</button>
+                    <button onclick="quickSearch('ট্র্যাকিং')" onmouseenter="playSound('hover')" class="px-2.5 py-1 rounded-full bg-dark-950 border border-slate-800 text-[10px] text-slate-400 hover:text-emerald-400 hover:border-emerald-500/50 transition">ট্র্যাকিং</button>
+                    <button onclick="quickSearch('অফার')" onmouseenter="playSound('hover')" class="px-2.5 py-1 rounded-full bg-dark-950 border border-slate-800 text-[10px] text-slate-400 hover:text-emerald-400 hover:border-emerald-500/50 transition">অফার</button>
+                </div>
+            </div>
+
+            <!-- Quick Links Grid -->
+            <div class="mt-6">
+                <div class="text-center mb-4">
+                    <span class="text-[10px] font-tech font-bold text-gold-400 uppercase tracking-widest">// জনপ্রিয় পেজ</span>
+                    <h3 class="text-lg sm:text-xl font-black text-white mt-1">এখান থেকে চালিয়ে যান</h3>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <a href="#" onclick="playSound('click'); return false;" class="quick-link-card glass-panel rounded-2xl border border-slate-800 p-4 text-center">
+                        <div class="quick-icon w-12 h-12 mx-auto rounded-xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 text-lg mb-2">
+                            <i class="fa-solid fa-shopping-bag"></i>
+                        </div>
+                        <p class="text-xs font-bold text-white">শপ</p>
+                        <p class="text-[9px] text-slate-500 mt-0.5">সব প্রোডাক্ট</p>
+                    </a>
+                    <a href="#" onclick="playSound('click'); return false;" class="quick-link-card glass-panel rounded-2xl border border-slate-800 p-4 text-center">
+                        <div class="quick-icon w-12 h-12 mx-auto rounded-xl bg-gold-500/20 border border-gold-500/40 flex items-center justify-center text-gold-400 text-lg mb-2">
+                            <i class="fa-solid fa-truck-fast"></i>
+                        </div>
+                        <p class="text-xs font-bold text-white">ট্র্যাকিং</p>
+                        <p class="text-[9px] text-slate-500 mt-0.5">অর্ডার ট্র্যাক</p>
+                    </a>
+                    <a href="#" onclick="playSound('click'); return false;" class="quick-link-card glass-panel rounded-2xl border border-slate-800 p-4 text-center">
+                        <div class="quick-icon w-12 h-12 mx-auto rounded-xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 text-lg mb-2">
+                            <i class="fa-solid fa-heart"></i>
+                        </div>
+                        <p class="text-xs font-bold text-white">উইশলিস্ট</p>
+                        <p class="text-[9px] text-slate-500 mt-0.5">সেভ করা</p>
+                    </a>
+                    <a href="#" onclick="playSound('click'); return false;" class="quick-link-card glass-panel rounded-2xl border border-slate-800 p-4 text-center">
+                        <div class="quick-icon w-12 h-12 mx-auto rounded-xl bg-gold-500/20 border border-gold-500/40 flex items-center justify-center text-gold-400 text-lg mb-2">
+                            <i class="fa-solid fa-headset"></i>
+                        </div>
+                        <p class="text-xs font-bold text-white">সাপোর্ট</p>
+                        <p class="text-[9px] text-slate-500 mt-0.5">সাহায্য নিন</p>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Help card -->
+            <div class="mt-6 glass-panel rounded-2xl border border-emerald-500/30 p-5 flex items-center gap-4">
+                <div class="w-12 h-12 rounded-2xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 text-xl shrink-0 animate-float">
+                    <i class="fa-solid fa-circle-question"></i>
+                </div>
+                <div class="flex-1 min-w-0">
+                    <p class="text-xs font-bold text-white">আপনি বারবার এই পেজে আসছেন?</p>
+                    <p class="text-[10px] text-slate-400 leading-relaxed mt-0.5">লিঙ্কটি ভুল বা পুরনো হতে পারে। আমাদের সাপোর্ট টিমকে জানান — আমরা সাহায্য করবো।</p>
+                </div>
+                <a href="https://wa.me/8801800122334" target="_blank" rel="noopener noreferrer" onmouseenter="playSound('hover')" class="shrink-0 px-4 py-2.5 bg-emerald-500 text-slate-950 font-black text-[10px] rounded-lg flex items-center gap-1.5">
+                    <i class="fa-brands fa-whatsapp"></i> যোগাযোগ
+                </a>
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- TOAST -->
+    <div id="toastContainer" class="fixed bottom-6 right-6 z-[60] space-y-2 pointer-events-none"></div>
+
+    <script>
+        // 1. Cursor particle trail
+        const canvas = document.getElementById('cursorCanvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+        window.addEventListener('resize', resizeCanvas); resizeCanvas();
+        window.addEventListener('mousemove', (e) => {
+            for (let i = 0; i < 2; i++) {
+                particles.push({ x: e.clientX, y: e.clientY, size: Math.random() * 4 + 1, color: Math.random() > 0.5 ? '#10b981' : '#f59e0b', alpha: 1, vx: (Math.random() - 0.5) * 1.5, vy: (Math.random() - 0.5) * 1.5 });
+            }
+        });
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach((p, index) => {
+                p.x += p.vx; p.y += p.vy; p.alpha -= 0.025;
+                ctx.save(); ctx.globalAlpha = p.alpha; ctx.fillStyle = p.color;
+                ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+                if (p.alpha <= 0) particles.splice(index, 1);
+            });
+            requestAnimationFrame(animateParticles);
+        }
+        animateParticles();
+
+        // 2. Magnetic buttons
+        function initMagneticButtons() {
+            document.querySelectorAll('.magnetic-btn').forEach(btn => {
+                if (btn.dataset.magInit === '1') return;
+                btn.dataset.magInit = '1';
+                btn.addEventListener('mousemove', (e) => {
+                    const rect = btn.getBoundingClientRect();
+                    btn.style.transform = `translate(${(e.clientX - rect.left - rect.width / 2) * 0.25}px, ${(e.clientY - rect.top - rect.height / 2) * 0.25}px)`;
+                });
+                btn.addEventListener('mouseleave', () => { btn.style.transform = `translate(0px, 0px)`; });
+            });
+        }
+
+        // 3. Click ripple
+        window.addEventListener('click', (e) => {
+            playSound('pop');
+            const ripple = document.createElement('div');
+            ripple.className = 'click-ripple';
+            ripple.style.left = `${e.clientX - 20}px`; ripple.style.top = `${e.clientY - 20}px`;
+            ripple.style.width = '40px'; ripple.style.height = '40px';
+            document.body.appendChild(ripple);
+            setTimeout(() => ripple.remove(), 600);
+        });
+
+        // 4. Update broken URL from actual page URL
+        function updateBrokenUrl() {
+            const path = window.location.pathname.split('/').pop() || 'unknown-page';
+            const el = document.getElementById('brokenUrl');
+            if (el) {
+                el.innerHTML = `${window.location.hostname}/<span class="broken-link text-slate-300">${path}</span>`;
+            }
+        }
+
+        // 5. Floating particles
+        function createParticles() {
+            const container = document.getElementById('particlesContainer');
+            for (let i = 0; i < 20; i++) {
+                const p = document.createElement('div');
+                p.className = 'float-particle';
+                p.style.left = `${Math.random() * 100}%`;
+                p.style.top = `${Math.random() * 100}%`;
+                p.style.animationDelay = `${Math.random() * 8}s`;
+                p.style.animationDuration = `${6 + Math.random() * 6}s`;
+                p.style.background = Math.random() > 0.5 ? '#10b981' : '#f59e0b';
+                container.appendChild(p);
+            }
+        }
+
+        // 6. Auto redirect countdown
+        let redirectCountdown = 10;
+        let redirectTimer = null;
+        function startCountdown() {
+            const bengaliDigits = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
+            function toBn(num) { return num.toString().split('').map(d => bengaliDigits[parseInt(d)] || d).join(''); }
+
+            const countEl = document.getElementById('countdownNum');
+            countEl.textContent = toBn(redirectCountdown);
+
+            redirectTimer = setInterval(() => {
+                redirectCountdown--;
+                countEl.textContent = toBn(redirectCountdown);
+                if (redirectCountdown <= 0) {
+                    clearInterval(redirectTimer);
+                    // In real app: window.location.href = '/';
+                }
+            }, 1000);
+        }
+
+        // Pause countdown on user interaction
+        function pauseCountdown() {
+            if (redirectTimer) {
+                clearInterval(redirectTimer);
+                document.getElementById('countdownNum').closest('div').innerHTML = '<i class="fa-solid fa-pause text-gold-400"></i><span>রিডাইরেক্ট বিরত</span>';
+            }
+        }
+        document.addEventListener('mousemove', () => {
+            // Pause on any mouse move over the page
+            if (!window.countdownPaused) {
+                window.countdownPaused = true;
+                pauseCountdown();
+            }
+        }, { once: true });
+
+        // 7. Navigation functions
+        function goHome(e) {
+            if (e) e.preventDefault();
+            playSound('win');
+            if (typeof confetti === 'function') confetti({ particleCount: 100, spread: 80, origin: { y: 0.6 }, colors: ['#10b981', '#f59e0b'] });
+            showToast('হোম পেজে ফিরে যাচ্ছেন...', 'success');
+            setTimeout(() => {
+                // In real app: window.location.href = '/';
+            }, 600);
+        }
+
+        function goBack() {
+            playSound('click');
+            if (window.history.length > 1) {
+                window.history.back();
+            } else {
+                showToast('পিছনে যাওয়ার কোনো পেজ নেই', 'error');
+            }
+        }
+
+        // 8. Search
+        function handleSearch(e) {
+            e.preventDefault();
+            playSound('click');
+            const query = document.getElementById('searchInput').value.trim();
+            if (!query) {
+                playSound('error');
+                showToast('কিছু লিখুন সার্চ করতে', 'error');
+                return;
+            }
+            showToast(`"${query}" খোঁজা হচ্ছে...`, 'success');
+        }
+
+        function quickSearch(term) {
+            playSound('click');
+            document.getElementById('searchInput').value = term;
+            showToast(`"${term}" খোঁজা হচ্ছে...`, 'success');
+        }
+
+        // 9. Toast
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            const colors = {
+                success: { bg: 'bg-emerald-500/20', border: 'border-emerald-500/50', text: 'text-emerald-300', icon: 'fa-circle-check' },
+                error: { bg: 'bg-rose-500/20', border: 'border-rose-500/50', text: 'text-rose-300', icon: 'fa-circle-exclamation' }
+            };
+            const c = colors[type] || colors.success;
+            toast.className = `toast pointer-events-auto glass-panel-glow rounded-xl border ${c.border} ${c.bg} px-4 py-3 flex items-center gap-2.5 shadow-2xl min-w-[220px]`;
+            toast.innerHTML = `<i class="fa-solid ${c.icon} ${c.text} text-sm"></i><span class="text-xs font-bold text-white">${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.classList.add('toast-out');
+                setTimeout(() => toast.remove(), 350);
+            }, 3000);
+        }
+
+        // Initialize
+        window.addEventListener('DOMContentLoaded', () => {
+            initMagneticButtons();
+            updateBrokenUrl();
+            createParticles();
+            startCountdown();
+        });
+    </script>
+</body>
+</html>

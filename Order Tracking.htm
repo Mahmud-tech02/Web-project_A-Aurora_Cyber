@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="bn" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>অর্ডার ট্র্যাকিং | AURORA CYBER</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&family=Orbitron:wght@600;700;800;900&display=swap" rel="stylesheet">
+
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Canvas Confetti Library -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        emerald: {
+                            950: '#022c22',
+                            900: '#064e3b',
+                            800: '#065f46',
+                            500: '#10b981',
+                            400: '#34d399',
+                        },
+                        gold: {
+                            400: '#fbbf24',
+                            500: '#f59e0b',
+                            600: '#d97706',
+                        },
+                        indigoCustom: {
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                        },
+                        dark: {
+                            950: '#050a0f',
+                            900: '#0f172a',
+                            800: '#1e293b',
+                            700: '#334155',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Hind Siliguri', 'sans-serif'],
+                        tech: ['Orbitron', 'sans-serif']
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'float': 'float 4s ease-in-out infinite',
+                        'glow': 'glow 2s ease-in-out infinite alternate',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-12px)' }
+                        },
+                        glow: {
+                            '0%': { boxShadow: '0 0 15px rgba(16, 185, 129, 0.3)' },
+                            '100%': { boxShadow: '0 0 35px rgba(245, 158, 11, 0.5)' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        html, body {
+            background-color: #050a0f;
+            color: #f8fafc;
+        }
+        body {
+            font-family: 'Hind Siliguri', sans-serif;
+            overflow-x: hidden;
+            background-color: #050a0f;
+        }
+
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.92);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .glass-panel-glow {
+            background: rgba(15, 23, 42, 0.96);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            box-shadow: 0 0 30px rgba(16, 185, 129, 0.15);
+        }
+
+        .text-gradient-gold {
+            background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 50%, #10b981 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .tilt-card {
+            transform-style: preserve-3d;
+            perspective: 1000px;
+            transition: transform 0.15s ease-out, box-shadow 0.15s ease-out;
+        }
+
+        .tilt-content {
+            transform: translateZ(30px);
+        }
+
+        .flare-overlay {
+            pointer-events: none;
+            background: radial-gradient(circle at var(--x, 50%) var(--y, 50%), rgba(255, 255, 255, 0.10) 0%, transparent 60%);
+        }
+
+        .click-ripple {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(16, 185, 129, 0.4);
+            transform: scale(0);
+            animation: ripple-animation 0.6s linear;
+            pointer-events: none;
+        }
+
+        @keyframes ripple-animation {
+            to {
+                transform: scale(4);
+                opacity: 0;
+            }
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #050a0f;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #10b981;
+            border-radius: 3px;
+        }
+
+        #cursorCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 9999;
+        }
+
+        /* Tracking Progress Line */
+        .tracking-line-fill {
+            transition: height 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Order Status Step */
+        .order-step {
+            transition: all 0.35s ease;
+        }
+        .order-step.completed .step-circle {
+            background: linear-gradient(135deg, #10b981, #34d399);
+            color: #050a0f;
+            border-color: #10b981;
+            box-shadow: 0 0 20px rgba(16, 185, 129, 0.5);
+        }
+        .order-step.active .step-circle {
+            background: linear-gradient(135deg, #f59e0b, #fbbf24);
+            color: #050a0f;
+            border-color: #f59e0b;
+            box-shadow: 0 0 20px rgba(245, 158, 11, 0.5);
+            animation: activePulse 2s ease-in-out infinite;
+        }
+        .order-step.pending .step-circle {
+            background: #0f172a;
+            color: #475569;
+            border-color: #334155;
+        }
+        @keyframes activePulse {
+            0%, 100% { box-shadow: 0 0 20px rgba(245, 158, 11, 0.5); }
+            50% { box-shadow: 0 0 35px rgba(245, 158, 11, 0.8); }
+        }
+
+        /* Tracking Truck Movement */
+        .tracking-truck {
+            animation: truckDrive 3s ease-in-out infinite;
+        }
+        @keyframes truckDrive {
+            0%, 100% { transform: translateX(0) scaleX(1); }
+            50% { transform: translateX(8px) scaleX(1); }
+        }
+
+        /* Order Card Entrance */
+        .order-card-enter {
+            animation: cardSlideIn 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        @keyframes cardSlideIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Tracking Input Glow */
+        .track-input:focus {
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15), 0 0 25px rgba(16, 185, 129, 0.1);
+        }
+
+        /* Map Pin Pulse */
+        .map-pulse {
+            animation: mapPulse 2s ease-in-out infinite;
+        }
+        @keyframes mapPulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.15); opacity: 0.85; }
+        }
+
+        /* Courier partner hover */
+        .courier-chip {
+            transition: all 0.3s ease;
+        }
+        .courier-chip:hover {
+            transform: translateY(-2px);
+            border-color: rgba(16, 185, 129, 0.5);
+        }
+
+        /* Tracking Timeline Vertical */
+        .timeline-dot {
+            transition: all 0.35s ease;
+        }
+        .timeline-item.completed .timeline-dot {
+            background: #10b981;
+            box-shadow: 0 0 15px rgba(16, 185, 129, 0.5);
+        }
+        .timeline-item.active .timeline-dot {
+            background: #f59e0b;
+            box-shadow: 0 0 15px rgba(245, 158, 11, 0.6);
+            animation: activePulse 2s ease-in-out infinite;
+        }
+
+        /* Loading Spinner */
+        .spinner {
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Result reveal */
+        .result-reveal {
+            animation: revealUp 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        @keyframes revealUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Copy button feedback */
+        .copy-btn.copied {
+            background: #10b981 !important;
+            color: #050a0f !important;
+        }
+    </style>
+</head>
+<body class="selection:bg-emerald-500 selection:text-slate-950 relative">
+
+    <!-- Interactive Cursor Glow Particle Canvas -->
+    <canvas id="cursorCanvas"></canvas>
+
+    <!-- Web Audio API Synthesizer Script -->
+    <script>
+        let soundOn = true;
+        let audioCtx = null;
+        try {
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        } catch (e) {
+            audioCtx = null;
+        }
+
+        function playSound(type) {
+            if (!soundOn || !audioCtx) return;
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            if (type === 'hover') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(320, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(640, audioCtx.currentTime + 0.04);
+                gain.gain.setValueAtTime(0.015, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.04);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.04);
+            } else if (type === 'click') {
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(650, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(220, audioCtx.currentTime + 0.06);
+                gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.06);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.06);
+            } else if (type === 'win') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(440, audioCtx.currentTime);
+                osc.frequency.setValueAtTime(660, audioCtx.currentTime + 0.1);
+                osc.frequency.setValueAtTime(880, audioCtx.currentTime + 0.2);
+                gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.4);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.4);
+            } else if (type === 'pop') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(800, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(1200, audioCtx.currentTime + 0.05);
+                gain.gain.setValueAtTime(0.03, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.05);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.05);
+            } else if (type === 'error') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(200, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(100, audioCtx.currentTime + 0.15);
+                gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.15);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.15);
+            }
+        }
+    </script>
+
+    <!-- Ambient Glow Background Orbs -->
+    <div class="fixed top-[-100px] left-[-100px] w-[500px] h-[500px] bg-emerald-600/10 rounded-full blur-[150px] pointer-events-none z-0"></div>
+    <div class="fixed top-1/2 right-[-100px] w-[550px] h-[550px] bg-gold-500/10 rounded-full blur-[170px] pointer-events-none z-0"></div>
+
+    <!-- ==================== MAIN CONTENT: ORDER TRACKING ==================== -->
+    <main class="relative z-10">
+
+        <!-- HERO SECTION -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 lg:py-20 relative">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                <div class="lg:col-span-7 space-y-6">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-950 border border-emerald-500/40 text-emerald-400 text-xs font-bold">
+                        <i class="fa-solid fa-satellite-dish text-gold-500"></i>
+                        <span>লাইভ অর্ডার ট্র্যাকিং সিস্টেম</span>
+                    </div>
+
+                    <h1 class="text-3xl sm:text-5xl lg:text-6xl font-black text-white leading-tight">
+                        আপনার অর্ডার <br>
+                        <span class="text-gradient-gold">ট্র্যাক করুন</span>
+                    </h1>
+
+                    <p class="text-slate-300 text-sm sm:text-base leading-relaxed max-w-2xl">
+                        অর্ডার নম্বর বা মোবাইল নম্বর দিয়ে সাথে সাথে জেনে নিন আপনার পণ্য কোথায় আছে। রিয়েল-টাইম আপডেট, লাইভ স্ট্যাটাস এবং ডেলিভারি সময়সূচি — সব এক জায়গায়।
+                    </p>
+
+                    <!-- Tracking Input Form -->
+                    <div class="glass-panel-glow rounded-2xl p-5 border border-emerald-500/40 max-w-xl">
+                        <label class="block text-xs font-bold text-slate-300 mb-2">
+                            <i class="fa-solid fa-magnifying-glass text-emerald-400 mr-1.5"></i> অর্ডার নম্বর বা মোবাইল নম্বর লিখুন
+                        </label>
+                        <div class="flex flex-col sm:flex-row gap-2">
+                            <input type="text" id="trackingInput" placeholder="যেমন: AUR-2026-1234 বা 01712345678" class="track-input flex-1 px-4 py-3.5 bg-dark-950 border border-slate-700 rounded-xl text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 transition">
+                            <button onclick="trackOrder()" onmouseenter="playSound('hover')" class="magnetic-btn px-6 py-3.5 bg-gradient-to-r from-emerald-500 to-gold-500 text-slate-950 font-black text-xs rounded-xl shadow-lg shadow-emerald-500/20 whitespace-nowrap">
+                                <i class="fa-solid fa-radar mr-1.5"></i> ট্র্যাক করুন
+                            </button>
+                        </div>
+                        <div class="flex items-center gap-3 mt-3 text-[10px] text-slate-500">
+                            <span class="flex items-center gap-1"><i class="fa-solid fa-circle-info text-emerald-400"></i> ডেমো নম্বর: <button onclick="fillDemo()" onmouseenter="playSound('hover')" class="text-emerald-400 font-bold hover:underline">AUR-2026-1234</button></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3D Tilt Visual Card -->
+                <div class="lg:col-span-5 relative flex items-center justify-center">
+                    <div class="absolute inset-0 bg-emerald-500/15 rounded-full blur-3xl pointer-events-none"></div>
+                    <div id="trackTiltCard" class="tilt-card glass-panel-glow rounded-3xl p-6 border border-emerald-500/30 w-full relative group cursor-grab active:cursor-grabbing animate-float">
+                        <div class="flare-overlay absolute inset-0 rounded-3xl"></div>
+                        <div class="tilt-content relative">
+                            <div class="w-20 h-20 mx-auto rounded-3xl bg-gradient-to-tr from-emerald-500 via-gold-500 to-emerald-400 p-1 mb-4">
+                                <div class="w-full h-full bg-dark-950 rounded-[20px] flex items-center justify-center text-emerald-400 text-3xl">
+                                    <i class="fa-solid fa-truck-fast tracking-truck"></i>
+                                </div>
+                            </div>
+                            <h3 class="text-center font-black text-lg text-white">লাইভ ট্র্যাকিং</h3>
+                            <p class="text-center text-[10px] font-bold text-emerald-400 tracking-widest uppercase mt-1">সাথে সাথে আপডেট</p>
+                            <div class="mt-5 pt-4 border-t border-slate-800 grid grid-cols-3 gap-2 text-center">
+                                <div>
+                                    <i class="fa-solid fa-satellite-dish text-emerald-400 text-base"></i>
+                                    <p class="text-[9px] text-slate-400 mt-1">রিয়েল-টাইম</p>
+                                </div>
+                                <div>
+                                    <i class="fa-solid fa-location-dot text-gold-400 text-base"></i>
+                                    <p class="text-[9px] text-slate-400 mt-1">লোকেশন</p>
+                                </div>
+                                <div>
+                                    <i class="fa-solid fa-bell text-emerald-400 text-base"></i>
+                                    <p class="text-[9px] text-slate-400 mt-1">নোটিফিকেশন</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TRACKING RESULT AREA (Hidden by default) -->
+        <section id="trackingResult" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-8 hidden">
+
+            <!-- Loading State -->
+            <div id="loadingState" class="glass-panel-glow rounded-3xl border border-emerald-500/40 p-12 text-center">
+                <div class="w-16 h-16 mx-auto rounded-full border-4 border-emerald-500/30 border-t-emerald-500 spinner mb-4"></div>
+                <h3 class="font-black text-white text-lg">অর্ডার খোঁজা হচ্ছে...</h3>
+                <p class="text-xs text-slate-400 mt-1">আমাদের সার্ভার থেকে তথ্য আনা হচ্ছে। অপেক্ষা করুন।</p>
+            </div>
+
+            <!-- Not Found State -->
+            <div id="notFoundState" class="glass-panel-glow rounded-3xl border border-rose-500/40 p-10 text-center hidden">
+                <div class="w-16 h-16 mx-auto rounded-2xl bg-rose-500/20 border border-rose-500/40 flex items-center justify-center text-rose-400 text-2xl mb-4">
+                    <i class="fa-solid fa-circle-exclamation"></i>
+                </div>
+                <h3 class="font-black text-white text-lg">অর্ডার খুঁজে পাওয়া যায়নি!</h3>
+                <p class="text-xs text-slate-400 mt-2 max-w-md mx-auto">আপনার দেওয়া তথ্য দিয়ে কোনো অর্ডার খুঁজে পাওয়া যায়নি। অর্ডার নম্বর সঠিকভাবে লিখুন অথবা আমাদের হটলাইনে যোগাযোগ করুন।</p>
+                <div class="flex flex-wrap items-center justify-center gap-3 mt-5">
+                    <button onclick="resetTracking()" onmouseenter="playSound('hover')" class="px-5 py-2.5 bg-dark-950 border border-slate-700 text-slate-300 font-bold text-xs rounded-xl hover:border-emerald-500/50 transition">
+                        <i class="fa-solid fa-rotate-left mr-1.5"></i> আবার চেষ্টা করুন
+                    </button>
+                    <a href="tel:01800122334" onmouseenter="playSound('hover')" class="px-5 py-2.5 bg-emerald-500 text-slate-950 font-black text-xs rounded-xl">
+                        <i class="fa-solid fa-phone mr-1.5"></i> হটলাইনে কল
+                    </a>
+                </div>
+            </div>
+
+            <!-- Success State -->
+            <div id="successState" class="hidden result-reveal">
+
+                <!-- Order Header Card -->
+                <div class="glass-panel-glow rounded-3xl border border-emerald-500/40 p-5 sm:p-6 mb-6 relative overflow-hidden">
+                    <div class="absolute top-[-50px] right-[-50px] w-48 h-48 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
+                    <div class="relative flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                        <div>
+                            <div class="flex items-center gap-2 mb-1">
+                                <span class="w-2 h-2 rounded-full bg-emerald-500 map-pulse"></span>
+                                <span class="text-[10px] font-bold text-emerald-400 uppercase tracking-widest">লাইভ স্ট্যাটাস</span>
+                            </div>
+                            <h2 class="text-xl sm:text-2xl font-black text-white">
+                                <i class="fa-solid fa-box text-emerald-400 mr-2 text-lg"></i>
+                                <span id="orderIdDisplay">AUR-2026-1234</span>
+                            </h2>
+                            <p class="text-xs text-slate-400 mt-1">
+                                <i class="fa-solid fa-calendar text-gold-400 mr-1"></i>
+                                অর্ডার তারিখ: <span id="orderDateDisplay" class="text-slate-300 font-bold">১৫ জানুয়ারি, ২০২৬</span>
+                            </p>
+                        </div>
+                        <div class="flex flex-col sm:flex-row items-start sm:items-center gap-3">
+                            <div class="text-right">
+                                <span class="text-[10px] text-slate-500 block">সম্ভাব্য ডেলিভারি</span>
+                                <span id="expectedDelivery" class="text-sm font-tech font-black text-gold-400">১৭ জানুয়ারি, ২০২৬</span>
+                            </div>
+                            <button onclick="copyOrderId()" onmouseenter="playSound('hover')" class="copy-btn px-4 py-2.5 bg-dark-950 border border-slate-700 text-slate-300 font-bold text-xs rounded-xl hover:border-emerald-500/50 transition">
+                                <i class="fa-solid fa-copy mr-1.5"></i> <span id="copyBtnText">কপি</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Main Grid: Timeline + Details -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+                    <!-- Left: Order Progress Timeline -->
+                    <div class="lg:col-span-7">
+                        <div class="glass-panel rounded-3xl border border-slate-800 p-5 sm:p-6">
+                            <h3 class="font-black text-white text-base mb-5 flex items-center gap-2">
+                                <i class="fa-solid fa-route text-emerald-400"></i> অর্ডার প্রগ্রেস
+                            </h3>
+
+                            <div class="relative">
+                                <!-- Vertical Line Background -->
+                                <div class="absolute left-5 top-2 bottom-2 w-1 bg-dark-800 rounded-full"></div>
+                                <!-- Vertical Line Fill -->
+                                <div id="timelineFill" class="tracking-line-fill absolute left-5 top-2 w-1 bg-gradient-to-b from-emerald-500 to-gold-500 rounded-full" style="height: 0%"></div>
+
+                                <!-- Steps -->
+                                <div class="space-y-6 relative">
+                                    <!-- Step 1 -->
+                                    <div class="timeline-item completed flex items-start gap-4 relative" data-step="1">
+                                        <div class="timeline-dot w-10 h-10 rounded-full bg-emerald-500 flex items-center justify-center text-slate-950 text-sm shrink-0 z-10">
+                                            <i class="fa-solid fa-check"></i>
+                                        </div>
+                                        <div class="flex-1 pt-1.5">
+                                            <div class="flex items-start justify-between gap-2">
+                                                <div>
+                                                    <h4 class="font-bold text-white text-sm">অর্ডার কনফার্ম</h4>
+                                                    <p class="text-[11px] text-slate-400 mt-0.5">আপনার অর্ডার গ্রহণ করা হয়েছে</p>
+                                                </div>
+                                                <span class="text-[10px] font-tech text-emerald-400 font-bold whitespace-nowrap">১৫ জানু</span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Step 2 -->
+                                    <div class="timeline-item completed flex items-start gap-4 relative" data-step="2">
+                                        <div class="timeline-dot w-10 h-10 rounded-full bg-emerald-500 flex items-center justify-center text-slate-950 text-sm shrink-0 z-10">
+                                            <i class="fa-solid fa-check"></i>
+                                        </div>
+                                        <div class="flex-1 pt-1.5">
+                                            <div class="flex items-start justify-between gap-2">
+                                                <div>
+                                                    <h4 class="font-bold text-white text-sm">প্যাকিং সম্পন্ন</h4>
+                                                    <p class="text-[11px] text-slate-400 mt-0.5">পণ্য যত্নসহকারে প্যাক করা হয়েছে</p>
+                                                </div>
+                                                <span class="text-[10px] font-tech text-emerald-400 font-bold whitespace-nowrap">১৫ জানু</span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Step 3 -->
+                                    <div class="timeline-item active flex items-start gap-4 relative" data-step="3">
+                                        <div class="timeline-dot w-10 h-10 rounded-full bg-gold-500 flex items-center justify-center text-slate-950 text-sm shrink-0 z-10">
+                                            <i class="fa-solid fa-truck-fast"></i>
+                                        </div>
+                                        <div class="flex-1 pt-1.5">
+                                            <div class="flex items-start justify-between gap-2">
+                                                <div>
+                                                    <h4 class="font-bold text-gold-400 text-sm">পথে আছে</h4>
+                                                    <p class="text-[11px] text-slate-400 mt-0.5">প্যাকেজ কুরিয়ার হাবে পৌঁছেছে, ডেলিভারির জন্য প্রস্তুত</p>
+                                                    <p class="text-[10px] text-slate-500 mt-1"><i class="fa-solid fa-location-dot text-gold-400 mr-1"></i> বর্তমান অবস্থান: ঢাকা সিটি হাব</p>
+                                                </div>
+                                                <span class="text-[10px] font-tech text-gold-400 font-bold whitespace-nowrap">১৬ জানু</span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Step 4 -->
+                                    <div class="timeline-item pending flex items-start gap-4 relative" data-step="4">
+                                        <div class="timeline-dot w-10 h-10 rounded-full bg-dark-800 border-2 border-slate-700 flex items-center justify-center text-slate-500 text-sm shrink-0 z-10">
+                                            <i class="fa-solid fa-house-circle-check"></i>
+                                        </div>
+                                        <div class="flex-1 pt-1.5">
+                                            <div class="flex items-start justify-between gap-2">
+                                                <div>
+                                                    <h4 class="font-bold text-slate-400 text-sm">ডেলিভারি সম্পন্ন</h4>
+                                                    <p class="text-[11px] text-slate-500 mt-0.5">পণ্য আপনার ঠিকানায় পৌঁছে যাবে</p>
+                                                </div>
+                                                <span class="text-[10px] font-tech text-slate-500 font-bold whitespace-nowrap">১৭ জানু</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right: Order Details + Courier -->
+                    <div class="lg:col-span-5 space-y-5">
+
+                        <!-- Courier Partner Card -->
+                        <div class="glass-panel rounded-2xl border border-slate-800 p-5">
+                            <div class="flex items-center gap-3 mb-3">
+                                <div class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 text-lg">
+                                    <i class="fa-solid fa-truck-fast"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-white text-sm">কুরিয়ার পার্টনার</h4>
+                                    <p class="text-[10px] text-slate-500">নিরাপদ ডেলিভারি</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between p-3 bg-dark-950 rounded-xl border border-slate-800">
+                                <div class="flex items-center gap-2">
+                                    <i class="fa-solid fa-truck text-emerald-400"></i>
+                                    <span class="text-xs font-bold text-white">Pathao Courier</span>
+                                </div>
+                                <span class="text-[10px] font-tech text-slate-400">#PTH-98231</span>
+                            </div>
+                        </div>
+
+                        <!-- Delivery Address Card -->
+                        <div class="glass-panel rounded-2xl border border-slate-800 p-5">
+                            <h4 class="font-bold text-white text-sm mb-3 flex items-center gap-2">
+                                <i class="fa-solid fa-location-dot text-gold-400"></i> ডেলিভারি ঠিকানা
+                            </h4>
+                            <div class="space-y-2 text-xs">
+                                <div class="flex items-start gap-2">
+                                    <i class="fa-solid fa-user text-emerald-400 mt-0.5 text-[10px]"></i>
+                                    <span class="text-slate-300">তানভীর ইসলাম</span>
+                                </div>
+                                <div class="flex items-start gap-2">
+                                    <i class="fa-solid fa-phone text-emerald-400 mt-0.5 text-[10px]"></i>
+                                    <span class="text-slate-300">01712345678</span>
+                                </div>
+                                <div class="flex items-start gap-2">
+                                    <i class="fa-solid fa-house text-emerald-400 mt-0.5 text-[10px]"></i>
+                                    <span class="text-slate-300 leading-relaxed">বাসা ১২, রোড ৫, ধানমন্ডি, ঢাকা - ১২০৫</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Products Card -->
+                        <div class="glass-panel rounded-2xl border border-slate-800 p-5">
+                            <h4 class="font-bold text-white text-sm mb-3 flex items-center gap-2">
+                                <i class="fa-solid fa-box text-gold-400"></i> অর্ডারকৃত পণ্য
+                            </h4>
+                            <div class="space-y-2">
+                                <div class="flex items-center gap-3 p-2 bg-dark-950 rounded-xl border border-slate-800">
+                                    <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=100&q=80" alt="" class="w-12 h-12 rounded-lg object-cover">
+                                    <div class="flex-1 min-w-0">
+                                        <p class="text-xs font-bold text-white truncate">AURORA Phantom X9 হেডসেট</p>
+                                        <p class="text-[10px] text-slate-500">এমিরেল্ড গ্রিন × ১</p>
+                                    </div>
+                                    <span class="text-xs font-tech font-bold text-emerald-400">৳৩,৪৯০</span>
+                                </div>
+                                <div class="flex items-center gap-3 p-2 bg-dark-950 rounded-xl border border-slate-800">
+                                    <img src="https://images.unsplash.com/photo-1590658268037-6bf12165a8df?auto=format&fit=crop&w=100&q=80" alt="" class="w-12 h-12 rounded-lg object-cover">
+                                    <div class="flex-1 min-w-0">
+                                        <p class="text-xs font-bold text-white truncate">সাইবার TWS ইয়ারবাডস</p>
+                                        <p class="text-[10px] text-slate-500">ব্ল্যাক × ১</p>
+                                    </div>
+                                    <span class="text-xs font-tech font-bold text-emerald-400">৳১,৮৫০</span>
+                                </div>
+                            </div>
+                            <div class="mt-3 pt-3 border-t border-slate-800 flex justify-between text-xs">
+                                <span class="text-slate-400">মোট:</span>
+                                <span class="text-emerald-400 font-tech font-black">৳৫,৩৪০</span>
+                            </div>
+                        </div>
+
+                        <!-- Help Card -->
+                        <div class="glass-panel rounded-2xl border border-gold-500/40 p-5">
+                            <h4 class="font-bold text-white text-sm mb-2 flex items-center gap-2">
+                                <i class="fa-solid fa-headset text-gold-400"></i> সহায়তা দরকার?
+                            </h4>
+                            <p class="text-[11px] text-slate-400 leading-relaxed mb-3">ডেলিভারি সংক্রান্ত যেকোনো প্রশ্নে আমাদের সাপোর্ট টিমের সাথে যোগাযোগ করুন।</p>
+                            <div class="grid grid-cols-2 gap-2">
+                                <a href="tel:01800122334" onmouseenter="playSound('hover')" class="flex items-center justify-center gap-1.5 py-2.5 bg-emerald-500 text-slate-950 font-black text-[10px] rounded-lg">
+                                    <i class="fa-solid fa-phone"></i> কল
+                                </a>
+                                <a href="https://wa.me/8801800122334" target="_blank" rel="noopener noreferrer" onmouseenter="playSound('hover')" class="flex items-center justify-center gap-1.5 py-2.5 bg-dark-950 border border-emerald-500/40 text-emerald-400 font-bold text-[10px] rounded-lg">
+                                    <i class="fa-brands fa-whatsapp"></i> WhatsApp
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- HOW TRACKING WORKS -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-12">
+            <div class="text-center mb-8">
+                <span class="text-xs font-tech font-bold text-emerald-400 uppercase tracking-widest">// কীভাবে কাজ করে</span>
+                <h2 class="text-2xl sm:text-3xl font-black text-white mt-1">ট্র্যাকিং প্রক্রিয়া</h2>
+                <p class="text-xs text-slate-500 mt-2">মাত্র ৩টি সহজ ধাপে আপনার অর্ডার ট্র্যাক করুন</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-5 max-w-5xl mx-auto">
+                <div class="tilt-card glass-panel rounded-2xl border border-slate-800 p-6 text-center relative overflow-hidden group">
+                    <div class="flare-overlay absolute inset-0 rounded-2xl"></div>
+                    <div class="tilt-content relative">
+                        <div class="absolute top-3 right-3 text-4xl font-tech font-black text-slate-800/50">০১</div>
+                        <div class="w-14 h-14 mx-auto rounded-2xl bg-emerald-950 border border-emerald-500/30 flex items-center justify-center text-emerald-400 text-xl mb-3 group-hover:scale-110 transition">
+                            <i class="fa-solid fa-keyboard"></i>
+                        </div>
+                        <h4 class="font-bold text-white text-sm mb-1">অর্ডার নম্বর লিখুন</h4>
+                        <p class="text-[11px] text-slate-400 leading-relaxed">আপনার অর্ডার নম্বর অথবা রেজিস্টার্ড মোবাইল নম্বর লিখুন।</p>
+                    </div>
+                </div>
+
+                <div class="tilt-card glass-panel rounded-2xl border border-slate-800 p-6 text-center relative overflow-hidden group">
+                    <div class="flare-overlay absolute inset-0 rounded-2xl"></div>
+                    <div class="tilt-content relative">
+                        <div class="absolute top-3 right-3 text-4xl font-tech font-black text-slate-800/50">০২</div>
+                        <div class="w-14 h-14 mx-auto rounded-2xl bg-gold-500/10 border border-gold-500/30 flex items-center justify-center text-gold-400 text-xl mb-3 group-hover:scale-110 transition">
+                            <i class="fa-solid fa-satellite-dish"></i>
+                        </div>
+                        <h4 class="font-bold text-white text-sm mb-1">সাথে সাথে আপডেট</h4>
+                        <p class="text-[11px] text-slate-400 leading-relaxed">আমাদের সিস্টেম রিয়েল-টাইমে আপনার অর্ডারের সর্বশেষ অবস্থা দেখাবে।</p>
+                    </div>
+                </div>
+
+                <div class="tilt-card glass-panel rounded-2xl border border-slate-800 p-6 text-center relative overflow-hidden group">
+                    <div class="flare-overlay absolute inset-0 rounded-2xl"></div>
+                    <div class="tilt-content relative">
+                        <div class="absolute top-3 right-3 text-4xl font-tech font-black text-slate-800/50">০৩</div>
+                        <div class="w-14 h-14 mx-auto rounded-2xl bg-emerald-950 border border-emerald-500/30 flex items-center justify-center text-emerald-400 text-xl mb-3 group-hover:scale-110 transition">
+                            <i class="fa-solid fa-bell"></i>
+                        </div>
+                        <h4 class="font-bold text-white text-sm mb-1">নোটিফিকেশন পান</h4>
+                        <p class="text-[11px] text-slate-400 leading-relaxed">প্রতিটি ধাপে SMS ও ফোনে আপডেট পাবেন — সম্পূর্ণ নিশ্চিন্ত।</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TRACKING FAQ -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-12">
+            <div class="text-center mb-8">
+                <span class="text-xs font-tech font-bold text-gold-400 uppercase tracking-widest">// সাধারণ জিজ্ঞাসা</span>
+                <h2 class="text-2xl sm:text-3xl font-black text-white mt-1">ট্র্যাকিং সংক্রান্ত প্রশ্ন</h2>
+            </div>
+            <div class="max-w-3xl mx-auto space-y-3">
+                <div class="mini-faq-item glass-panel rounded-2xl border border-slate-800 overflow-hidden transition-all duration-300">
+                    <button onclick="toggleMiniFAQ(this)" onmouseenter="playSound('hover')" class="w-full flex items-center justify-between gap-4 p-4 text-left">
+                        <span class="font-bold text-white text-xs sm:text-sm">অর্ডার নম্বর কোথায় পাবো?</span>
+                        <i class="fa-solid fa-chevron-down mini-faq-icon text-slate-400 text-xs shrink-0"></i>
+                    </button>
+                    <div class="mini-faq-answer px-4">
+                        <p class="pb-4 text-xs text-slate-300 leading-relaxed">অর্ডার কনফার্ম হওয়ার পর আপনার মোবাইলে SMS-এ অর্ডার নম্বর পাঠানো হয়। এছাড়া আমাদের প্রতিনিধি ফোনে কল করে অর্ডার নম্বর জানিয়ে দেবেন।</p>
+                    </div>
+                </div>
+                <div class="mini-faq-item glass-panel rounded-2xl border border-slate-800 overflow-hidden transition-all duration-300">
+                    <button onclick="toggleMiniFAQ(this)" onmouseenter="playSound('hover')" class="w-full flex items-center justify-between gap-4 p-4 text-left">
+                        <span class="font-bold text-white text-xs sm:text-sm">ট্র্যাকিং আপডেট কতক্ষণ পর পর আপডেট হয়?</span>
+                        <i class="fa-solid fa-chevron-down mini-faq-icon text-slate-400 text-xs shrink-0"></i>
+                    </button>
+                    <div class="mini-faq-answer px-4">
+                        <p class="pb-4 text-xs text-slate-300 leading-relaxed">আমাদের ট্র্যাকিং সিস্টেম প্রায় রিয়েল-টাইম। প্রতিটি গুরুত্বপূর্ণ ধাপে (প্যাকিং, কুরিয়ার হ্যান্ডওভার, ট্রানজিট, ডেলিভারি) আপডেট পাবেন।</p>
+                    </div>
+                </div>
+                <div class="mini-faq-item glass-panel rounded-2xl border border-slate-800 overflow-hidden transition-all duration-300">
+                    <button onclick="toggleMiniFAQ(this)" onmouseenter="playSound('hover')" class="w-full flex items-center justify-between gap-4 p-4 text-left">
+                        <span class="font-bold text-white text-xs sm:text-sm">ট্র্যাকিং কাজ না করলে কী করবো?</span>
+                        <i class="fa-solid fa-chevron-down mini-faq-icon text-slate-400 text-xs shrink-0"></i>
+                    </button>
+                    <div class="mini-faq-answer px-4">
+                        <p class="pb-4 text-xs text-slate-300 leading-relaxed">ট্র্যাকিং কাজ না করলে সরাসরি আমাদের হটলাইন ০১৮০০-১২২৩৩৪ নম্বরে কল করুন অথবা WhatsApp-এ মেসেজ দিন। আমাদের টিম আপনাকে সাহায্য করবে।</p>
+                    </div>
+                </div>
+                <div class="mini-faq-item glass-panel rounded-2xl border border-slate-800 overflow-hidden transition-all duration-300">
+                    <button onclick="toggleMiniFAQ(this)" onmouseenter="playSound('hover')" class="w-full flex items-center justify-between gap-4 p-4 text-left">
+                        <span class="font-bold text-white text-xs sm:text-sm">একাধিক অর্ডার একসাথে ট্র্যাক করা যাবে?</span>
+                        <i class="fa-solid fa-chevron-down mini-faq-icon text-slate-400 text-xs shrink-0"></i>
+                    </button>
+                    <div class="mini-faq-answer px-4">
+                        <p class="pb-4 text-xs text-slate-300 leading-relaxed">হ্যাঁ, প্রতিটি অর্ডারের জন্য আলাদা অর্ডার নম্বর দিয়ে ট্র্যাক করতে পারবেন। মোবাইল নম্বর দিয়ে ট্র্যাক করলে আপনার সাম্প্রতিক অর্ডার দেখানো হবে।</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CTA SECTION -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-14 pb-20">
+            <div class="glass-panel-glow rounded-3xl p-8 sm:p-12 border border-emerald-500/40 text-center relative overflow-hidden">
+                <div class="absolute top-[-50px] left-[-50px] w-48 h-48 bg-emerald-500/20 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="absolute bottom-[-50px] right-[-50px] w-48 h-48 bg-gold-500/20 rounded-full blur-3xl pointer-events-none"></div>
+
+                <div class="relative z-10">
+                    <div class="w-16 h-16 mx-auto rounded-2xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 text-2xl mb-5 animate-float">
+                        <i class="fa-solid fa-satellite-dish"></i>
+                    </div>
+                    <h2 class="text-2xl sm:text-4xl font-black text-white mb-3">ট্র্যাকিংয়ে সমস্যা হচ্ছে?</h2>
+                    <p class="text-xs sm:text-sm text-slate-400 max-w-xl mx-auto mb-6">
+                        অর্ডার নম্বর হারিয়ে গেলে বা ট্র্যাকিং কাজ না করলে আমাদের সাপোর্ট টিম সবসময় পাশে। সরাসরি কল করুন অথবা WhatsApp-এ মেসেজ দিন।
+                    </p>
+                    <div class="flex flex-wrap items-center justify-center gap-4">
+                        <a href="tel:01800122334" onclick="playSound('click')" class="magnetic-btn inline-flex items-center gap-2 py-4 px-8 bg-gradient-to-r from-emerald-500 via-teal-500 to-gold-500 text-slate-950 font-black text-sm rounded-2xl shadow-xl shadow-emerald-500/20 hover:scale-[1.02] transition transform">
+                            <i class="fa-solid fa-phone"></i> হটলাইনে কল করুন
+                        </a>
+                        <a href="https://wa.me/8801800122334" target="_blank" rel="noopener noreferrer" onmouseenter="playSound('hover')" class="inline-flex items-center gap-2 py-4 px-8 bg-dark-950 border border-emerald-500/40 text-emerald-400 font-bold text-sm rounded-2xl hover:bg-emerald-500/10 transition">
+                            <i class="fa-brands fa-whatsapp"></i> WhatsApp সাপোর্ট
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+    <!-- ==================== END MAIN CONTENT ==================== -->
+
+    <!-- CORE JAVASCRIPT & TACTILE INTERACTION ENGINES -->
+    <script>
+        // 1. Fluid Custom Canvas Cursor / Particle Trail
+        const canvas = document.getElementById('cursorCanvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        window.addEventListener('mousemove', (e) => {
+            for (let i = 0; i < 2; i++) {
+                particles.push({
+                    x: e.clientX,
+                    y: e.clientY,
+                    size: Math.random() * 4 + 1,
+                    color: Math.random() > 0.5 ? '#10b981' : '#f59e0b',
+                    alpha: 1,
+                    vx: (Math.random() - 0.5) * 1.5,
+                    vy: (Math.random() - 0.5) * 1.5
+                });
+            }
+        });
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach((p, index) => {
+                p.x += p.vx;
+                p.y += p.vy;
+                p.alpha -= 0.025;
+
+                ctx.save();
+                ctx.globalAlpha = p.alpha;
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+
+                if (p.alpha <= 0) particles.splice(index, 1);
+            });
+            requestAnimationFrame(animateParticles);
+        }
+        animateParticles();
+
+        // 2. Interactive 3D Perspective Tilt for Cards
+        function initTiltCards() {
+            const cards = document.querySelectorAll('.tilt-card');
+            cards.forEach(card => {
+                card.addEventListener('mousemove', (e) => {
+                    const rect = card.getBoundingClientRect();
+                    const x = e.clientX - rect.left;
+                    const y = e.clientY - rect.top;
+                    const centerX = rect.width / 2;
+                    const centerY = rect.height / 2;
+
+                    const rotateX = ((y - centerY) / centerY) * -12;
+                    const rotateY = ((x - centerX) / centerX) * 12;
+
+                    card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.02, 1.02, 1.02)`;
+
+                    const flare = card.querySelector('.flare-overlay');
+                    if (flare) {
+                        flare.style.setProperty('--x', `${(x / rect.width) * 100}%`);
+                        flare.style.setProperty('--y', `${(y / rect.height) * 100}%`);
+                    }
+                });
+
+                card.addEventListener('mouseleave', () => {
+                    card.style.transform = `perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)`;
+                });
+            });
+        }
+
+        // 3. Magnetic UI Buttons Movement
+        function initMagneticButtons() {
+            const btns = document.querySelectorAll('.magnetic-btn');
+            btns.forEach(btn => {
+                btn.addEventListener('mousemove', (e) => {
+                    const rect = btn.getBoundingClientRect();
+                    const x = e.clientX - rect.left - rect.width / 2;
+                    const y = e.clientY - rect.top - rect.height / 2;
+                    btn.style.transform = `translate(${x * 0.25}px, ${y * 0.25}px)`;
+                });
+
+                btn.addEventListener('mouseleave', () => {
+                    btn.style.transform = `translate(0px, 0px)`;
+                });
+            });
+        }
+
+        // 4. Alive Touch Wave Ripple Click Effect
+        window.addEventListener('click', (e) => {
+            playSound('pop');
+            const ripple = document.createElement('div');
+            ripple.className = 'click-ripple';
+            ripple.style.left = `${e.clientX - 20}px`;
+            ripple.style.top = `${e.clientY - 20}px`;
+            ripple.style.width = '40px';
+            ripple.style.height = '40px';
+            document.body.appendChild(ripple);
+
+            setTimeout(() => {
+                ripple.remove();
+            }, 600);
+        });
+
+        // 5. Mini FAQ Accordion
+        function toggleMiniFAQ(button) {
+            playSound('click');
+            const item = button.closest('.mini-faq-item');
+            const isOpen = item.classList.contains('open');
+            document.querySelectorAll('.mini-faq-item').forEach(i => i.classList.remove('open'));
+            if (!isOpen) item.classList.add('open');
+        }
+
+        // 6. Fill Demo Tracking Number
+        function fillDemo() {
+            playSound('click');
+            document.getElementById('trackingInput').value = 'AUR-2026-1234';
+            trackOrder();
+        }
+
+        // 7. Track Order Function
+        function trackOrder() {
+            const input = document.getElementById('trackingInput').value.trim().toUpperCase();
+            const resultSection = document.getElementById('trackingResult');
+            const loadingState = document.getElementById('loadingState');
+            const notFoundState = document.getElementById('notFoundState');
+            const successState = document.getElementById('successState');
+
+            if (!input) {
+                playSound('error');
+                document.getElementById('trackingInput').classList.add('border-rose-500');
+                setTimeout(() => document.getElementById('trackingInput').classList.remove('border-rose-500'), 1500);
+                return;
+            }
+
+            playSound('click');
+
+            // Show tracking result section with loading
+            resultSection.classList.remove('hidden');
+            loadingState.classList.remove('hidden');
+            notFoundState.classList.add('hidden');
+            successState.classList.add('hidden');
+
+            resultSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+            // Simulate API call
+            setTimeout(() => {
+                loadingState.classList.add('hidden');
+
+                // Demo: valid order number or phone
+                const validOrders = ['AUR-2026-1234', 'AUR-2026-5678', '01712345678', '01812345678'];
+
+                if (validOrders.includes(input)) {
+                    playSound('win');
+                    notFoundState.classList.add('hidden');
+                    successState.classList.remove('hidden');
+                    successState.classList.remove('result-reveal');
+                    void successState.offsetWidth;
+                    successState.classList.add('result-reveal');
+
+                    // Update displayed order ID
+                    const orderId = input.startsWith('AUR') ? input : 'AUR-2026-1234';
+                    document.getElementById('orderIdDisplay').textContent = orderId;
+
+                    // Animate timeline fill
+                    setTimeout(() => {
+                        document.getElementById('timelineFill').style.height = '60%';
+                    }, 300);
+
+                    // Confetti celebration
+                    if (typeof confetti === 'function') {
+                        setTimeout(() => {
+                            confetti({ particleCount: 60, spread: 60, origin: { y: 0.4 }, colors: ['#10b981', '#f59e0b', '#34d399'] });
+                        }, 500);
+                    }
+                } else {
+                    playSound('error');
+                    notFoundState.classList.remove('hidden');
+                    successState.classList.add('hidden');
+                }
+            }, 1500);
+        }
+
+        // 8. Reset Tracking
+        function resetTracking() {
+            playSound('click');
+            document.getElementById('trackingResult').classList.add('hidden');
+            document.getElementById('trackingInput').value = '';
+            document.getElementById('trackingInput').focus();
+            document.querySelector('section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        // 9. Copy Order ID
+        function copyOrderId() {
+            playSound('click');
+            const orderId = document.getElementById('orderIdDisplay').textContent;
+            navigator.clipboard.writeText(orderId).then(() => {
+                const btn = document.querySelector('.copy-btn');
+                const text = document.getElementById('copyBtnText');
+                btn.classList.add('copied');
+                text.textContent = 'কপি হয়েছে!';
+                setTimeout(() => {
+                    btn.classList.remove('copied');
+                    text.textContent = 'কপি';
+                }, 2000);
+            });
+        }
+
+        // 10. Enter Key to Track
+        document.getElementById('trackingInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') trackOrder();
+        });
+
+        // Initialize
+        window.onload = function() {
+            initTiltCards();
+            initMagneticButtons();
+        };
+    </script>
+</body>
+</html>

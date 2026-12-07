@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="bn" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>আমার উইশলিস্ট | AURORA CYBER</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&family=Orbitron:wght@600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        emerald: { 950: '#022c22', 900: '#064e3b', 800: '#065f46', 500: '#10b981', 400: '#34d399' },
+                        gold: { 400: '#fbbf24', 500: '#f59e0b', 600: '#d97706' },
+                        indigoCustom: { 500: '#6366f1', 600: '#4f46e5' },
+                        dark: { 950: '#050a0f', 900: '#0f172a', 800: '#1e293b', 700: '#334155' }
+                    },
+                    fontFamily: { sans: ['Hind Siliguri', 'sans-serif'], tech: ['Orbitron', 'sans-serif'] },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'float': 'float 4s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        float: { '0%, 100%': { transform: 'translateY(0px)' }, '50%': { transform: 'translateY(-12px)' } }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        html, body { background-color: #050a0f; color: #f8fafc; }
+        body { font-family: 'Hind Siliguri', sans-serif; overflow-x: hidden; background-color: #050a0f; }
+
+        .glass-panel { background: rgba(15, 23, 42, 0.92); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(255, 255, 255, 0.08); }
+        .glass-panel-glow { background: rgba(15, 23, 42, 0.96); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(16, 185, 129, 0.3); box-shadow: 0 0 30px rgba(16, 185, 129, 0.15); }
+        .text-gradient-gold { background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 50%, #10b981 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+        /* ===== CRITICAL: tilt-card must work on dynamically rendered cards ===== */
+        .tilt-card {
+            transform-style: preserve-3d;
+            perspective: 1000px;
+            transition: transform 0.15s ease-out, box-shadow 0.15s ease-out;
+            will-change: transform;
+        }
+        .tilt-content { transform: translateZ(30px); }
+
+        .flare-overlay {
+            pointer-events: none;
+            background: radial-gradient(circle at var(--x, 50%) var(--y, 50%), rgba(255, 255, 255, 0.12) 0%, transparent 60%);
+        }
+
+        .click-ripple { position: absolute; border-radius: 50%; background: rgba(16, 185, 129, 0.4); transform: scale(0); animation: ripple-animation 0.6s linear; pointer-events: none; }
+        @keyframes ripple-animation { to { transform: scale(4); opacity: 0; } }
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #050a0f; }
+        ::-webkit-scrollbar-thumb { background: #10b981; border-radius: 3px; }
+
+        #cursorCanvas { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 9999; }
+        #readingProgress { position: fixed; top: 0; left: 0; height: 3px; background: linear-gradient(90deg, #10b981, #f59e0b); z-index: 10000; width: 0%; transition: width 0.1s linear; }
+
+        .wishlist-active { background: #ec4899 !important; color: white !important; border-color: #ec4899 !important; }
+
+        /* wishlist card image zoom — same as home page */
+        .wishlist-card .card-img { transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1); }
+        .wishlist-card:hover .card-img { transform: scale(1.05); }
+
+        @keyframes heartPop { 0% { transform: scale(1); } 50% { transform: scale(1.3); } 100% { transform: scale(1); } }
+        .heart-pop { animation: heartPop 0.4s ease; }
+
+        /* FIX: reveal animation must NOT break preserve-3d — use opacity only + delay */
+        .wishlist-reveal {
+            animation: wishlistReveal 0.5s cubic-bezier(0.4, 0, 0.2, 1) both;
+        }
+        @keyframes wishlistReveal {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .card-removing { animation: cardRemove 0.4s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+        @keyframes cardRemove { to { opacity: 0; transform: scale(0.8) translateX(-30px); } }
+
+        .empty-float { animation: emptyFloat 3s ease-in-out infinite; }
+        @keyframes emptyFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+        .heart-beat { animation: heartBeat 1.5s ease-in-out infinite; }
+        @keyframes heartBeat { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+
+        .modal-backdrop { backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+
+        .wishlist-tab.active { background: #10b981; color: #050a0f; border-color: #10b981; box-shadow: 0 0 20px rgba(16, 185, 129, 0.3); }
+
+        .toast { animation: toastIn 0.35s cubic-bezier(0.4, 0, 0.2, 1); }
+        @keyframes toastIn { from { opacity: 0; transform: translateX(100px); } to { opacity: 1; transform: translateX(0); } }
+        .toast-out { animation: toastOut 0.35s ease forwards; }
+        @keyframes toastOut { to { opacity: 0; transform: translateX(100px); } }
+
+        .share-pulse { animation: sharePulse 2s ease-in-out infinite; }
+        @keyframes sharePulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.4); } 50% { box-shadow: 0 0 0 8px rgba(245, 158, 11, 0); } }
+
+        .summary-bar { transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1); }
+
+        /* Success pop for share modal */
+        .success-pop { animation: successPop 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        @keyframes successPop { from { opacity: 0; transform: scale(0.8); } to { opacity: 1; transform: scale(1); } }
+    </style>
+</head>
+<body class="selection:bg-emerald-500 selection:text-slate-950 relative">
+
+    <div id="readingProgress"></div>
+    <canvas id="cursorCanvas"></canvas>
+
+    <script>
+        let soundOn = true;
+        let audioCtx = null;
+        try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { audioCtx = null; }
+
+        function playSound(type) {
+            if (!soundOn || !audioCtx) return;
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain); gain.connect(audioCtx.destination);
+
+            if (type === 'hover') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(320, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(640, audioCtx.currentTime + 0.04);
+                gain.gain.setValueAtTime(0.015, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.04);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.04);
+            } else if (type === 'click') {
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(650, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(220, audioCtx.currentTime + 0.06);
+                gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.06);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.06);
+            } else if (type === 'win') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(440, audioCtx.currentTime);
+                osc.frequency.setValueAtTime(660, audioCtx.currentTime + 0.1);
+                osc.frequency.setValueAtTime(880, audioCtx.currentTime + 0.2);
+                gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.4);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.4);
+            } else if (type === 'pop') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(800, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(1200, audioCtx.currentTime + 0.05);
+                gain.gain.setValueAtTime(0.03, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.05);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.05);
+            } else if (type === 'remove') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(400, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(150, audioCtx.currentTime + 0.12);
+                gain.gain.setValueAtTime(0.04, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.12);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.12);
+            }
+        }
+    </script>
+
+    <div class="fixed top-[-100px] left-[-100px] w-[500px] h-[500px] bg-emerald-600/10 rounded-full blur-[150px] pointer-events-none z-0"></div>
+    <div class="fixed top-1/2 right-[-100px] w-[550px] h-[550px] bg-gold-500/10 rounded-full blur-[170px] pointer-events-none z-0"></div>
+
+    <!-- ==================== MAIN CONTENT: WISHLIST ==================== -->
+    <main class="relative z-10">
+
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16 relative">
+            <div class="text-center max-w-3xl mx-auto space-y-4">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-950 border border-emerald-500/40 text-emerald-400 text-xs font-bold">
+                    <i class="fa-solid fa-heart text-pink-400"></i>
+                    <span>আপনার পছন্দের তালিকা</span>
+                </div>
+                <h1 class="text-3xl sm:text-5xl lg:text-6xl font-black text-white leading-tight">
+                    আমার <span class="text-gradient-gold">উইশলিস্ট</span>
+                </h1>
+                <p class="text-slate-400 text-sm sm:text-base leading-relaxed">
+                    আপনার পছন্দের সব প্রোডাক্ট এখানে সেভ করা আছে। পরে কিনতে চাইলে সহজেই খুঁজে পাবেন, কার্টে যোগ করবেন বা অন্যদের সাথে শেয়ার করবেন।
+                </p>
+                <div class="flex flex-wrap items-center justify-center gap-3 pt-2 text-[11px]">
+                    <span id="wishlistCountBadge" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-950 border border-emerald-500/30 text-emerald-400 font-bold">
+                        <i class="fa-solid fa-heart"></i> <span id="wishlistCountText">০</span>টি প্রোডাক্ট
+                    </span>
+                    <span id="wishlistValueBadge" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-gold-500/10 border border-gold-500/30 text-gold-400 font-bold">
+                        <i class="fa-solid fa-tag"></i> মোট মূল্য: <span id="wishlistValueText">৳০</span>
+                    </span>
+                </div>
+            </div>
+        </section>
+
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 pb-20">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+                <!-- LEFT: Wishlist Items -->
+                <div class="lg:col-span-8 space-y-5">
+                    <div class="glass-panel rounded-2xl border border-slate-800 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button onclick="filterWishlist('all', this)" onmouseenter="playSound('hover')" class="wishlist-tab active px-3 py-1.5 rounded-lg text-[10px] font-bold border border-slate-800 bg-dark-900 text-slate-300 transition">
+                                <i class="fa-solid fa-border-all mr-1"></i> সব
+                            </button>
+                            <button onclick="filterWishlist('watch', this)" onmouseenter="playSound('hover')" class="wishlist-tab px-3 py-1.5 rounded-lg text-[10px] font-bold border border-slate-800 bg-dark-900 text-slate-300 transition">
+                                <i class="fa-solid fa-stopwatch mr-1"></i> স্মার্টওয়াচ
+                            </button>
+                            <button onclick="filterWishlist('audio', this)" onmouseenter="playSound('hover')" class="wishlist-tab px-3 py-1.5 rounded-lg text-[10px] font-bold border border-slate-800 bg-dark-900 text-slate-300 transition">
+                                <i class="fa-solid fa-headphones mr-1"></i> অডিও
+                            </button>
+                            <button onclick="filterWishlist('gaming', this)" onmouseenter="playSound('hover')" class="wishlist-tab px-3 py-1.5 rounded-lg text-[10px] font-bold border border-slate-800 bg-dark-900 text-slate-300 transition">
+                                <i class="fa-solid fa-gamepad mr-1"></i> গেমিং
+                            </button>
+                            <button onclick="filterWishlist('accessories', this)" onmouseenter="playSound('hover')" class="wishlist-tab px-3 py-1.5 rounded-lg text-[10px] font-bold border border-slate-800 bg-dark-900 text-slate-300 transition">
+                                <i class="fa-solid fa-charging-station mr-1"></i> অ্যাক্সেসরিজ
+                            </button>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button onclick="shareWishlist()" onmouseenter="playSound('hover')" class="share-pulse flex items-center gap-1.5 px-3 py-1.5 bg-gold-500/10 border border-gold-500/40 text-gold-400 font-bold text-[10px] rounded-lg hover:bg-gold-500/20 transition">
+                                <i class="fa-solid fa-share-nodes"></i> শেয়ার
+                            </button>
+                            <button onclick="clearWishlist()" onmouseenter="playSound('hover')" class="flex items-center gap-1.5 px-3 py-1.5 bg-rose-500/10 border border-rose-500/40 text-rose-400 font-bold text-[10px] rounded-lg hover:bg-rose-500/20 transition">
+                                <i class="fa-solid fa-trash"></i> সব মুছুন
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Wishlist Grid (4 per row on xl like home page collection) -->
+                    <div id="wishlistGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                        <!-- Rendered by JS -->
+                    </div>
+
+                    <!-- Empty State -->
+                    <div id="emptyWishlist" class="hidden glass-panel rounded-3xl border border-slate-800 p-10 sm:p-14 text-center">
+                        <div class="empty-float w-24 h-24 mx-auto rounded-3xl bg-pink-500/10 border border-pink-500/30 flex items-center justify-center mb-5">
+                            <i class="fa-solid fa-heart heart-beat text-pink-400 text-4xl"></i>
+                        </div>
+                        <h3 class="font-black text-white text-xl mb-2">আপনার উইশলিস্ট এখনো খালি!</h3>
+                        <p class="text-xs text-slate-500 mb-6 max-w-sm mx-auto leading-relaxed">পছন্দের প্রোডাক্টে হার্ট আইকনে ক্লিক করে উইশলিস্টে যোগ করুন। পরে সহজেই খুঁজে পাবেন।</p>
+                        <div class="flex flex-wrap items-center justify-center gap-3">
+                            <a href="#" onclick="playSound('click'); return false;" class="magnetic-btn inline-flex items-center gap-2 py-3 px-6 bg-gradient-to-r from-emerald-500 to-gold-500 text-slate-950 font-black text-xs rounded-xl shadow-lg shadow-emerald-500/20">
+                                <i class="fa-solid fa-shopping-bag"></i> শপিং শুরু করুন
+                            </a>
+                            <a href="#" onclick="playSound('hover'); return false;" class="inline-flex items-center gap-2 py-3 px-6 bg-dark-950 border border-emerald-500/40 text-emerald-400 font-bold text-xs rounded-xl hover:bg-emerald-500/10 transition">
+                                <i class="fa-solid fa-fire"></i> ট্রেন্ডিং দেখুন
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- RIGHT: Summary -->
+                <aside class="lg:col-span-4 lg:sticky lg:top-6 space-y-4">
+                    <div class="glass-panel-glow rounded-2xl border border-emerald-500/40 p-5 relative overflow-hidden">
+                        <div class="absolute top-[-30px] right-[-30px] w-32 h-32 bg-emerald-500/20 rounded-full blur-3xl pointer-events-none"></div>
+                        <div class="relative">
+                            <h3 class="font-black text-white text-sm mb-4 flex items-center gap-2">
+                                <i class="fa-solid fa-chart-simple text-emerald-400"></i> উইশলিস্ট সারাংশ
+                            </h3>
+                            <div class="space-y-3">
+                                <div class="flex justify-between items-center text-xs">
+                                    <span class="text-slate-400">মোট প্রোডাক্ট:</span>
+                                    <span id="summaryCount" class="text-emerald-400 font-tech font-bold">০টি</span>
+                                </div>
+                                <div class="flex justify-between items-center text-xs">
+                                    <span class="text-slate-400">মোট মূল্য:</span>
+                                    <span id="summaryTotal" class="text-white font-tech font-bold">৳০</span>
+                                </div>
+                                <div class="flex justify-between items-center text-xs">
+                                    <span class="text-slate-400">সম্ভাব্য সাশ্রয়:</span>
+                                    <span id="summarySavings" class="text-gold-400 font-tech font-bold">৳০</span>
+                                </div>
+                            </div>
+                            <div class="mt-4 pt-4 border-t border-slate-800">
+                                <div class="flex justify-between text-[10px] mb-1.5">
+                                    <span class="text-slate-400">সাশ্রয়ের হার:</span>
+                                    <span id="savingsPercent" class="text-gold-400 font-bold">০%</span>
+                                </div>
+                                <div class="w-full bg-dark-800 h-1.5 rounded-full overflow-hidden">
+                                    <div id="savingsBar" class="summary-bar h-full bg-gradient-to-r from-emerald-500 to-gold-500 rounded-full" style="width: 0%"></div>
+                                </div>
+                            </div>
+                            <div class="mt-5 space-y-2">
+                                <button onclick="moveAllToCart()" onmouseenter="playSound('hover')" class="magnetic-btn w-full py-3.5 bg-gradient-to-r from-emerald-500 to-gold-500 text-slate-950 font-black text-xs rounded-xl shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2">
+                                    <i class="fa-solid fa-cart-plus"></i> সব কার্টে যোগ করুন
+                                </button>
+                                <button onclick="shareWishlist()" onmouseenter="playSound('hover')" class="w-full py-3 bg-dark-950 border border-gold-500/40 text-gold-400 font-bold text-xs rounded-xl hover:bg-gold-500/10 transition flex items-center justify-center gap-2">
+                                    <i class="fa-solid fa-share-nodes"></i> শেয়ার করুন
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="glass-panel rounded-2xl border border-slate-800 p-5">
+                        <h4 class="font-bold text-white text-sm mb-3 flex items-center gap-2">
+                            <i class="fa-solid fa-lightbulb text-gold-400"></i> উইশলিস্ট টিপস
+                        </h4>
+                        <ul class="space-y-2.5">
+                            <li class="flex items-start gap-2.5">
+                                <i class="fa-solid fa-circle-check text-emerald-400 text-[10px] mt-0.5"></i>
+                                <span class="text-[11px] text-slate-400 leading-relaxed">পছন্দের প্রোডাক্টে হার্ট আইকনে ক্লিক করলেই উইশলিস্টে যুক্ত হবে।</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <i class="fa-solid fa-circle-check text-emerald-400 text-[10px] mt-0.5"></i>
+                                <span class="text-[11px] text-slate-400 leading-relaxed">উইশলিস্ট থেকে সরাসরি কার্টে যোগ করা যায়।</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <i class="fa-solid fa-circle-check text-emerald-400 text-[10px] mt-0.5"></i>
+                                <span class="text-[11px] text-slate-400 leading-relaxed">শেয়ার বাটনে ক্লিক করে বন্ধুদের সাথে তালিকা শেয়ার করুন।</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="glass-panel rounded-2xl border border-gold-500/40 p-5">
+                        <h4 class="font-bold text-white text-sm mb-2 flex items-center gap-2">
+                            <i class="fa-solid fa-headset text-gold-400"></i> সহায়তা দরকার?
+                        </h4>
+                        <p class="text-[11px] text-slate-400 leading-relaxed mb-3">উইশলিস্ট সংক্রান্ত যেকোনো প্রশ্নে আমাদের সাপোর্ট টিমের সাথে যোগাযোগ করুন।</p>
+                        <div class="grid grid-cols-2 gap-2">
+                            <a href="tel:01800122334" onmouseenter="playSound('hover')" class="flex items-center justify-center gap-1.5 py-2.5 bg-emerald-500 text-slate-950 font-black text-[10px] rounded-lg">
+                                <i class="fa-solid fa-phone"></i> কল
+                            </a>
+                            <a href="https://wa.me/8801800122334" target="_blank" rel="noopener noreferrer" onmouseenter="playSound('hover')" class="flex items-center justify-center gap-1.5 py-2.5 bg-dark-950 border border-emerald-500/40 text-emerald-400 font-bold text-[10px] rounded-lg">
+                                <i class="fa-brands fa-whatsapp"></i> WhatsApp
+                            </a>
+                        </div>
+                    </div>
+                </aside>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- QUICK VIEW MODAL -->
+    <div id="quickViewModal" class="fixed inset-0 z-50 hidden bg-dark-950/80 modal-backdrop flex items-center justify-center p-4">
+        <div class="glass-panel w-full max-w-2xl rounded-3xl p-6 border border-slate-800 relative shadow-2xl">
+            <button onclick="closeQuickView()" onmouseenter="playSound('hover')" class="absolute top-4 right-4 text-slate-400 hover:text-white w-8 h-8 rounded-full bg-dark-950 border border-slate-800 flex items-center justify-center">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+                <img id="qvImg" src="" alt="" class="w-full h-64 object-contain rounded-2xl bg-dark-950 p-4">
+                <div class="space-y-3">
+                    <span id="qvTag" class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-950 text-emerald-400 border border-emerald-500/30">অফিশিয়াল</span>
+                    <h3 id="qvTitle" class="text-xl font-bold text-white">প্রোডাক্ট নাম</h3>
+                    <p id="qvDesc" class="text-xs text-slate-400 leading-relaxed">বিস্তারিত তথ্য।</p>
+                    <div class="flex items-center gap-2">
+                        <span id="qvPrice" class="text-2xl font-tech font-bold text-emerald-400">৳০</span>
+                        <span id="qvOldPrice" class="text-xs text-slate-500 line-through">৳০</span>
+                    </div>
+                    <button id="qvBuyBtn" onmouseenter="playSound('hover')" class="magnetic-btn w-full py-3 bg-emerald-500 text-slate-950 font-bold text-xs rounded-xl">এখনই অর্ডার করুন</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST -->
+    <div id="toastContainer" class="fixed bottom-6 right-6 z-[60] space-y-2 pointer-events-none"></div>
+
+    <!-- SHARE MODAL -->
+    <div id="shareModal" class="fixed inset-0 z-50 hidden bg-dark-950/85 modal-backdrop flex items-center justify-center p-4">
+        <div class="glass-panel-glow w-full max-w-md rounded-3xl p-6 border border-gold-500/50 relative shadow-2xl success-pop">
+            <button onclick="closeShareModal()" onmouseenter="playSound('hover')" class="absolute top-4 right-4 text-slate-400 hover:text-white w-8 h-8 rounded-full bg-dark-950 border border-slate-800 flex items-center justify-center">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+            <div class="text-center">
+                <div class="w-16 h-16 mx-auto rounded-2xl bg-gold-500/20 border border-gold-500/40 flex items-center justify-center text-gold-400 text-2xl mb-4">
+                    <i class="fa-solid fa-share-nodes"></i>
+                </div>
+                <h3 class="text-xl font-black text-white mb-2">উইশলিস্ট শেয়ার করুন</h3>
+                <p class="text-xs text-slate-400 mb-5">আপনার উইশলিস্টের লিঙ্ক কপি করে বন্ধুদের সাথে শেয়ার করুন</p>
+                <div class="p-3 bg-dark-950 border border-slate-800 rounded-xl flex items-center gap-2 mb-4">
+                    <input type="text" id="shareLink" readonly value="https://aurora.com.bd/wishlist/abc123" class="flex-1 bg-transparent border-none outline-none text-xs text-slate-300">
+                    <button onclick="copyShareLink()" onmouseenter="playSound('hover')" class="w-8 h-8 rounded-lg bg-emerald-500 text-slate-950 flex items-center justify-center" id="copyShareBtn">
+                        <i class="fa-solid fa-copy text-xs"></i>
+                    </button>
+                </div>
+                <div class="grid grid-cols-4 gap-2">
+                    <a href="#" onclick="playSound('click'); return false;" class="flex flex-col items-center gap-1.5 p-3 bg-dark-950 border border-slate-800 rounded-xl hover:border-emerald-500/50 transition">
+                        <i class="fa-brands fa-whatsapp text-emerald-400 text-lg"></i>
+                        <span class="text-[9px] font-bold text-slate-400">WhatsApp</span>
+                    </a>
+                    <a href="#" onclick="playSound('click'); return false;" class="flex flex-col items-center gap-1.5 p-3 bg-dark-950 border border-slate-800 rounded-xl hover:border-emerald-500/50 transition">
+                        <i class="fa-brands fa-facebook text-blue-400 text-lg"></i>
+                        <span class="text-[9px] font-bold text-slate-400">Facebook</span>
+                    </a>
+                    <a href="#" onclick="playSound('click'); return false;" class="flex flex-col items-center gap-1.5 p-3 bg-dark-950 border border-slate-800 rounded-xl hover:border-emerald-500/50 transition">
+                        <i class="fa-brands fa-telegram text-cyan-400 text-lg"></i>
+                        <span class="text-[9px] font-bold text-slate-400">Telegram</span>
+                    </a>
+                    <a href="#" onclick="playSound('click'); return false;" class="flex flex-col items-center gap-1.5 p-3 bg-dark-950 border border-slate-800 rounded-xl hover:border-emerald-500/50 transition">
+                        <i class="fa-solid fa-envelope text-gold-400 text-lg"></i>
+                        <span class="text-[9px] font-bold text-slate-400">ইমেইল</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ===== 1. Cursor particle trail =====
+        const canvas = document.getElementById('cursorCanvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+        window.addEventListener('resize', resizeCanvas); resizeCanvas();
+        window.addEventListener('mousemove', (e) => {
+            for (let i = 0; i < 2; i++) {
+                particles.push({ x: e.clientX, y: e.clientY, size: Math.random() * 4 + 1, color: Math.random() > 0.5 ? '#10b981' : '#f59e0b', alpha: 1, vx: (Math.random() - 0.5) * 1.5, vy: (Math.random() - 0.5) * 1.5 });
+            }
+        });
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach((p, index) => {
+                p.x += p.vx; p.y += p.vy; p.alpha -= 0.025;
+                ctx.save(); ctx.globalAlpha = p.alpha; ctx.fillStyle = p.color;
+                ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+                if (p.alpha <= 0) particles.splice(index, 1);
+            });
+            requestAnimationFrame(animateParticles);
+        }
+        animateParticles();
+
+        // ===== 2. CRITICAL FIX: Tilt cards — attaches fresh each render =====
+        function initTiltCards() {
+            document.querySelectorAll('.tilt-card').forEach(card => {
+                // Remove old listeners by cloning? Simpler: use a flag
+                if (card.dataset.tiltInit === '1') return;
+                card.dataset.tiltInit = '1';
+
+                card.addEventListener('mousemove', (e) => {
+                    const rect = card.getBoundingClientRect();
+                    const x = e.clientX - rect.left;
+                    const y = e.clientY - rect.top;
+                    const cx = rect.width / 2;
+                    const cy = rect.height / 2;
+                    const rotateX = ((y - cy) / cy) * -12;
+                    const rotateY = ((x - cx) / cx) * 12;
+                    card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.02, 1.02, 1.02)`;
+                    const flare = card.querySelector('.flare-overlay');
+                    if (flare) {
+                        flare.style.setProperty('--x', `${(x / rect.width) * 100}%`);
+                        flare.style.setProperty('--y', `${(y / rect.height) * 100}%`);
+                    }
+                });
+                card.addEventListener('mouseleave', () => {
+                    card.style.transform = `perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)`;
+                });
+            });
+        }
+
+        // ===== 3. Magnetic buttons =====
+        function initMagneticButtons() {
+            document.querySelectorAll('.magnetic-btn').forEach(btn => {
+                if (btn.dataset.magInit === '1') return;
+                btn.dataset.magInit = '1';
+                btn.addEventListener('mousemove', (e) => {
+                    const rect = btn.getBoundingClientRect();
+                    const x = e.clientX - rect.left - rect.width / 2;
+                    const y = e.clientY - rect.top - rect.height / 2;
+                    btn.style.transform = `translate(${x * 0.25}px, ${y * 0.25}px)`;
+                });
+                btn.addEventListener('mouseleave', () => { btn.style.transform = `translate(0px, 0px)`; });
+            });
+        }
+
+        // ===== 4. Click ripple =====
+        window.addEventListener('click', (e) => {
+            playSound('pop');
+            const ripple = document.createElement('div');
+            ripple.className = 'click-ripple';
+            ripple.style.left = `${e.clientX - 20}px`;
+            ripple.style.top = `${e.clientY - 20}px`;
+            ripple.style.width = '40px'; ripple.style.height = '40px';
+            document.body.appendChild(ripple);
+            setTimeout(() => ripple.remove(), 600);
+        });
+
+        // ===== 5. Reading progress =====
+        window.addEventListener('scroll', () => {
+            const s = window.scrollY, d = document.documentElement.scrollHeight - window.innerHeight;
+            document.getElementById('readingProgress').style.width = `${d > 0 ? (s / d) * 100 : 0}%`;
+        });
+
+        // ============================================================
+        // WISHLIST SYSTEM
+        // ============================================================
+        const allProducts = [
+            { id: 1, category: 'watch', catName: 'স্মার্টওয়াচ', name: 'AURORA CyberWatch Pro X', price: 2990, oldPrice: 4200, rating: 5, reviews: 28, stock: 12, isNew: true, img: 'https://images.unsplash.com/photo-1508685096489-7aacd43bd3b1?auto=format&fit=crop&w=600&q=80', desc: '১.৮৫ ইঞ্চি অ্যামোলেড ডিসপ্লে, সেন্সর সহ ৭ দিনের ব্যাটারি লাইফ।' },
+            { id: 2, category: 'audio', catName: 'অডিও', name: 'সাইবার ট্রু ওয়্যারলেস ইয়ারবাডস', price: 1850, oldPrice: 2700, rating: 5, reviews: 19, stock: 8, isNew: true, img: 'https://images.unsplash.com/photo-1590658268037-6bf12165a8df?auto=format&fit=crop&w=600&q=80', desc: 'অ্যাক্টিভ নয়েজ ক্যানসেলেশন, ক্রিস্টাল সাউন্ড এবং ৪০ ঘণ্টার প্লেব্যাক।' },
+            { id: 3, category: 'accessories', catName: 'অ্যাক্সেসরিজ', name: '৬৫W আল্ট্রা ফাস্ট চার্জার ডক', price: 1450, oldPrice: 2100, rating: 4, reviews: 12, stock: 15, isNew: true, img: 'https://images.unsplash.com/photo-1609592424009-88062828b122?auto=format&fit=crop&w=600&q=80', desc: 'একসাথে ৩টি ডিভাইস দ্রুত চার্জিং সাপোর্ট করে।' },
+            { id: 4, category: 'gaming', catName: 'গেমিং', name: 'সাইবারস্পেস মেকানিক্যাল কীবোর্ড', price: 3200, oldPrice: 4500, rating: 5, reviews: 36, stock: 6, isNew: true, img: 'https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=600&q=80', desc: 'RGB ব্যাকলিট, মেকানিক্যাল কী এবং আরামদায়ক টাইপিং।' },
+            { id: 5, category: 'audio', catName: 'অডিও', name: 'AURORA BassBoost হেডফোন', price: 2490, oldPrice: 3300, rating: 5, reviews: 41, stock: 10, isNew: false, img: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=600&q=80', desc: 'গভীর বেস ও দীর্ঘ সময় ব্যবহারের জন্য আরামদায়ক ডিজাইন।' },
+            { id: 6, category: 'watch', catName: 'স্মার্টওয়াচ', name: 'স্মার্ট ফিটনেস ব্যান্ড S2', price: 1290, oldPrice: 1790, rating: 4, reviews: 16, stock: 18, isNew: true, img: 'https://images.unsplash.com/photo-1575311373937-040b8e1fd5b6?auto=format&fit=crop&w=600&q=80', desc: 'দৈনিক অ্যাক্টিভিটি ট্র্যাকিং ও স্মার্ট নোটিফিকেশন।' },
+            { id: 7, category: 'accessories', catName: 'অ্যাক্সেসরিজ', name: 'ম্যাগনেটিক ওয়্যারলেস চার্জার', price: 990, oldPrice: 1490, rating: 4, reviews: 23, stock: 9, isNew: false, img: 'https://images.unsplash.com/photo-1583394838336-acd977736f90?auto=format&fit=crop&w=600&q=80', desc: 'কমপ্যাক্ট ডিজাইন, দৈনন্দিন চার্জিংয়ের জন্য উপযোগী।' },
+            { id: 8, category: 'gaming', catName: 'গেমিং', name: 'RGB গেমিং মাউস X7', price: 1150, oldPrice: 1650, rating: 5, reviews: 31, stock: 14, isNew: true, img: 'https://images.unsplash.com/photo-1527814050087-3793815479db?auto=format&fit=crop&w=600&q=80', desc: 'অ্যাডজাস্টেবল DPI ও RGB লাইটিংসহ গেমিং মাউস।' },
+            { id: 9, category: 'accessories', catName: 'অ্যাক্সেসরিজ', name: 'প্রিমিয়াম USB-C হাব ৬-ইন-১', price: 2190, oldPrice: 2890, rating: 5, reviews: 14, stock: 7, isNew: false, img: 'https://images.unsplash.com/photo-1625842268584-8f3296236761?auto=format&fit=crop&w=600&q=80', desc: 'একাধিক পোর্টে ল্যাপটপ কানেক্টিভিটি বাড়ান সহজেই।' },
+            { id: 10, category: 'audio', catName: 'অডিও', name: 'কমপ্যাক্ট ব্লুটুথ স্পিকার', price: 1590, oldPrice: 2200, rating: 4, reviews: 25, stock: 11, isNew: true, img: 'https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?auto=format&fit=crop&w=600&q=80', desc: 'ছোট আকারে শক্তিশালী সাউন্ড এবং পোর্টেবল ডিজাইন।' },
+            { id: 11, category: 'watch', catName: 'স্মার্টওয়াচ', name: 'AURORA Classic Smartwatch', price: 2790, oldPrice: 3690, rating: 5, reviews: 20, stock: 5, isNew: false, img: 'https://images.unsplash.com/photo-1544117519-31a4b719223d?auto=format&fit=crop&w=600&q=80', desc: 'স্টাইলিশ লুক ও দৈনন্দিন স্মার্ট ফিচার।' },
+            { id: 12, category: 'gaming', catName: 'গেমিং', name: 'প্রো গেমিং কন্ট্রোলার', price: 1990, oldPrice: 2690, rating: 4, reviews: 18, stock: 4, isNew: false, img: 'https://images.unsplash.com/photo-1606144042614-b2417e99c4e3?auto=format&fit=crop&w=600&q=80', desc: 'গেমিংয়ের জন্য আরামদায়ক গ্রিপ ও দ্রুত রেসপন্স।' }
+        ];
+
+        let wishlistIds = new Set([1, 2, 4, 5, 8]);
+        let currentFilter = 'all';
+
+        try {
+            const saved = localStorage.getItem('aurora_wishlist');
+            if (saved) {
+                const arr = JSON.parse(saved);
+                if (Array.isArray(arr)) wishlistIds = new Set(arr);
+            }
+        } catch (e) {}
+
+        function saveWishlist() {
+            try { localStorage.setItem('aurora_wishlist', JSON.stringify([...wishlistIds])); } catch (e) {}
+        }
+
+        function getWishlistProducts() { return allProducts.filter(p => wishlistIds.has(p.id)); }
+
+        // ===== Render wishlist — EXACT home-page card markup with full interactivity =====
+        function renderWishlist() {
+            const grid = document.getElementById('wishlistGrid');
+            const empty = document.getElementById('emptyWishlist');
+            const countText = document.getElementById('wishlistCountText');
+            const valueText = document.getElementById('wishlistValueText');
+
+            const bengaliDigits = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
+            function toBn(num) { return num.toString().split('').map(d => bengaliDigits[parseInt(d)] || d).join(''); }
+
+            let products = getWishlistProducts();
+            if (currentFilter !== 'all') products = products.filter(p => p.category === currentFilter);
+
+            const totalValue = products.reduce((s, p) => s + p.price, 0);
+            countText.textContent = toBn(products.length);
+            valueText.textContent = `৳${toBn(totalValue.toLocaleString('en-US'))}`;
+
+            if (products.length === 0) {
+                grid.innerHTML = '';
+                empty.classList.remove('hidden');
+                updateSummary();
+                return;
+            }
+            empty.classList.add('hidden');
+
+            // ⬇ SAME CARD MARKUP AS HOME PAGE — now with tilt-wrapper preserve-3d ⬇
+            grid.innerHTML = products.map(p => {
+                const discount = p.oldPrice > p.price ? Math.round((p.oldPrice - p.price) / p.oldPrice * 100) : 0;
+                const stars = '<i class="fa-solid fa-star"></i>'.repeat(Math.max(0, Math.min(5, p.rating || 0)));
+                const isOutOfStock = p.stock <= 0;
+                const isLowStock = p.stock > 0 && p.stock <= 5;
+                const stockLabel = isOutOfStock ? 'স্টক আউট' : (isLowStock ? 'স্টক কম' : 'স্টক আছে');
+                const stockClass = isOutOfStock ? 'text-rose-400 bg-rose-500/10 border-rose-500/30' : (isLowStock ? 'text-amber-300 bg-amber-500/10 border-amber-500/30' : 'text-emerald-400 bg-emerald-500/10 border-emerald-500/30');
+                const disabledAction = isOutOfStock ? 'disabled aria-disabled="true"' : '';
+                const disabledButtonClass = isOutOfStock ? 'opacity-40 cursor-not-allowed grayscale' : '';
+
+                return `
+                <article class="wishlist-card tilt-card glass-panel rounded-2xl p-3 sm:p-4 border border-slate-800 hover:border-pink-500/60 transition group flex flex-col min-w-0 wishlist-reveal" data-id="${p.id}">
+                    <div class="flare-overlay absolute inset-0 rounded-2xl pointer-events-none"></div>
+                    <div class="relative overflow-hidden rounded-xl bg-dark-950 mb-3">
+                        <button type="button" onclick="removeFromWishlist(${p.id}, this)" onmouseenter="playSound('hover')" aria-label="উইশলিস্ট থেকে সরান" title="উইশলিস্ট থেকে সরান" class="wishlist-active absolute top-2 left-2 z-10 w-8 h-8 rounded-full flex items-center justify-center text-xs"><i class="fa-solid fa-heart"></i></button>
+                        <button type="button" onclick="quickView(${p.id})" onmouseenter="playSound('hover')" aria-label="দ্রুত দেখুন" class="absolute top-2 right-2 z-10 w-8 h-8 rounded-full bg-dark-900/90 text-slate-200 hover:text-emerald-400 flex items-center justify-center text-xs"><i class="fa-solid fa-eye"></i></button>
+                        <img src="${p.img}" alt="${p.name}" loading="lazy" class="card-img w-full h-40 sm:h-44 object-cover">
+                    </div>
+                    <h3 title="${p.name}" class="font-bold text-white text-sm text-center truncate whitespace-nowrap mb-2">${p.name}</h3>
+                    <div class="flex items-center justify-between gap-2 text-[10px] mb-3">
+                        <div class="flex items-center gap-1 text-gold-400 min-w-0">${stars}<span class="text-slate-500 text-[9px] ml-1">(${p.reviews})</span></div>
+                        <span class="shrink-0 inline-flex items-center rounded-full border px-2 py-1 text-[9px] font-bold ${stockClass}">${stockLabel}</span>
+                    </div>
+                    <div class="mt-auto pt-3 border-t border-slate-800">
+                        <div class="flex items-center justify-between gap-1 mb-3 min-w-0">
+                            <div class="flex items-baseline gap-2 min-w-0 whitespace-nowrap"><span class="text-base sm:text-lg font-tech font-bold text-emerald-400">৳${p.price.toLocaleString('en-US')}</span><span class="text-[10px] sm:text-xs text-slate-500 line-through">৳${p.oldPrice.toLocaleString('en-US')}</span></div>
+                            <span class="shrink-0 text-[10px] font-bold text-gold-400">-${discount}%</span>
+                        </div>
+                        <div class="grid grid-cols-[1fr_42px] gap-2">
+                            <button type="button" onclick="openCheckoutModal('${p.name.replace(/'/g, "\\'")}', ${p.price})" onmouseenter="playSound('hover')" ${disabledAction} class="magnetic-btn w-full px-2 py-3 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs rounded-xl shadow-lg shadow-emerald-500/15 ${disabledButtonClass}">${isOutOfStock ? 'স্টক আউট' : 'এখনই অর্ডার'}</button>
+                            <button type="button" onclick="addToCart(${p.id})" onmouseenter="playSound('hover')" aria-label="কার্টে যোগ করুন" title="কার্টে যোগ করুন" ${disabledAction} class="w-[42px] py-3 bg-dark-950 border border-slate-700 hover:border-emerald-500 text-emerald-400 rounded-xl flex items-center justify-center ${disabledButtonClass}"><i class="fa-solid fa-cart-plus"></i></button>
+                        </div>
+                    </div>
+                </article>`;
+            }).join('');
+
+            // Attach interactivity AFTER render (with data-flag to prevent double-binding)
+            initTiltCards();
+            initMagneticButtons();
+            updateSummary();
+        }
+
+        function updateSummary() {
+            const products = getWishlistProducts();
+            const bengaliDigits = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
+            function toBn(num) { return num.toString().split('').map(d => bengaliDigits[parseInt(d)] || d).join(''); }
+            const total = products.reduce((s, p) => s + p.price, 0);
+            const originalTotal = products.reduce((s, p) => s + p.oldPrice, 0);
+            const savings = originalTotal - total;
+            const savingsPercent = originalTotal > 0 ? Math.round((savings / originalTotal) * 100) : 0;
+            document.getElementById('summaryCount').textContent = `${toBn(products.length)}টি`;
+            document.getElementById('summaryTotal').textContent = `৳${toBn(total.toLocaleString('en-US'))}`;
+            document.getElementById('summarySavings').textContent = `৳${toBn(savings.toLocaleString('en-US'))}`;
+            document.getElementById('savingsPercent').textContent = `${toBn(savingsPercent)}%`;
+            document.getElementById('savingsBar').style.width = `${savingsPercent}%`;
+        }
+
+        function removeFromWishlist(id, btn) {
+            playSound('remove');
+            const card = btn.closest('.wishlist-card');
+            if (card) card.classList.add('card-removing');
+            setTimeout(() => {
+                wishlistIds.delete(id);
+                saveWishlist();
+                renderWishlist();
+                showToast('উইশলিস্ট থেকে সরানো হয়েছে', 'remove');
+            }, 400);
+        }
+
+        function clearWishlist() {
+            if (wishlistIds.size === 0) return;
+            playSound('click');
+            if (confirm('আপনি কি নিশ্চিত যে সব প্রোডাক্ট উইশলিস্ট থেকে মুছে ফেলতে চান?')) {
+                wishlistIds.clear();
+                saveWishlist();
+                renderWishlist();
+                showToast('উইশলিস্ট খালি করা হয়েছে', 'remove');
+            }
+        }
+
+        function moveAllToCart() {
+            if (wishlistIds.size === 0) { showToast('উইশলিস্টে কোনো প্রোডাক্ট নেই', 'error'); return; }
+            playSound('win');
+            if (typeof confetti === 'function') confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 }, colors: ['#10b981', '#f59e0b', '#ec4899'] });
+            showToast(`${wishlistIds.size}টি প্রোডাক্ট কার্টে যোগ করা হয়েছে!`, 'success');
+        }
+
+        function filterWishlist(cat, btn) {
+            playSound('click');
+            currentFilter = cat;
+            document.querySelectorAll('.wishlist-tab').forEach(t => {
+                t.classList.remove('active');
+                t.classList.add('bg-dark-900', 'text-slate-300');
+            });
+            btn.classList.add('active');
+            btn.classList.remove('bg-dark-900', 'text-slate-300');
+            renderWishlist();
+        }
+
+        function quickView(id) {
+            playSound('click');
+            const p = allProducts.find(x => x.id === id);
+            if (!p) return;
+            document.getElementById('qvImg').src = p.img;
+            document.getElementById('qvTitle').innerText = p.name;
+            document.getElementById('qvDesc').innerText = p.desc;
+            document.getElementById('qvPrice').innerText = `৳${p.price}`;
+            document.getElementById('qvOldPrice').innerText = `৳${p.oldPrice}`;
+            document.getElementById('qvTag').innerText = p.catName;
+            document.getElementById('qvBuyBtn').onclick = () => { closeQuickView(); openCheckoutModal(p.name, p.price); };
+            document.getElementById('quickViewModal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+        function closeQuickView() {
+            playSound('click');
+            document.getElementById('quickViewModal').classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+
+        function openCheckoutModal(name, price) {
+            playSound('click');
+            if (typeof confetti === 'function') confetti({ particleCount: 80, spread: 70, origin: { y: 0.6 } });
+            setTimeout(() => {
+                alert(`অর্ডার কনফার্ম!\n\nপণ্য: ${name}\nমূল্য: ৳${price.toLocaleString('en-US')}\n\nআমাদের প্রতিনিধি শীঘ্রই কল করে কনফার্ম করবেন।`);
+            }, 200);
+        }
+
+        function addToCart(id) {
+            playSound('click');
+            const p = allProducts.find(x => x.id === id);
+            if (typeof confetti === 'function') confetti({ particleCount: 50, spread: 60, origin: { y: 0.7 }, colors: ['#10b981', '#f59e0b'] });
+            showToast(`${p.name} কার্টে যোগ হয়েছে`, 'success');
+        }
+
+        function shareWishlist() {
+            playSound('click');
+            document.getElementById('shareModal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+        function closeShareModal() {
+            playSound('click');
+            document.getElementById('shareModal').classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+        function copyShareLink() {
+            playSound('click');
+            const link = document.getElementById('shareLink');
+            link.select();
+            navigator.clipboard.writeText(link.value).then(() => {
+                const btn = document.getElementById('copyShareBtn');
+                const original = btn.innerHTML;
+                btn.innerHTML = '<i class="fa-solid fa-check text-xs"></i>';
+                showToast('লিঙ্ক কপি হয়েছে!', 'success');
+                setTimeout(() => { btn.innerHTML = original; }, 1500);
+            });
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            const colors = {
+                success: { bg: 'bg-emerald-500/20', border: 'border-emerald-500/50', text: 'text-emerald-300', icon: 'fa-circle-check' },
+                error: { bg: 'bg-rose-500/20', border: 'border-rose-500/50', text: 'text-rose-300', icon: 'fa-circle-exclamation' },
+                remove: { bg: 'bg-gold-500/20', border: 'border-gold-500/50', text: 'text-gold-300', icon: 'fa-trash' }
+            };
+            const c = colors[type] || colors.success;
+            toast.className = `toast pointer-events-auto glass-panel-glow rounded-xl border ${c.border} ${c.bg} px-4 py-3 flex items-center gap-2.5 shadow-2xl min-w-[220px]`;
+            toast.innerHTML = `<i class="fa-solid ${c.icon} ${c.text} text-sm"></i><span class="text-xs font-bold text-white">${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.classList.add('toast-out');
+                setTimeout(() => toast.remove(), 350);
+            }, 3000);
+        }
+
+        document.getElementById('quickViewModal').addEventListener('click', (e) => { if (e.target.id === 'quickViewModal') closeQuickView(); });
+        document.getElementById('shareModal').addEventListener('click', (e) => { if (e.target.id === 'shareModal') closeShareModal(); });
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeQuickView(); closeShareModal(); } });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            initMagneticButtons();
+            renderWishlist();
+        });
+    </script>
+</body>
+</html>

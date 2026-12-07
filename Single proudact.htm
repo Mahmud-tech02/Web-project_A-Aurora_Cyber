@@ -1,0 +1,1102 @@
+<!DOCTYPE html>
+<html lang="bn" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AURORA CyberWatch Pro X | AURORA CYBER</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&family=Orbitron:wght@600;700;800;900&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        emerald: { 950: '#022c22', 900: '#064e3b', 800: '#065f46', 500: '#10b981', 400: '#34d399' },
+                        gold: { 400: '#fbbf24', 500: '#f59e0b', 600: '#d97706' },
+                        dark: { 950: '#050a0f', 900: '#0f172a', 800: '#1e293b', 700: '#334155' }
+                    },
+                    fontFamily: { sans: ['Hind Siliguri', 'sans-serif'], tech: ['Orbitron', 'sans-serif'] },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'float': 'float 4s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        float: { '0%, 100%': { transform: 'translateY(0px)' }, '50%': { transform: 'translateY(-12px)' } }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        html, body { background-color: #050a0f; color: #f8fafc; }
+        body { font-family: 'Hind Siliguri', sans-serif; overflow-x: hidden; background-color: #050a0f; }
+
+        .glass-panel { background: rgba(15, 23, 42, 0.92); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(255, 255, 255, 0.08); }
+        .glass-panel-glow { background: rgba(15, 23, 42, 0.96); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(16, 185, 129, 0.3); box-shadow: 0 0 30px rgba(16, 185, 129, 0.15); }
+        .text-gradient-gold { background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 50%, #10b981 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+        .tilt-card { transform-style: preserve-3d; perspective: 1000px; transition: transform 0.15s ease-out, box-shadow 0.15s ease-out; will-change: transform; }
+        .tilt-content { transform: translateZ(30px); }
+        .flare-overlay { pointer-events: none; background: radial-gradient(circle at var(--x, 50%) var(--y, 50%), rgba(255, 255, 255, 0.12) 0%, transparent 60%); }
+
+        .click-ripple { position: absolute; border-radius: 50%; background: rgba(16, 185, 129, 0.4); transform: scale(0); animation: ripple-animation 0.6s linear; pointer-events: none; }
+        @keyframes ripple-animation { to { transform: scale(4); opacity: 0; } }
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #050a0f; }
+        ::-webkit-scrollbar-thumb { background: #10b981; border-radius: 3px; }
+
+        #cursorCanvas { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 9999; }
+        #readingProgress { position: fixed; top: 0; left: 0; height: 3px; background: linear-gradient(90deg, #10b981, #f59e0b); z-index: 10000; width: 0%; transition: width 0.1s linear; }
+
+        /* ===== IMAGE GALLERY ===== */
+        .main-image-wrapper {
+            position: relative;
+            overflow: hidden;
+            border-radius: 1.5rem;
+            background: #050a0f;
+        }
+        .main-image-wrapper img {
+            transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .main-image-wrapper:hover img {
+            transform: scale(1.08);
+        }
+
+        /* Zoom lens effect */
+        .zoom-lens {
+            position: absolute;
+            width: 150px;
+            height: 150px;
+            border: 2px solid rgba(16, 185, 129, 0.6);
+            border-radius: 1rem;
+            background-repeat: no-repeat;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+            box-shadow: 0 0 30px rgba(16, 185, 129, 0.4);
+            z-index: 20;
+        }
+        .main-image-wrapper:hover .zoom-lens { opacity: 1; }
+
+        /* Thumbnail */
+        .thumb-img {
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+            cursor: pointer;
+        }
+        .thumb-img:hover { border-color: rgba(16, 185, 129, 0.5); transform: translateY(-2px); }
+        .thumb-img.active { border-color: #10b981; box-shadow: 0 0 15px rgba(16, 185, 129, 0.3); }
+
+        /* ===== VARIANT / COLOR SWATCH ===== */
+        .variant-swatch {
+            transition: all 0.25s ease;
+            cursor: pointer;
+            position: relative;
+        }
+        .variant-swatch.active {
+            transform: scale(1.15);
+            box-shadow: 0 0 0 2px #050a0f, 0 0 0 4px #10b981;
+        }
+        .variant-swatch:hover { transform: scale(1.1); }
+
+        /* ===== QUANTITY CONTROL ===== */
+        .qty-input {
+            width: 60px;
+            text-align: center;
+            background: transparent;
+            border: none;
+            outline: none;
+            color: #f8fafc;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 800;
+            font-size: 1rem;
+        }
+        .qty-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 0.75rem;
+            background: #050a0f;
+            border: 1px solid #334155;
+            color: #94a3b8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.25s ease;
+            cursor: pointer;
+        }
+        .qty-btn:hover { border-color: #10b981; color: #34d399; }
+
+        /* ===== TABS (Description / Specs / Reviews) ===== */
+        .detail-tab {
+            position: relative;
+            padding: 0.875rem 1.25rem;
+            font-size: 0.8125rem;
+            font-weight: 800;
+            color: #64748b;
+            transition: color 0.3s ease;
+            cursor: pointer;
+            background: transparent;
+            border: none;
+            white-space: nowrap;
+        }
+        .detail-tab.active { color: #34d399; }
+        .detail-tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, #10b981, #f59e0b);
+            border-radius: 2px;
+        }
+        .tab-content { animation: tabFade 0.4s ease; }
+        @keyframes tabFade {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ===== STAR RATING ===== */
+        .star-rating { color: #fbbf24; }
+        .star-rating .fa-star { transition: transform 0.2s ease; }
+        .star-rating:hover .fa-star { transform: scale(1.15); }
+
+        /* ===== REVIEW BAR ===== */
+        .review-bar { height: 8px; background: #1e293b; border-radius: 4px; overflow: hidden; }
+        .review-bar-fill { height: 100%; background: linear-gradient(90deg, #f59e0b, #fbbf24); border-radius: 4px; transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1); }
+
+        /* ===== ACCORDION ===== */
+        .accordion-item { transition: all 0.3s ease; }
+        .accordion-answer {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.35s ease, opacity 0.3s ease;
+            opacity: 0;
+        }
+        .accordion-item.open .accordion-answer { max-height: 300px; opacity: 1; }
+        .accordion-item.open .accordion-icon { transform: rotate(180deg); color: #fbbf24; }
+        .accordion-icon { transition: transform 0.3s ease, color 0.3s ease; }
+
+        /* ===== MODAL ===== */
+        .modal-backdrop { backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+        .success-pop { animation: successPop 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        @keyframes successPop { from { opacity: 0; transform: scale(0.8); } to { opacity: 1; transform: scale(1); } }
+
+        /* ===== TOAST ===== */
+        .toast { animation: toastIn 0.35s cubic-bezier(0.4, 0, 0.2, 1); }
+        @keyframes toastIn { from { opacity: 0; transform: translateX(100px); } to { opacity: 1; transform: translateX(0); } }
+        .toast-out { animation: toastOut 0.35s ease forwards; }
+        @keyframes toastOut { to { opacity: 0; transform: translateX(100px); } }
+
+        /* ===== TRUST BADGE PULSE ===== */
+        .trust-pulse { animation: trustPulse 2.5s ease-in-out infinite; }
+        @keyframes trustPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.3); } 50% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); } }
+
+        /* ===== COUNTDOWN ===== */
+        .countdown-digit { font-variant-numeric: tabular-nums; }
+
+        /* ===== STOCK BAR ===== */
+        .stock-bar-fill { transition: width 1s cubic-bezier(0.4, 0, 0.2, 1); }
+
+        /* ===== SHARE BUTTON PULSE ===== */
+        .share-pulse { animation: sharePulse 2s ease-in-out infinite; }
+        @keyframes sharePulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.4); } 50% { box-shadow: 0 0 0 8px rgba(245, 158, 11, 0); } }
+
+        /* ===== REVIEW CARD ===== */
+        .review-card { transition: all 0.3s ease; }
+        .review-card:hover { transform: translateY(-2px); border-color: rgba(16, 185, 129, 0.4); }
+
+        /* ===== RELATED CARD REVEAL ===== */
+        .related-reveal { animation: relatedReveal 0.5s cubic-bezier(0.4, 0, 0.2, 1) both; }
+        @keyframes relatedReveal { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* ===== WISHLIST ACTIVE ===== */
+        .wishlist-active { background: #ec4899 !important; color: white !important; border-color: #ec4899 !important; }
+    </style>
+</head>
+<body class="selection:bg-emerald-500 selection:text-slate-950 relative">
+
+    <div id="readingProgress"></div>
+    <canvas id="cursorCanvas"></canvas>
+
+    <script>
+        let soundOn = true;
+        let audioCtx = null;
+        try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { audioCtx = null; }
+
+        function playSound(type) {
+            if (!soundOn || !audioCtx) return;
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain); gain.connect(audioCtx.destination);
+
+            if (type === 'hover') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(320, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(640, audioCtx.currentTime + 0.04);
+                gain.gain.setValueAtTime(0.015, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.04);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.04);
+            } else if (type === 'click') {
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(650, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(220, audioCtx.currentTime + 0.06);
+                gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.06);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.06);
+            } else if (type === 'win') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(440, audioCtx.currentTime);
+                osc.frequency.setValueAtTime(660, audioCtx.currentTime + 0.1);
+                osc.frequency.setValueAtTime(880, audioCtx.currentTime + 0.2);
+                gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.4);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.4);
+            } else if (type === 'pop') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(800, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(1200, audioCtx.currentTime + 0.05);
+                gain.gain.setValueAtTime(0.03, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.05);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.05);
+            } else if (type === 'error') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(200, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(100, audioCtx.currentTime + 0.15);
+                gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.15);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.15);
+            }
+        }
+    </script>
+
+    <div class="fixed top-[-100px] left-[-100px] w-[500px] h-[500px] bg-emerald-600/10 rounded-full blur-[150px] pointer-events-none z-0"></div>
+    <div class="fixed top-1/2 right-[-100px] w-[550px] h-[550px] bg-gold-500/10 rounded-full blur-[170px] pointer-events-none z-0"></div>
+
+    <!-- ==================== MAIN CONTENT ==================== -->
+    <main class="relative z-10">
+
+        <!-- BREADCRUMB -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-4">
+            <nav class="flex items-center gap-2 text-[11px] text-slate-500">
+                <a href="#" onmouseenter="playSound('hover')" class="hover:text-emerald-400 transition"><i class="fa-solid fa-house mr-1"></i>হোম</a>
+                <i class="fa-solid fa-chevron-right text-[8px]"></i>
+                <a href="#" onmouseenter="playSound('hover')" class="hover:text-emerald-400 transition">স্মার্টওয়াচ</a>
+                <i class="fa-solid fa-chevron-right text-[8px]"></i>
+                <span class="text-emerald-400 truncate">AURORA CyberWatch Pro X</span>
+            </nav>
+        </section>
+
+        <!-- ==================== PRODUCT MAIN SECTION ==================== -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10">
+
+                <!-- ===== LEFT: IMAGE GALLERY ===== -->
+                <div class="lg:col-span-7 space-y-4">
+                    <!-- Main Image with zoom -->
+                    <div class="main-image-wrapper glass-panel border border-slate-800 p-4 sm:p-6">
+                        <div class="relative">
+                            <!-- Sale badge -->
+                            <div class="absolute top-3 left-3 z-20 flex flex-col gap-1.5">
+                                <span class="px-3 py-1 bg-gradient-to-r from-gold-500 to-emerald-500 text-slate-950 font-black text-[10px] rounded-full shadow-lg">🔥 -৩৩%</span>
+                                <span class="px-3 py-1 bg-emerald-500 text-slate-950 font-black text-[10px] rounded-full shadow-lg">✨ নতুন</span>
+                            </div>
+
+                            <!-- Wishlist & Share -->
+                            <div class="absolute top-3 right-3 z-20 flex flex-col gap-2">
+                                <button onclick="toggleWishlist(this)" onmouseenter="playSound('hover')" id="mainWishlistBtn" aria-label="উইশলিস্টে রাখুন" class="w-10 h-10 rounded-full bg-dark-900/90 border border-slate-700 text-pink-400 hover:bg-pink-500 hover:text-white flex items-center justify-center transition">
+                                    <i class="fa-regular fa-heart"></i>
+                                </button>
+                                <button onclick="shareProduct()" onmouseenter="playSound('hover')" aria-label="শেয়ার করুন" class="w-10 h-10 rounded-full bg-dark-900/90 border border-slate-700 text-slate-300 hover:text-emerald-400 flex items-center justify-center transition">
+                                    <i class="fa-solid fa-share-nodes"></i>
+                                </button>
+                            </div>
+
+                            <!-- Main image -->
+                            <img id="mainImage" src="https://images.unsplash.com/photo-1508685096489-7aacd43bd3b1?auto=format&fit=crop&w=800&q=80" alt="AURORA CyberWatch Pro X" class="w-full h-[350px] sm:h-[450px] object-contain cursor-crosshair rounded-2xl">
+
+                            <!-- Zoom lens -->
+                            <div id="zoomLens" class="zoom-lens"></div>
+                        </div>
+                    </div>
+
+                    <!-- Thumbnails -->
+                    <div class="grid grid-cols-4 gap-3">
+                        <button onclick="changeImage(this, 'https://images.unsplash.com/photo-1508685096489-7aacd43bd3b1?auto=format&fit=crop&w=800&q=80')" onmouseenter="playSound('hover')" class="thumb-img active glass-panel rounded-xl p-2 border border-slate-800">
+                            <img src="https://images.unsplash.com/photo-1508685096489-7aacd43bd3b1?auto=format&fit=crop&w=200&q=80" alt="View 1" class="w-full h-16 sm:h-20 object-cover rounded-lg">
+                        </button>
+                        <button onclick="changeImage(this, 'https://images.unsplash.com/photo-1544117519-31a4b719223d?auto=format&fit=crop&w=800&q=80')" onmouseenter="playSound('hover')" class="thumb-img glass-panel rounded-xl p-2 border border-slate-800">
+                            <img src="https://images.unsplash.com/photo-1544117519-31a4b719223d?auto=format&fit=crop&w=200&q=80" alt="View 2" class="w-full h-16 sm:h-20 object-cover rounded-lg">
+                        </button>
+                        <button onclick="changeImage(this, 'https://images.unsplash.com/photo-1575311373937-040b8e1fd5b6?auto=format&fit=crop&w=800&q=80')" onmouseenter="playSound('hover')" class="thumb-img glass-panel rounded-xl p-2 border border-slate-800">
+                            <img src="https://images.unsplash.com/photo-1575311373937-040b8e1fd5b6?auto=format&fit=crop&w=200&q=80" alt="View 3" class="w-full h-16 sm:h-20 object-cover rounded-lg">
+                        </button>
+                        <button onclick="changeImage(this, 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=800&q=80')" onmouseenter="playSound('hover')" class="thumb-img glass-panel rounded-xl p-2 border border-slate-800">
+                            <img src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=200&q=80" alt="View 4" class="w-full h-16 sm:h-20 object-cover rounded-lg">
+                        </button>
+                    </div>
+
+                    <!-- Trust badges row -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2">
+                        <div class="glass-panel rounded-xl border border-slate-800 p-2.5 text-center">
+                            <i class="fa-solid fa-shield-halved text-emerald-400 text-sm"></i>
+                            <p class="text-[9px] text-slate-400 mt-1 leading-tight">১০০% অরিজিনাল</p>
+                        </div>
+                        <div class="glass-panel rounded-xl border border-slate-800 p-2.5 text-center">
+                            <i class="fa-solid fa-truck-fast text-gold-400 text-sm"></i>
+                            <p class="text-[9px] text-slate-400 mt-1 leading-tight">দ্রুত ডেলিভারি</p>
+                        </div>
+                        <div class="glass-panel rounded-xl border border-slate-800 p-2.5 text-center">
+                            <i class="fa-solid fa-arrows-rotate text-emerald-400 text-sm"></i>
+                            <p class="text-[9px] text-slate-400 mt-1 leading-tight">৭ দিন রিটার্ন</p>
+                        </div>
+                        <div class="glass-panel rounded-xl border border-slate-800 p-2.5 text-center">
+                            <i class="fa-solid fa-headset text-gold-400 text-sm"></i>
+                            <p class="text-[9px] text-slate-400 mt-1 leading-tight">২৪/৭ সাপোর্ট</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ===== RIGHT: PRODUCT INFO ===== -->
+                <div class="lg:col-span-5 space-y-5">
+
+                    <!-- Category & brand -->
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span class="px-2.5 py-1 rounded-full bg-emerald-950/60 border border-emerald-500/30 text-emerald-400 text-[10px] font-bold">স্মার্টওয়াচ</span>
+                        <span class="px-2.5 py-1 rounded-full bg-gold-500/10 border border-gold-500/30 text-gold-400 text-[10px] font-bold">AURORA</span>
+                        <span class="px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 text-[10px] font-bold">ইন স্টক</span>
+                    </div>
+
+                    <!-- Title -->
+                    <div>
+                        <h1 class="text-2xl sm:text-3xl lg:text-4xl font-black text-white leading-tight">AURORA CyberWatch Pro X</h1>
+                        <p class="text-xs text-slate-400 mt-2 leading-relaxed">১.৮৫ ইঞ্চি অ্যামোলেড ডিসপ্লে, হার্ট রেট ও SpO2 সেন্সর, ৭ দিনের ব্যাটারি লাইফ — সম্পূর্ণ প্রিমিয়াম স্মার্টওয়াচ।</p>
+                    </div>
+
+                    <!-- Rating & reviews -->
+                    <div class="flex items-center gap-3">
+                        <div class="star-rating text-sm flex gap-0.5">
+                            <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+                        </div>
+                        <span class="text-xs text-slate-400">৪.৯ <span class="text-slate-600">(২৮ রিভিউ)</span></span>
+                        <button onclick="scrollToReviews()" onmouseenter="playSound('hover')" class="text-[10px] text-emerald-400 font-bold hover:underline">সব রিভিউ দেখুন →</button>
+                    </div>
+
+                    <!-- Price block -->
+                    <div class="glass-panel rounded-2xl border border-emerald-500/30 p-4">
+                        <div class="flex items-baseline gap-3 flex-wrap">
+                            <span class="text-3xl sm:text-4xl font-tech font-black text-emerald-400">৳২,৯৯০</span>
+                            <span class="text-sm text-slate-500 line-through">৳৪,২০০</span>
+                            <span class="px-2 py-0.5 rounded-full bg-gold-500/20 border border-gold-500/40 text-gold-400 text-[10px] font-black">-৩৩% সাশ্রয়</span>
+                        </div>
+                        <p class="text-[10px] text-slate-400 mt-2"><i class="fa-solid fa-tag text-gold-400 mr-1"></i>আপনি সাশ্রয় করছেন <span class="text-gold-400 font-bold">৳১,২১০</span></p>
+                    </div>
+
+                    <!-- Stock bar -->
+                    <div>
+                        <div class="flex justify-between text-[11px] mb-1.5">
+                            <span class="text-slate-400"><i class="fa-solid fa-fire text-gold-400 mr-1"></i>দ্রুত বিক্রি হচ্ছে!</span>
+                            <span class="text-emerald-400 font-bold">মাত্র ১২টি বাকি</span>
+                        </div>
+                        <div class="w-full bg-dark-800 h-2 rounded-full overflow-hidden">
+                            <div class="stock-bar-fill h-full bg-gradient-to-r from-gold-500 to-rose-500 rounded-full" style="width: 35%"></div>
+                        </div>
+                    </div>
+
+                    <!-- Color variants -->
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-bold text-slate-300">রঙ নির্বাচন করুন:</span>
+                            <span id="selectedColorName" class="text-[11px] text-emerald-400 font-bold">এমিরেল্ড গ্রিন</span>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <button onclick="selectVariant(this, 'এমিরেল্ড গ্রিন')" onmouseenter="playSound('hover')" class="variant-swatch active w-10 h-10 rounded-full border-2 border-slate-700" style="background: linear-gradient(135deg, #10b981, #34d399)"></button>
+                            <button onclick="selectVariant(this, 'চ্যাম্পিয়ন গোল্ড')" onmouseenter="playSound('hover')" class="variant-swatch w-10 h-10 rounded-full border-2 border-slate-700" style="background: linear-gradient(135deg, #f59e0b, #fbbf24)"></button>
+                            <button onclick="selectVariant(this, 'মেট ব্ল্যাক')" onmouseenter="playSound('hover')" class="variant-swatch w-10 h-10 rounded-full border-2 border-slate-700" style="background: linear-gradient(135deg, #334155, #1e293b)"></button>
+                            <button onclick="selectVariant(this, 'সিলভার')" onmouseenter="playSound('hover')" class="variant-swatch w-10 h-10 rounded-full border-2 border-slate-700" style="background: linear-gradient(135deg, #cbd5e1, #94a3b8)"></button>
+                        </div>
+                    </div>
+
+                    <!-- Quantity & Actions -->
+                    <div class="space-y-3">
+                        <div class="flex items-center gap-3">
+                            <span class="text-xs font-bold text-slate-300">পরিমাণ:</span>
+                            <div class="flex items-center gap-2 glass-panel rounded-xl border border-slate-800 p-1">
+                                <button onclick="changeQty(-1)" onmouseenter="playSound('hover')" class="qty-btn" aria-label="কমান"><i class="fa-solid fa-minus text-xs"></i></button>
+                                <input type="text" id="qtyInput" value="1" readonly class="qty-input">
+                                <button onclick="changeQty(1)" onmouseenter="playSound('hover')" class="qty-btn" aria-label="বাড়ান"><i class="fa-solid fa-plus text-xs"></i></button>
+                            </div>
+                            <span class="text-[10px] text-slate-500">সর্বোচ্চ ৫টি</span>
+                        </div>
+
+                        <!-- Main action buttons -->
+                        <div class="grid grid-cols-1 sm:grid-cols-[1fr_auto] gap-3">
+                            <button onclick="buyNow()" onmouseenter="playSound('hover')" class="magnetic-btn py-4 px-6 bg-gradient-to-r from-emerald-500 via-teal-500 to-gold-500 text-slate-950 font-black text-sm rounded-2xl shadow-xl shadow-emerald-500/20 flex items-center justify-center gap-2 hover:scale-[1.02] transition transform">
+                                <i class="fa-solid fa-bolt-lightning"></i> এখনই অর্ডার করুন
+                            </button>
+                            <button onclick="addToCart()" onmouseenter="playSound('hover')" class="magnetic-btn py-4 px-6 bg-dark-950 border-2 border-emerald-500/40 text-emerald-400 font-black text-sm rounded-2xl flex items-center justify-center gap-2 hover:bg-emerald-500/10 transition">
+                                <i class="fa-solid fa-cart-plus"></i> <span class="hidden sm:inline">কার্টে</span>
+                            </button>
+                        </div>
+
+                        <!-- Secondary actions -->
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="shareProduct()" onmouseenter="playSound('hover')" class="share-pulse py-2.5 bg-gold-500/10 border border-gold-500/40 text-gold-400 font-bold text-xs rounded-xl hover:bg-gold-500/20 transition flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-share-nodes"></i> শেয়ার করুন
+                            </button>
+                            <a href="tel:01800122334" onmouseenter="playSound('hover')" class="py-2.5 bg-dark-950 border border-slate-700 text-slate-300 font-bold text-xs rounded-xl hover:border-emerald-500/50 transition flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-phone"></i> কল করুন
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Delivery info -->
+                    <div class="glass-panel rounded-2xl border border-slate-800 p-4 space-y-2.5">
+                        <div class="flex items-center gap-3 text-xs">
+                            <i class="fa-solid fa-truck-fast text-emerald-400 w-4"></i>
+                            <span class="text-slate-300">ঢাকায় <strong class="text-white">২৪ ঘণ্টায়</strong> ডেলিভারি</span>
+                        </div>
+                        <div class="flex items-center gap-3 text-xs">
+                            <i class="fa-solid fa-money-bill-wave text-gold-400 w-4"></i>
+                            <span class="text-slate-300">ক্যাশ অন ডেলিভারি <strong class="text-white">উপলব্ধ</strong></span>
+                        </div>
+                        <div class="flex items-center gap-3 text-xs">
+                            <i class="fa-solid fa-shield-halved text-emerald-400 w-4"></i>
+                            <span class="text-slate-300">অফিশিয়াল <strong class="text-white">১২ মাসের ওয়ারেন্টি</strong></span>
+                        </div>
+                    </div>
+
+                    <!-- Offer countdown -->
+                    <div class="glass-panel-glow rounded-2xl border border-gold-500/40 p-4">
+                        <div class="flex items-center justify-between gap-3">
+                            <div>
+                                <p class="text-[10px] text-gold-400 font-bold uppercase tracking-wider">🔥 ফ্ল্যাশ অফার</p>
+                                <p class="text-xs text-slate-300 mt-0.5">অফার শেষ হচ্ছে:</p>
+                            </div>
+                            <div class="flex gap-1.5">
+                                <div class="bg-dark-950 rounded-lg px-2 py-1 text-center min-w-[40px] border border-slate-800">
+                                    <span id="cdH" class="text-sm font-tech font-black text-emerald-400 countdown-digit block">০৫</span>
+                                    <span class="text-[8px] text-slate-500 block">ঘণ্টা</span>
+                                </div>
+                                <div class="bg-dark-950 rounded-lg px-2 py-1 text-center min-w-[40px] border border-slate-800">
+                                    <span id="cdM" class="text-sm font-tech font-black text-gold-400 countdown-digit block">৪২</span>
+                                    <span class="text-[8px] text-slate-500 block">মিনিট</span>
+                                </div>
+                                <div class="bg-dark-950 rounded-lg px-2 py-1 text-center min-w-[40px] border border-slate-800">
+                                    <span id="cdS" class="text-sm font-tech font-black text-emerald-400 countdown-digit block">১৯</span>
+                                    <span class="text-[8px] text-slate-500 block">সেকেন্ড</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== DETAIL TABS ==================== -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+            <div class="glass-panel rounded-3xl border border-slate-800 overflow-hidden">
+
+                <!-- Tab headers -->
+                <div class="flex border-b border-slate-800 overflow-x-auto">
+                    <button onclick="switchDetailTab('description', this)" onmouseenter="playSound('hover')" class="detail-tab active">
+                        <i class="fa-solid fa-align-left mr-1.5"></i> বিবরণ
+                    </button>
+                    <button onclick="switchDetailTab('specs', this)" onmouseenter="playSound('hover')" class="detail-tab">
+                        <i class="fa-solid fa-list-check mr-1.5"></i> স্পেসিফিকেশন
+                    </button>
+                    <button id="reviewsTab" onclick="switchDetailTab('reviews', this)" onmouseenter="playSound('hover')" class="detail-tab">
+                        <i class="fa-solid fa-star mr-1.5"></i> রিভিউ (২৮)
+                    </button>
+                </div>
+
+                <!-- Tab content area -->
+                <div class="p-5 sm:p-8">
+
+                    <!-- ===== DESCRIPTION TAB ===== -->
+                    <div id="tab-description" class="tab-content">
+                        <h3 class="text-xl font-black text-white mb-4">AURORA CyberWatch Pro X সম্পর্কে</h3>
+                        <p class="text-sm text-slate-300 leading-relaxed mb-4">
+                            AURORA CyberWatch Pro X হলো আমাদের সবচেয়ে উন্নত স্মার্টওয়াচ — প্রিমিয়াম ডিজাইন, উন্নত প্রযুক্তি এবং দীর্ঘ ব্যাটারি লাইফের এক অনন্য সমন্বয়। ১.৮৫ ইঞ্চি অ্যামোলেড ডিসপ্লে আপনাকে দেয় ক্রিস্টাল ক্লিয়ার ভিজ্যুয়াল, আর উন্নত হার্ট রেট, SpO2 ও স্লিপ ট্র্যাকিং সেন্সর আপনার স্বাস্থ্যের দিকে রাখে নজর।
+                        </p>
+                        <div class="space-y-3">
+                            <h4 class="font-bold text-white text-sm">মূল বৈশিষ্ট্য:</h4>
+                            <ul class="space-y-2">
+                                <li class="flex items-start gap-2.5 text-xs text-slate-300"><i class="fa-solid fa-circle-check text-emerald-400 text-[10px] mt-1"></i> ১.৮৫" অ্যামোলেড রেটিনা ডিসপ্লে (৪৫০ x ৪৫০ পিক্সেল)</li>
+                                <li class="flex items-start gap-2.5 text-xs text-slate-300"><i class="fa-solid fa-circle-check text-emerald-400 text-[10px] mt-1"></i> হার্ট রেট, SpO2 ও স্লিপ মনিটরিং ২৪/৭</li>
+                                <li class="flex items-start gap-2.5 text-xs text-slate-300"><i class="fa-solid fa-circle-check text-emerald-400 text-[10px] mt-1"></i> ১০০+ স্পোর্টস মোড ও অটো ওয়ার্কআউট ডিটেকশন</li>
+                                <li class="flex items-start gap-2.5 text-xs text-slate-300"><i class="fa-solid fa-circle-check text-emerald-400 text-[10px] mt-1"></i> ৭ দিনের ব্যাটারি লাইফ (সাধারণ ব্যবহারে)</li>
+                                <li class="flex items-start gap-2.5 text-xs text-slate-300"><i class="fa-solid fa-circle-check text-emerald-400 text-[10px] mt-1"></i> IP68 ওয়াটার ও ডাস্ট রেজিস্ট্যান্ট</li>
+                                <li class="flex items-start gap-2.5 text-xs text-slate-300"><i class="fa-solid fa-circle-check text-emerald-400 text-[10px] mt-1"></i> Bluetooth 5.3 কলিং ও মেসেজ নোটিফিকেশন</li>
+                                <li class="flex items-start gap-2.5 text-xs text-slate-300"><i class="fa-solid fa-circle-check text-emerald-400 text-[10px] mt-1"></i> ২০০+ কাস্টম ওয়াচ ফেস (AURORA অ্যাপে)</li>
+                            </ul>
+                        </div>
+                        <div class="mt-5 p-4 bg-emerald-500/10 border border-emerald-500/30 rounded-xl">
+                            <p class="text-xs text-emerald-300 leading-relaxed"><i class="fa-solid fa-box-open mr-1.5"></i><strong>বক্সে যা থাকছে:</strong> স্মার্টওয়াচ, ম্যাগনেটিক চার্জিং কেবল, ইউজার ম্যানুয়াল, ওয়ারেন্টি কার্ড।</p>
+                        </div>
+                    </div>
+
+                    <!-- ===== SPECS TAB ===== -->
+                    <div id="tab-specs" class="tab-content hidden">
+                        <h3 class="text-xl font-black text-white mb-4">টেকনিক্যাল স্পেসিফিকেশন</h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div class="flex justify-between items-center gap-3 p-3 bg-dark-950 rounded-xl border border-slate-800">
+                                <span class="text-[11px] text-slate-400">ডিসপ্লে</span>
+                                <span class="text-[11px] text-white font-bold text-right">১.৮৫" AMOLED</span>
+                            </div>
+                            <div class="flex justify-between items-center gap-3 p-3 bg-dark-950 rounded-xl border border-slate-800">
+                                <span class="text-[11px] text-slate-400">রেজোলিউশন</span>
+                                <span class="text-[11px] text-white font-bold text-right">৪৫০ x ৪৫০ px</span>
+                            </div>
+                            <div class="flex justify-between items-center gap-3 p-3 bg-dark-950 rounded-xl border border-slate-800">
+                                <span class="text-[11px] text-slate-400">ব্যাটারি</span>
+                                <span class="text-[11px] text-white font-bold text-right">৩০০ mAh</span>
+                            </div>
+                            <div class="flex justify-between items-center gap-3 p-3 bg-dark-950 rounded-xl border border-slate-800">
+                                <span class="text-[11px] text-slate-400">ব্যাটারি লাইফ</span>
+                                <span class="text-[11px] text-white font-bold text-right">৭ দিন পর্যন্ত</span>
+                            </div>
+                            <div class="flex justify-between items-center gap-3 p-3 bg-dark-950 rounded-xl border border-slate-800">
+                                <span class="text-[11px] text-slate-400">ব্লুটুথ</span>
+                                <span class="text-[11px] text-white font-bold text-right">5.3</span>
+                            </div>
+                            <div class="flex justify-between items-center gap-3 p-3 bg-dark-950 rounded-xl border border-slate-800">
+                                <span class="text-[11px] text-slate-400">ওয়াটার রেজিস্ট্যান্স</span>
+                                <span class="text-[11px] text-white font-bold text-right">IP68</span>
+                            </div>
+                            <div class="flex justify-between items-center gap-3 p-3 bg-dark-950 rounded-xl border border-slate-800">
+                                <span class="text-[11px] text-slate-400">সেন্সর</span>
+                                <span class="text-[11px] text-white font-bold text-right">HR, SpO2, Sleep</span>
+                            </div>
+                            <div class="flex justify-between items-center gap-3 p-3 bg-dark-950 rounded-xl border border-slate-800">
+                                <span class="text-[11px] text-slate-400">চার্জিং</span>
+                                <span class="text-[11px] text-white font-bold text-right">ম্যাগনেটিক</span>
+                            </div>
+                            <div class="flex justify-between items-center gap-3 p-3 bg-dark-950 rounded-xl border border-slate-800">
+                                <span class="text-[11px] text-slate-400">ওজন</span>
+                                <span class="text-[11px] text-white font-bold text-right">৪২ গ্রাম</span>
+                            </div>
+                            <div class="flex justify-between items-center gap-3 p-3 bg-dark-950 rounded-xl border border-slate-800">
+                                <span class="text-[11px] text-slate-400">কম্প্যাটিবল</span>
+                                <span class="text-[11px] text-white font-bold text-right">Android / iOS</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ===== REVIEWS TAB ===== -->
+                    <div id="tab-reviews" class="tab-content hidden">
+                        <h3 class="text-xl font-black text-white mb-4">গ্রাহক রিভিউ (২৮)</h3>
+
+                        <!-- Rating summary -->
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                            <div class="glass-panel rounded-2xl border border-slate-800 p-5 text-center">
+                                <p class="text-5xl font-tech font-black text-gradient-gold">৪.৯</p>
+                                <div class="star-rating text-sm flex gap-0.5 justify-center my-2">
+                                    <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+                                </div>
+                                <p class="text-[10px] text-slate-500">২৮টি রিভিউ</p>
+                            </div>
+                            <div class="md:col-span-2 space-y-2">
+                                <div class="flex items-center gap-2">
+                                    <span class="text-[10px] text-slate-400 w-8">৫★</span>
+                                    <div class="review-bar flex-1"><div class="review-bar-fill" style="width: 92%"></div></div>
+                                    <span class="text-[10px] text-slate-500 w-8 text-right">২৬</span>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <span class="text-[10px] text-slate-400 w-8">৪★</span>
+                                    <div class="review-bar flex-1"><div class="review-bar-fill" style="width: 6%"></div></div>
+                                    <span class="text-[10px] text-slate-500 w-8 text-right">১</span>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <span class="text-[10px] text-slate-400 w-8">৩★</span>
+                                    <div class="review-bar flex-1"><div class="review-bar-fill" style="width: 2%"></div></div>
+                                    <span class="text-[10px] text-slate-500 w-8 text-right">১</span>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <span class="text-[10px] text-slate-400 w-8">২★</span>
+                                    <div class="review-bar flex-1"><div class="review-bar-fill" style="width: 0%"></div></div>
+                                    <span class="text-[10px] text-slate-500 w-8 text-right">০</span>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <span class="text-[10px] text-slate-400 w-8">১★</span>
+                                    <div class="review-bar flex-1"><div class="review-bar-fill" style="width: 0%"></div></div>
+                                    <span class="text-[10px] text-slate-500 w-8 text-right">০</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Review list -->
+                        <div class="space-y-3">
+                            <div class="review-card glass-panel rounded-2xl border border-slate-800 p-4">
+                                <div class="flex items-center gap-3 mb-2">
+                                    <div class="w-9 h-9 rounded-full bg-gradient-to-tr from-emerald-500 to-gold-500 flex items-center justify-center text-slate-950 font-black text-xs">ত</div>
+                                    <div class="flex-1">
+                                        <p class="text-xs font-bold text-white">তানভীর আহমেদ</p>
+                                        <p class="text-[10px] text-slate-500"><i class="fa-solid fa-circle-check text-emerald-400 mr-1"></i>ভেরিফায়েড ক্রেতা • ৩ দিন আগে</p>
+                                    </div>
+                                    <div class="star-rating text-[10px] flex gap-0.5"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></div>
+                                </div>
+                                <p class="text-[11px] text-slate-300 leading-relaxed">অসাধারণ একটি স্মার্টওয়াচ! ডিসপ্লে খুবই ক্রিস্টাল ক্লিয়ার, ব্যাটারি লাইফ একদম ঠিক ৭ দিন। ডেলিভারিও খুব দ্রুত পেয়েছি।</p>
+                            </div>
+                            <div class="review-card glass-panel rounded-2xl border border-slate-800 p-4">
+                                <div class="flex items-center gap-3 mb-2">
+                                    <div class="w-9 h-9 rounded-full bg-gradient-to-tr from-gold-500 to-emerald-500 flex items-center justify-center text-slate-950 font-black text-xs">স</div>
+                                    <div class="flex-1">
+                                        <p class="text-xs font-bold text-white">সাদিয়া রহমান</p>
+                                        <p class="text-[10px] text-slate-500"><i class="fa-solid fa-circle-check text-emerald-400 mr-1"></i>ভেরিফায়েড ক্রেতা • ১ সপ্তাহ আগে</p>
+                                    </div>
+                                    <div class="star-rating text-[10px] flex gap-0.5"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></div>
+                                </div>
+                                <p class="text-[11px] text-slate-300 leading-relaxed">দামের তুলনায় অনেক ভালো প্রোডাক্ট। হেলথ ট্র্যাকিং বেশ নির্ভুল। ক্যাশ অন ডেলিভারিতে নিয়েছি — একদম নিরাপদ।</p>
+                            </div>
+                            <div class="review-card glass-panel rounded-2xl border border-slate-800 p-4">
+                                <div class="flex items-center gap-3 mb-2">
+                                    <div class="w-9 h-9 rounded-full bg-gradient-to-tr from-emerald-500 to-gold-500 flex items-center justify-center text-slate-950 font-black text-xs">র</div>
+                                    <div class="flex-1">
+                                        <p class="text-xs font-bold text-white">রাফি আহমেদ</p>
+                                        <p class="text-[10px] text-slate-500"><i class="fa-solid fa-circle-check text-emerald-400 mr-1"></i>ভেরিফায়েড ক্রেতা • ২ সপ্তাহ আগে</p>
+                                    </div>
+                                    <div class="star-rating text-[10px] flex gap-0.5"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></div>
+                                </div>
+                                <p class="text-[11px] text-slate-300 leading-relaxed">AURORA-র প্রোডাক্ট সবসময় অরিজিনাল। এই ওয়াচটাও তার ব্যতিক্রম নয়। বিল্ড কোয়ালিটি দুর্দান্ত।</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== FAQ ==================== -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+            <div class="text-center mb-8">
+                <span class="text-xs font-tech font-bold text-gold-400 uppercase tracking-widest">// সাধারণ জিজ্ঞাসা</span>
+                <h2 class="text-2xl sm:text-3xl font-black text-white mt-1">প্রোডাক্ট সম্পর্কে প্রশ্ন</h2>
+            </div>
+            <div class="max-w-3xl mx-auto space-y-3">
+                <div class="accordion-item glass-panel rounded-2xl border border-slate-800 overflow-hidden">
+                    <button onclick="toggleAccordion(this)" onmouseenter="playSound('hover')" class="w-full flex items-center justify-between gap-4 p-4 text-left">
+                        <span class="font-bold text-white text-xs sm:text-sm">ওয়ারেন্টি কতদিনের?</span>
+                        <i class="fa-solid fa-chevron-down accordion-icon text-slate-400 text-xs shrink-0"></i>
+                    </button>
+                    <div class="accordion-answer px-4">
+                        <p class="pb-4 text-xs text-slate-300 leading-relaxed">এই স্মার্টওয়াচে ১২ মাসের অফিশিয়াল ওয়ারেন্টি দেওয়া হয়। ওয়ারেন্টি কার্ড ও ইনভয়েস অবশ্যই সংরক্ষণ করতে হবে।</p>
+                    </div>
+                </div>
+                <div class="accordion-item glass-panel rounded-2xl border border-slate-800 overflow-hidden">
+                    <button onclick="toggleAccordion(this)" onmouseenter="playSound('hover')" class="w-full flex items-center justify-between gap-4 p-4 text-left">
+                        <span class="font-bold text-white text-xs sm:text-sm">ক্যাশ অন ডেলিভারি আছে?</span>
+                        <i class="fa-solid fa-chevron-down accordion-icon text-slate-400 text-xs shrink-0"></i>
+                    </button>
+                    <div class="accordion-answer px-4">
+                        <p class="pb-4 text-xs text-slate-300 leading-relaxed">হ্যাঁ, সারাদেশে ক্যাশ অন ডেলিভারি সুবিধা আছে। পণ্য হাতে পেয়ে দেখে-বুঝে টাকা দিতে পারবেন।</p>
+                    </div>
+                </div>
+                <div class="accordion-item glass-panel rounded-2xl border border-slate-800 overflow-hidden">
+                    <button onclick="toggleAccordion(this)" onmouseenter="playSound('hover')" class="w-full flex items-center justify-between gap-4 p-4 text-left">
+                        <span class="font-bold text-white text-xs sm:text-sm">রিটার্ন পলিসি কী?</span>
+                        <i class="fa-solid fa-chevron-down accordion-icon text-slate-400 text-xs shrink-0"></i>
+                    </button>
+                    <div class="accordion-answer px-4">
+                        <p class="pb-4 text-xs text-slate-300 leading-relaxed">পণ্য পাওয়ার ৭ দিনের মধ্যে রিটার্ন বা এক্সচেঞ্জ করা যাবে। পণ্য অবশ্যই অব্যবহৃত ও অক্ষত থাকতে হবে। বিস্তারিত আমাদের রিটার্ন পলিসিতে।</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== RELATED PRODUCTS ==================== -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 pb-20">
+            <div class="flex items-end justify-between gap-3 mb-6">
+                <div>
+                    <span class="text-xs font-tech font-bold text-emerald-400 uppercase tracking-widest">// এই ধরনের আরও</span>
+                    <h2 class="text-2xl font-black text-white mt-1">সম্পর্কিত প্রোডাক্ট</h2>
+                </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                <article class="related-card tilt-card glass-panel rounded-2xl p-3 sm:p-4 border border-slate-800 hover:border-emerald-500/60 transition group flex flex-col min-w-0 related-reveal">
+                    <div class="relative overflow-hidden rounded-xl bg-dark-950 mb-3">
+                        <button class="absolute top-2 right-2 z-10 w-8 h-8 rounded-full bg-dark-900/90 text-slate-200 hover:text-emerald-400 flex items-center justify-center text-xs"><i class="fa-solid fa-eye"></i></button>
+                        <img src="https://images.unsplash.com/photo-1544117519-31a4b719223d?auto=format&fit=crop&w=600&q=80" alt="" loading="lazy" class="w-full h-40 object-cover group-hover:scale-105 transition duration-500">
+                    </div>
+                    <h3 class="font-bold text-white text-sm text-center truncate whitespace-nowrap mb-2">AURORA Classic Smartwatch</h3>
+                    <div class="flex items-baseline gap-2 mb-3 justify-center">
+                        <span class="text-base font-tech font-bold text-emerald-400">৳২,৭৯০</span>
+                        <span class="text-[10px] text-slate-500 line-through">৳৩,৬৯০</span>
+                    </div>
+                    <button onclick="playSound('click')" onmouseenter="playSound('hover')" class="magnetic-btn w-full py-2.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs rounded-xl transition">এখনই অর্ডার</button>
+                </article>
+                <article class="related-card tilt-card glass-panel rounded-2xl p-3 sm:p-4 border border-slate-800 hover:border-emerald-500/60 transition group flex flex-col min-w-0 related-reveal" style="animation-delay: 0.05s">
+                    <div class="relative overflow-hidden rounded-xl bg-dark-950 mb-3">
+                        <button class="absolute top-2 right-2 z-10 w-8 h-8 rounded-full bg-dark-900/90 text-slate-200 hover:text-emerald-400 flex items-center justify-center text-xs"><i class="fa-solid fa-eye"></i></button>
+                        <img src="https://images.unsplash.com/photo-1590658268037-6bf12165a8df?auto=format&fit=crop&w=600&q=80" alt="" loading="lazy" class="w-full h-40 object-cover group-hover:scale-105 transition duration-500">
+                    </div>
+                    <h3 class="font-bold text-white text-sm text-center truncate whitespace-nowrap mb-2">সাইবার TWS ইয়ারবাডস</h3>
+                    <div class="flex items-baseline gap-2 mb-3 justify-center">
+                        <span class="text-base font-tech font-bold text-emerald-400">৳১,৮৫০</span>
+                        <span class="text-[10px] text-slate-500 line-through">৳২,৭০০</span>
+                    </div>
+                    <button onclick="playSound('click')" onmouseenter="playSound('hover')" class="magnetic-btn w-full py-2.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs rounded-xl transition">এখনই অর্ডার</button>
+                </article>
+                <article class="related-card tilt-card glass-panel rounded-2xl p-3 sm:p-4 border border-slate-800 hover:border-emerald-500/60 transition group flex flex-col min-w-0 related-reveal" style="animation-delay: 0.1s">
+                    <div class="relative overflow-hidden rounded-xl bg-dark-950 mb-3">
+                        <button class="absolute top-2 right-2 z-10 w-8 h-8 rounded-full bg-dark-900/90 text-slate-200 hover:text-emerald-400 flex items-center justify-center text-xs"><i class="fa-solid fa-eye"></i></button>
+                        <img src="https://images.unsplash.com/photo-1575311373937-040b8e1fd5b6?auto=format&fit=crop&w=600&q=80" alt="" loading="lazy" class="w-full h-40 object-cover group-hover:scale-105 transition duration-500">
+                    </div>
+                    <h3 class="font-bold text-white text-sm text-center truncate whitespace-nowrap mb-2">স্মার্ট ফিটনেস ব্যান্ড S2</h3>
+                    <div class="flex items-baseline gap-2 mb-3 justify-center">
+                        <span class="text-base font-tech font-bold text-emerald-400">৳১,২৯০</span>
+                        <span class="text-[10px] text-slate-500 line-through">৳১,৭৯০</span>
+                    </div>
+                    <button onclick="playSound('click')" onmouseenter="playSound('hover')" class="magnetic-btn w-full py-2.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs rounded-xl transition">এখনই অর্ডার</button>
+                </article>
+                <article class="related-card tilt-card glass-panel rounded-2xl p-3 sm:p-4 border border-slate-800 hover:border-emerald-500/60 transition group flex flex-col min-w-0 related-reveal" style="animation-delay: 0.15s">
+                    <div class="relative overflow-hidden rounded-xl bg-dark-950 mb-3">
+                        <button class="absolute top-2 right-2 z-10 w-8 h-8 rounded-full bg-dark-900/90 text-slate-200 hover:text-emerald-400 flex items-center justify-center text-xs"><i class="fa-solid fa-eye"></i></button>
+                        <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=600&q=80" alt="" loading="lazy" class="w-full h-40 object-cover group-hover:scale-105 transition duration-500">
+                    </div>
+                    <h3 class="font-bold text-white text-sm text-center truncate whitespace-nowrap mb-2">AURORA BassBoost হেডফোন</h3>
+                    <div class="flex items-baseline gap-2 mb-3 justify-center">
+                        <span class="text-base font-tech font-bold text-emerald-400">৳২,৪৯০</span>
+                        <span class="text-[10px] text-slate-500 line-through">৳৩,৩০০</span>
+                    </div>
+                    <button onclick="playSound('click')" onmouseenter="playSound('hover')" class="magnetic-btn w-full py-2.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs rounded-xl transition">এখনই অর্ডার</button>
+                </article>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==================== SUCCESS MODAL ==================== -->
+    <div id="successModal" class="fixed inset-0 z-50 hidden bg-dark-950/90 modal-backdrop flex items-center justify-center p-4">
+        <div class="glass-panel-glow w-full max-w-md rounded-3xl p-8 border border-emerald-500/50 relative shadow-2xl success-pop text-center">
+            <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-emerald-500 via-gold-500 to-emerald-400"></div>
+
+            <div class="w-20 h-20 mx-auto rounded-full bg-emerald-500/20 border-2 border-emerald-500 flex items-center justify-center mb-5 animate-bounce">
+                <i class="fa-solid fa-check text-emerald-400 text-3xl"></i>
+            </div>
+
+            <h2 class="text-2xl font-black text-white mb-2" id="successTitle">সফল!</h2>
+            <p class="text-sm text-slate-400 mb-5" id="successText">অর্ডার সফলভাবে সম্পন্ন হয়েছে।</p>
+
+            <div class="bg-dark-950 border border-emerald-500/30 rounded-2xl p-4 mb-5">
+                <p class="text-[10px] text-slate-500 mb-1">অর্ডার আইডি</p>
+                <p class="text-lg font-tech font-black text-emerald-400" id="orderId">#AUR-2026-00475</p>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-center gap-2">
+                <a href="#" onclick="playSound('click'); return false;" class="inline-flex items-center gap-2 py-2.5 px-5 bg-gradient-to-r from-emerald-500 to-gold-500 text-slate-950 font-black text-xs rounded-xl shadow-lg shadow-emerald-500/20 hover:scale-105 transition">
+                    <i class="fa-solid fa-truck-fast"></i> ট্র্যাক করুন
+                </a>
+                <button onclick="closeSuccessModal()" onmouseenter="playSound('hover')" class="inline-flex items-center gap-2 py-2.5 px-5 bg-dark-950 border border-emerald-500/40 text-emerald-400 font-bold text-xs rounded-xl hover:bg-emerald-500/10 transition">
+                    <i class="fa-solid fa-shopping-bag"></i> আরও শপিং
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== SHARE MODAL ==================== -->
+    <div id="shareModal" class="fixed inset-0 z-50 hidden bg-dark-950/85 modal-backdrop flex items-center justify-center p-4">
+        <div class="glass-panel-glow w-full max-w-md rounded-3xl p-6 border border-gold-500/50 relative shadow-2xl success-pop">
+            <button onclick="closeShareModal()" onmouseenter="playSound('hover')" class="absolute top-4 right-4 text-slate-400 hover:text-white w-8 h-8 rounded-full bg-dark-950 border border-slate-800 flex items-center justify-center">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+            <div class="text-center">
+                <div class="w-16 h-16 mx-auto rounded-2xl bg-gold-500/20 border border-gold-500/40 flex items-center justify-center text-gold-400 text-2xl mb-4">
+                    <i class="fa-solid fa-share-nodes"></i>
+                </div>
+                <h3 class="text-xl font-black text-white mb-2">প্রোডাক্ট শেয়ার করুন</h3>
+                <p class="text-xs text-slate-400 mb-5">এই প্রোডাক্টের লিঙ্ক কপি করে বন্ধুদের সাথে শেয়ার করুন</p>
+                <div class="p-3 bg-dark-950 border border-slate-800 rounded-xl flex items-center gap-2 mb-4">
+                    <input type="text" id="shareLinkInput" readonly value="https://aurora.com.bd/product/cyberwatch-pro-x" class="flex-1 bg-transparent border-none outline-none text-xs text-slate-300 truncate">
+                    <button onclick="copyShareLink()" onmouseenter="playSound('hover')" class="w-8 h-8 rounded-lg bg-emerald-500 text-slate-950 flex items-center justify-center shrink-0" id="copyShareBtn">
+                        <i class="fa-solid fa-copy text-xs"></i>
+                    </button>
+                </div>
+                <div class="grid grid-cols-4 gap-2">
+                    <a href="#" onclick="playSound('click'); return false;" class="flex flex-col items-center gap-1.5 p-3 bg-dark-950 border border-slate-800 rounded-xl hover:border-emerald-500/50 transition">
+                        <i class="fa-brands fa-whatsapp text-emerald-400 text-lg"></i>
+                        <span class="text-[9px] font-bold text-slate-400">WhatsApp</span>
+                    </a>
+                    <a href="#" onclick="playSound('click'); return false;" class="flex flex-col items-center gap-1.5 p-3 bg-dark-950 border border-slate-800 rounded-xl hover:border-emerald-500/50 transition">
+                        <i class="fa-brands fa-facebook text-blue-400 text-lg"></i>
+                        <span class="text-[9px] font-bold text-slate-400">Facebook</span>
+                    </a>
+                    <a href="#" onclick="playSound('click'); return false;" class="flex flex-col items-center gap-1.5 p-3 bg-dark-950 border border-slate-800 rounded-xl hover:border-emerald-500/50 transition">
+                        <i class="fa-brands fa-telegram text-cyan-400 text-lg"></i>
+                        <span class="text-[9px] font-bold text-slate-400">Telegram</span>
+                    </a>
+                    <a href="#" onclick="playSound('click'); return false;" class="flex flex-col items-center gap-1.5 p-3 bg-dark-950 border border-slate-800 rounded-xl hover:border-emerald-500/50 transition">
+                        <i class="fa-solid fa-envelope text-gold-400 text-lg"></i>
+                        <span class="text-[9px] font-bold text-slate-400">ইমেইল</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST -->
+    <div id="toastContainer" class="fixed bottom-6 right-6 z-[60] space-y-2 pointer-events-none"></div>
+
+    <script>
+        // ===== 1. Cursor particle trail =====
+        const canvas = document.getElementById('cursorCanvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+        window.addEventListener('resize', resizeCanvas); resizeCanvas();
+        window.addEventListener('mousemove', (e) => {
+            for (let i = 0; i < 2; i++) {
+                particles.push({ x: e.clientX, y: e.clientY, size: Math.random() * 4 + 1, color: Math.random() > 0.5 ? '#10b981' : '#f59e0b', alpha: 1, vx: (Math.random() - 0.5) * 1.5, vy: (Math.random() - 0.5) * 1.5 });
+            }
+        });
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach((p, index) => {
+                p.x += p.vx; p.y += p.vy; p.alpha -= 0.025;
+                ctx.save(); ctx.globalAlpha = p.alpha; ctx.fillStyle = p.color;
+                ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+                if (p.alpha <= 0) particles.splice(index, 1);
+            });
+            requestAnimationFrame(animateParticles);
+        }
+        animateParticles();
+
+        // ===== 2. Tilt + Magnetic =====
+        function initTiltCards() {
+            document.querySelectorAll('.tilt-card').forEach(card => {
+                if (card.dataset.tiltInit === '1') return;
+                card.dataset.tiltInit = '1';
+                card.addEventListener('mousemove', (e) => {
+                    const rect = card.getBoundingClientRect();
+                    const x = e.clientX - rect.left, y = e.clientY - rect.top;
+                    const cx = rect.width / 2, cy = rect.height / 2;
+                    card.style.transform = `perspective(1000px) rotateX(${((y - cy) / cy) * -10}deg) rotateY(${((x - cx) / cx) * 10}deg) scale3d(1.02, 1.02, 1.02)`;
+                });
+                card.addEventListener('mouseleave', () => { card.style.transform = `perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)`; });
+            });
+        }
+        function initMagneticButtons() {
+            document.querySelectorAll('.magnetic-btn').forEach(btn => {
+                if (btn.dataset.magInit === '1') return;
+                btn.dataset.magInit = '1';
+                btn.addEventListener('mousemove', (e) => {
+                    const rect = btn.getBoundingClientRect();
+                    btn.style.transform = `translate(${(e.clientX - rect.left - rect.width / 2) * 0.25}px, ${(e.clientY - rect.top - rect.height / 2) * 0.25}px)`;
+                });
+                btn.addEventListener('mouseleave', () => { btn.style.transform = `translate(0px, 0px)`; });
+            });
+        }
+
+        // ===== 3. Click ripple =====
+        window.addEventListener('click', (e) => {
+            playSound('pop');
+            const ripple = document.createElement('div');
+            ripple.className = 'click-ripple';
+            ripple.style.left = `${e.clientX - 20}px`; ripple.style.top = `${e.clientY - 20}px`;
+            ripple.style.width = '40px'; ripple.style.height = '40px';
+            document.body.appendChild(ripple);
+            setTimeout(() => ripple.remove(), 600);
+        });
+
+        // ===== 4. Reading progress =====
+        window.addEventListener('scroll', () => {
+            const s = window.scrollY, d = document.documentElement.scrollHeight - window.innerHeight;
+            document.getElementById('readingProgress').style.width = `${d > 0 ? (s / d) * 100 : 0}%`;
+        });
+
+        // ===== 5. Image gallery =====
+        function changeImage(btn, url) {
+            playSound('click');
+            document.getElementById('mainImage').src = url;
+            document.querySelectorAll('.thumb-img').forEach(t => t.classList.remove('active'));
+            btn.classList.add('active');
+        }
+
+        // Zoom on hover
+        const mainWrapper = document.querySelector('.main-image-wrapper');
+        const mainImage = document.getElementById('mainImage');
+        const zoomLens = document.getElementById('zoomLens');
+
+        mainWrapper.addEventListener('mousemove', (e) => {
+            const rect = mainWrapper.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            const lensSize = 150;
+
+            if (x > lensSize / 2 && x < rect.width - lensSize / 2 && y > lensSize / 2 && y < rect.height - lensSize / 2) {
+                zoomLens.style.left = `${x - lensSize / 2}px`;
+                zoomLens.style.top = `${y - lensSize / 2}px`;
+                zoomLens.style.backgroundImage = `url(${mainImage.src})`;
+                zoomLens.style.backgroundSize = `${mainImage.width * 2}px ${mainImage.height * 2}px`;
+                zoomLens.style.backgroundPosition = `-${(x - lensSize / 2) * 2}px -${(y - lensSize / 2) * 2}px`;
+            }
+        });
+
+        // ===== 6. Wishlist toggle =====
+        function toggleWishlist(btn) {
+            playSound('click');
+            btn.classList.toggle('wishlist-active');
+            const icon = btn.querySelector('i');
+            if (btn.classList.contains('wishlist-active')) {
+                icon.className = 'fa-solid fa-heart';
+                showToast('উইশলিস্টে যোগ করা হয়েছে', 'success');
+                if (typeof confetti === 'function') {
+                    const rect = btn.getBoundingClientRect();
+                    confetti({ particleCount: 30, spread: 50, origin: { x: (rect.left + rect.width/2) / window.innerWidth, y: (rect.top + rect.height/2) / window.innerHeight }, colors: ['#ec4899', '#f59e0b', '#10b981'] });
+                }
+            } else {
+                icon.className = 'fa-regular fa-heart';
+                showToast('উইশলিস্ট থেকে সরানো হয়েছে', 'remove');
+            }
+        }
+
+        // ===== 7. Variant selection =====
+        function selectVariant(btn, name) {
+            playSound('click');
+            document.querySelectorAll('.variant-swatch').forEach(s => s.classList.remove('active'));
+            btn.classList.add('active');
+            document.getElementById('selectedColorName').textContent = name;
+        }
+
+        // ===== 8. Quantity control =====
+        let qty = 1;
+        function changeQty(delta) {
+            playSound('click');
+            qty = Math.max(1, Math.min(5, qty + delta));
+            document.getElementById('qtyInput').value = qty;
+        }
+
+        // ===== 9. Buy now =====
+        function buyNow() {
+            playSound('click');
+            if (typeof confetti === 'function') confetti({ particleCount: 100, spread: 80, origin: { y: 0.6 }, colors: ['#10b981', '#f59e0b'] });
+            setTimeout(() => {
+                const orderId = '#AUR-2026-' + Math.floor(10000 + Math.random() * 90000);
+                document.getElementById('orderId').textContent = orderId;
+                document.getElementById('successTitle').textContent = 'অর্ডার কনফার্মড!';
+                document.getElementById('successText').textContent = 'ধন্যবাদ! আপনার অর্ডার সফলভাবে গ্রহণ করা হয়েছে। প্রতিনিধি শীঘ্রই কল করবেন।';
+                document.getElementById('successModal').classList.remove('hidden');
+                document.body.style.overflow = 'hidden';
+            }, 300);
+        }
+
+        // ===== 10. Add to cart =====
+        function addToCart() {
+            playSound('click');
+            if (typeof confetti === 'function') confetti({ particleCount: 60, spread: 60, origin: { y: 0.7 }, colors: ['#10b981', '#f59e0b'] });
+            showToast(`${qty}টি প্রোডাক্ট কার্টে যোগ হয়েছে`, 'success');
+        }
+
+        // ===== 11. Share =====
+        function shareProduct() {
+            playSound('click');
+            document.getElementById('shareModal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+        function closeShareModal() {
+            playSound('click');
+            document.getElementById('shareModal').classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+        function copyShareLink() {
+            playSound('click');
+            const input = document.getElementById('shareLinkInput');
+            input.select();
+            navigator.clipboard.writeText(input.value).then(() => {
+                const btn = document.getElementById('copyShareBtn');
+                const original = btn.innerHTML;
+                btn.innerHTML = '<i class="fa-solid fa-check text-xs"></i>';
+                showToast('লিঙ্ক কপি হয়েছে!', 'success');
+                setTimeout(() => { btn.innerHTML = original; }, 1500);
+            });
+        }
+
+        // ===== 12. Detail tabs =====
+        function switchDetailTab(tab, btn) {
+            playSound('click');
+            document.querySelectorAll('.detail-tab').forEach(t => t.classList.remove('active'));
+            btn.classList.add('active');
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.add('hidden'));
+            document.getElementById(`tab-${tab}`).classList.remove('hidden');
+            document.getElementById(`tab-${tab}`).classList.remove('tab-content');
+            void document.getElementById(`tab-${tab}`).offsetWidth;
+            document.getElementById(`tab-${tab}`).classList.add('tab-content');
+        }
+
+        // ===== 13. Scroll to reviews =====
+        function scrollToReviews() {
+            playSound('click');
+            document.getElementById('reviewsTab').click();
+            document.getElementById('reviewsTab').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        // ===== 14. Accordion =====
+        function toggleAccordion(btn) {
+            playSound('click');
+            const item = btn.closest('.accordion-item');
+            const isOpen = item.classList.contains('open');
+            document.querySelectorAll('.accordion-item').forEach(i => i.classList.remove('open'));
+            if (!isOpen) item.classList.add('open');
+        }
+
+        // ===== 15. Success modal close =====
+        function closeSuccessModal() {
+            playSound('click');
+            document.getElementById('successModal').classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+
+        // ===== 16. Toast =====
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            const colors = {
+                success: { bg: 'bg-emerald-500/20', border: 'border-emerald-500/50', text: 'text-emerald-300', icon: 'fa-circle-check' },
+                remove: { bg: 'bg-gold-500/20', border: 'border-gold-500/50', text: 'text-gold-300', icon: 'fa-heart-crack' }
+            };
+            const c = colors[type] || colors.success;
+            toast.className = `toast pointer-events-auto glass-panel-glow rounded-xl border ${c.border} ${c.bg} px-4 py-3 flex items-center gap-2.5 shadow-2xl min-w-[220px]`;
+            toast.innerHTML = `<i class="fa-solid ${c.icon} ${c.text} text-sm"></i><span class="text-xs font-bold text-white">${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.classList.add('toast-out');
+                setTimeout(() => toast.remove(), 350);
+            }, 3000);
+        }
+
+        // ===== 17. Countdown =====
+        let countdownTime = { hours: 5, mins: 42, secs: 19 };
+        function updateCountdown() {
+            const bengaliDigits = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
+            function toBn(num) { return num.toString().padStart(2, '0').split('').map(d => bengaliDigits[parseInt(d)] || d).join(''); }
+            if (countdownTime.secs > 0) countdownTime.secs--;
+            else if (countdownTime.mins > 0) { countdownTime.mins--; countdownTime.secs = 59; }
+            else if (countdownTime.hours > 0) { countdownTime.hours--; countdownTime.mins = 59; countdownTime.secs = 59; }
+            document.getElementById('cdH').textContent = toBn(countdownTime.hours);
+            document.getElementById('cdM').textContent = toBn(countdownTime.mins);
+            document.getElementById('cdS').textContent = toBn(countdownTime.secs);
+        }
+        setInterval(updateCountdown, 1000);
+
+        // ===== 18. Modal backdrop / ESC =====
+        document.getElementById('successModal').addEventListener('click', (e) => { if (e.target.id === 'successModal') closeSuccessModal(); });
+        document.getElementById('shareModal').addEventListener('click', (e) => { if (e.target.id === 'shareModal') closeShareModal(); });
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeSuccessModal(); closeShareModal(); } });
+
+        // Initialize
+        window.addEventListener('DOMContentLoaded', () => {
+            initTiltCards();
+            initMagneticButtons();
+        });
+    </script>
+</body>
+</html>

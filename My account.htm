@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="bn" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>আমার অ্যাকাউন্ট | AURORA CYBER</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&family=Orbitron:wght@600;700;800;900&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        emerald: { 950: '#022c22', 900: '#064e3b', 800: '#065f46', 500: '#10b981', 400: '#34d399' },
+                        gold: { 400: '#fbbf24', 500: '#f59e0b', 600: '#d97706' },
+                        dark: { 950: '#050a0f', 900: '#0f172a', 800: '#1e293b', 700: '#334155' }
+                    },
+                    fontFamily: { sans: ['Hind Siliguri', 'sans-serif'], tech: ['Orbitron', 'sans-serif'] },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'float': 'float 4s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        float: { '0%, 100%': { transform: 'translateY(0px)' }, '50%': { transform: 'translateY(-12px)' } }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        html, body { background-color: #050a0f; color: #f8fafc; }
+        body { font-family: 'Hind Siliguri', sans-serif; overflow-x: hidden; background-color: #050a0f; }
+
+        .glass-panel { background: rgba(15, 23, 42, 0.92); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(255, 255, 255, 0.08); }
+        .glass-panel-glow { background: rgba(15, 23, 42, 0.96); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(16, 185, 129, 0.3); box-shadow: 0 0 30px rgba(16, 185, 129, 0.15); }
+        .text-gradient-gold { background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 50%, #10b981 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+        .tilt-card { transform-style: preserve-3d; perspective: 1000px; transition: transform 0.15s ease-out, box-shadow 0.15s ease-out; will-change: transform; }
+        .tilt-content { transform: translateZ(30px); }
+        .flare-overlay { pointer-events: none; background: radial-gradient(circle at var(--x, 50%) var(--y, 50%), rgba(255, 255, 255, 0.12) 0%, transparent 60%); }
+
+        .click-ripple { position: absolute; border-radius: 50%; background: rgba(16, 185, 129, 0.4); transform: scale(0); animation: ripple-animation 0.6s linear; pointer-events: none; }
+        @keyframes ripple-animation { to { transform: scale(4); opacity: 0; } }
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #050a0f; }
+        ::-webkit-scrollbar-thumb { background: #10b981; border-radius: 3px; }
+
+        #cursorCanvas { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 9999; }
+        #readingProgress { position: fixed; top: 0; left: 0; height: 3px; background: linear-gradient(90deg, #10b981, #f59e0b); z-index: 10000; width: 0%; transition: width 0.1s linear; }
+
+        /* ===== FORM INPUTS ===== */
+        .form-input {
+            width: 100%;
+            padding: 0.875rem 2.5rem 0.875rem 2.75rem;
+            background: #050a0f;
+            border: 1px solid #334155;
+            border-radius: 0.75rem;
+            font-size: 0.875rem;
+            color: #f8fafc;
+            transition: all 0.3s ease;
+        }
+        .form-input:focus {
+            outline: none;
+            border-color: #10b981;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15), 0 0 25px rgba(16, 185, 129, 0.1);
+        }
+        .form-input::placeholder { color: #64748b; }
+        .form-input.error { border-color: #f43f5e; box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.15); }
+        .form-input.success { border-color: #10b981; }
+
+        .input-icon-left { position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: #64748b; pointer-events: none; transition: color 0.3s ease; }
+        .form-input:focus ~ .input-icon-left { color: #10b981; }
+
+        .input-toggle-right { position: absolute; right: 1rem; top: 50%; transform: translateY(-50%); color: #64748b; cursor: pointer; transition: color 0.3s ease; }
+        .input-toggle-right:hover { color: #10b981; }
+
+        /* ===== TABS (Login / Register) ===== */
+        .auth-tab-container {
+            position: relative;
+            background: rgba(5, 10, 15, 0.9);
+            border: 1px solid #334155;
+            border-radius: 1rem;
+            padding: 0.4rem;
+            display: flex;
+        }
+        .auth-tab-indicator {
+            position: absolute;
+            top: 0.4rem;
+            bottom: 0.4rem;
+            width: calc(50% - 0.4rem);
+            background: linear-gradient(135deg, #10b981, #34d399);
+            border-radius: 0.75rem;
+            transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s ease;
+            box-shadow: 0 0 20px rgba(16, 185, 129, 0.3);
+            z-index: 0;
+        }
+        .auth-tab-indicator.to-right { transform: translateX(100%); }
+        .auth-tab-btn {
+            position: relative;
+            z-index: 1;
+            flex: 1;
+            padding: 0.75rem 1rem;
+            font-size: 0.8125rem;
+            font-weight: 800;
+            color: #94a3b8;
+            border-radius: 0.75rem;
+            transition: color 0.35s ease;
+            cursor: pointer;
+            background: transparent;
+            border: none;
+        }
+        .auth-tab-btn.active { color: #050a0f; }
+
+        /* ===== PASSWORD STRENGTH ===== */
+        .strength-bar { height: 4px; border-radius: 2px; background: #1e293b; transition: all 0.3s ease; flex: 1; }
+        .strength-weak { background: #f43f5e; }
+        .strength-medium { background: #f59e0b; }
+        .strength-strong { background: #10b981; }
+
+        /* ===== SOCIAL LOGIN ===== */
+        .social-btn { transition: all 0.3s ease; }
+        .social-btn:hover { transform: translateY(-2px); }
+
+        /* ===== AUTH CARD ANIMATION ===== */
+        .auth-form-enter { animation: authFormEnter 0.5s cubic-bezier(0.4, 0, 0.2, 1); }
+        @keyframes authFormEnter {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ===== SUCCESS MODAL ===== */
+        .success-pop { animation: successPop 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        @keyframes successPop { from { opacity: 0; transform: scale(0.8); } to { opacity: 1; transform: scale(1); } }
+
+        /* ===== OTP INPUT ===== */
+        .otp-input {
+            width: 100%;
+            aspect-ratio: 1;
+            text-align: center;
+            font-size: 1.25rem;
+            font-weight: 800;
+            background: #050a0f;
+            border: 2px solid #334155;
+            border-radius: 0.75rem;
+            color: #f8fafc;
+            transition: all 0.25s ease;
+            font-family: 'Orbitron', sans-serif;
+        }
+        .otp-input:focus {
+            outline: none;
+            border-color: #10b981;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
+        }
+        .otp-input.filled { border-color: #10b981; background: rgba(2, 44, 34, 0.5); }
+
+        /* ===== TOAST ===== */
+        .toast { animation: toastIn 0.35s cubic-bezier(0.4, 0, 0.2, 1); }
+        @keyframes toastIn { from { opacity: 0; transform: translateX(100px); } to { opacity: 1; transform: translateX(0); } }
+        .toast-out { animation: toastOut 0.35s ease forwards; }
+        @keyframes toastOut { to { opacity: 0; transform: translateX(100px); } }
+
+        /* ===== LOGIN PROVIDER BADGE ===== */
+        .provider-badge {
+            animation: providerPop 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        @keyframes providerPop {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* ===== FLOATING ORBS ===== */
+        .float-orb {
+            animation: floatOrb 6s ease-in-out infinite;
+        }
+        @keyframes floatOrb {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(20px, -20px) scale(1.1); }
+        }
+    </style>
+</head>
+<body class="selection:bg-emerald-500 selection:text-slate-950 relative">
+
+    <div id="readingProgress"></div>
+    <canvas id="cursorCanvas"></canvas>
+
+    <script>
+        let soundOn = true;
+        let audioCtx = null;
+        try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { audioCtx = null; }
+
+        function playSound(type) {
+            if (!soundOn || !audioCtx) return;
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain); gain.connect(audioCtx.destination);
+
+            if (type === 'hover') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(320, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(640, audioCtx.currentTime + 0.04);
+                gain.gain.setValueAtTime(0.015, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.04);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.04);
+            } else if (type === 'click') {
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(650, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(220, audioCtx.currentTime + 0.06);
+                gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.06);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.06);
+            } else if (type === 'win') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(440, audioCtx.currentTime);
+                osc.frequency.setValueAtTime(660, audioCtx.currentTime + 0.1);
+                osc.frequency.setValueAtTime(880, audioCtx.currentTime + 0.2);
+                gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.4);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.4);
+            } else if (type === 'pop') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(800, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(1200, audioCtx.currentTime + 0.05);
+                gain.gain.setValueAtTime(0.03, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.05);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.05);
+            } else if (type === 'error') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(200, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(100, audioCtx.currentTime + 0.15);
+                gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.15);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.15);
+            } else if (type === 'type') {
+                osc.type = 'square';
+                osc.frequency.setValueAtTime(900, audioCtx.currentTime);
+                gain.gain.setValueAtTime(0.008, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.02);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.02);
+            }
+        }
+    </script>
+
+    <div class="fixed top-[-100px] left-[-100px] w-[500px] h-[500px] bg-emerald-600/10 rounded-full blur-[150px] pointer-events-none z-0"></div>
+    <div class="fixed top-1/2 right-[-100px] w-[550px] h-[550px] bg-gold-500/10 rounded-full blur-[170px] pointer-events-none z-0"></div>
+    <div class="fixed bottom-[-100px] left-1/3 w-[450px] h-[450px] bg-emerald-600/10 rounded-full blur-[140px] pointer-events-none z-0"></div>
+
+    <!-- ==================== MAIN CONTENT: MY ACCOUNT ==================== -->
+    <main class="relative z-10 min-h-screen">
+
+        <!-- HERO -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-4 relative">
+            <div class="text-center max-w-3xl mx-auto">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-950 border border-emerald-500/40 text-emerald-400 text-xs font-bold mb-4">
+                    <i class="fa-solid fa-user-shield text-gold-500"></i>
+                    <span>আপনার অ্যাকাউন্ট, আপনার নিয়ন্ত্রণে</span>
+                </div>
+                <h1 class="text-3xl sm:text-5xl font-black text-white leading-tight">
+                    আমার <span class="text-gradient-gold">অ্যাকাউন্ট</span>
+                </h1>
+                <p class="text-slate-400 text-sm sm:text-base mt-3 leading-relaxed">
+                    লগইন করুন অথবা নতুন অ্যাকাউন্ট তৈরি করুন। অর্ডার হিস্ট্রি, উইশলিস্ট, দ্রুত চেকআউট — সব সুবিধা এক জায়গায়।
+                </p>
+            </div>
+        </section>
+
+        <!-- AUTH SECTION -->
+        <section class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-20">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+                <!-- LEFT: Benefits Panel (desktop only) -->
+                <aside class="hidden lg:block lg:col-span-5 lg:sticky lg:top-6">
+                    <div class="tilt-card glass-panel-glow rounded-3xl p-7 border border-emerald-500/40 relative overflow-hidden">
+                        <div class="flare-overlay absolute inset-0 rounded-3xl"></div>
+                        <div class="tilt-content relative">
+
+                            <!-- Brand mark -->
+                            <div class="flex items-center gap-3 mb-6">
+                                <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-emerald-500 via-gold-500 to-emerald-400 p-0.5">
+                                    <div class="w-full h-full bg-dark-950 rounded-[14px] flex items-center justify-center font-tech font-black text-emerald-400 text-xl">A</div>
+                                </div>
+                                <div>
+                                    <span class="font-tech font-black text-lg text-white tracking-wider">AURORA<span class="text-gold-500">.</span>BD</span>
+                                    <span class="block text-[9px] font-bold text-emerald-400 tracking-widest uppercase -mt-1">সাইবার টেক শপ</span>
+                                </div>
+                            </div>
+
+                            <h2 class="text-2xl font-black text-white leading-tight mb-2">অ্যাকাউন্ট খুললে যা পাবেন</h2>
+                            <p class="text-xs text-slate-400 leading-relaxed mb-6">AURORA.BD অ্যাকাউন্টের সদস্য হয়ে উপভোগ করুন একগুচ্ছ সুবিধা — সম্পূর্ণ ফ্রি।</p>
+
+                            <ul class="space-y-4">
+                                <li class="flex items-start gap-3">
+                                    <div class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 shrink-0">
+                                        <i class="fa-solid fa-bolt text-sm"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-bold text-white text-sm">দ্রুত চেকআউট</h4>
+                                        <p class="text-[11px] text-slate-400 leading-relaxed mt-0.5">সংরক্ষিত ঠিকানা দিয়ে এক ক্লিকে অর্ডার</p>
+                                    </div>
+                                </li>
+                                <li class="flex items-start gap-3">
+                                    <div class="w-10 h-10 rounded-xl bg-gold-500/20 border border-gold-500/40 flex items-center justify-center text-gold-400 shrink-0">
+                                        <i class="fa-solid fa-box text-sm"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-bold text-white text-sm">অর্ডার ট্র্যাকিং</h4>
+                                        <p class="text-[11px] text-slate-400 leading-relaxed mt-0.5">আপনার সব অর্ডারের লাইভ স্ট্যাটাস</p>
+                                    </div>
+                                </li>
+                                <li class="flex items-start gap-3">
+                                    <div class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 shrink-0">
+                                        <i class="fa-solid fa-heart text-sm"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-bold text-white text-sm">উইশলিস্ট সেভ</h4>
+                                        <p class="text-[11px] text-slate-400 leading-relaxed mt-0.5">পছন্দের প্রোডাক্ট সেভ করে পরে কিনুন</p>
+                                    </div>
+                                </li>
+                                <li class="flex items-start gap-3">
+                                    <div class="w-10 h-10 rounded-xl bg-gold-500/20 border border-gold-500/40 flex items-center justify-center text-gold-400 shrink-0">
+                                        <i class="fa-solid fa-gift text-sm"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-bold text-white text-sm">এক্সক্লুসিভ অফার</h4>
+                                        <p class="text-[11px] text-slate-400 leading-relaxed mt-0.5">শুধুমাত্র সদস্যদের জন্য বিশেষ ছাড়</p>
+                                    </div>
+                                </li>
+                            </ul>
+
+                            <!-- Trust badges -->
+                            <div class="mt-7 pt-5 border-t border-slate-800 grid grid-cols-3 gap-2 text-center">
+                                <div>
+                                    <i class="fa-solid fa-lock text-emerald-400 text-sm"></i>
+                                    <p class="text-[9px] text-slate-500 mt-1">SSL সুরক্ষিত</p>
+                                </div>
+                                <div>
+                                    <i class="fa-solid fa-user-secret text-gold-400 text-sm"></i>
+                                    <p class="text-[9px] text-slate-500 mt-1">তথ্য গোপনীয়</p>
+                                </div>
+                                <div>
+                                    <i class="fa-solid fa-headset text-emerald-400 text-sm"></i>
+                                    <p class="text-[9px] text-slate-500 mt-1">২৪/৭ সাপোর্ট</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </aside>
+
+                <!-- RIGHT: Auth Form Card -->
+                <div class="lg:col-span-7">
+                    <div class="glass-panel-glow rounded-3xl border border-emerald-500/40 p-6 sm:p-8 relative overflow-hidden">
+                        <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-emerald-500 via-gold-500 to-emerald-400"></div>
+
+                        <!-- Tabs: Login / Register -->
+                        <div class="auth-tab-container mb-7">
+                            <div id="tabIndicator" class="auth-tab-indicator"></div>
+                            <button id="tabLogin" onclick="switchTab('login')" onmouseenter="playSound('hover')" class="auth-tab-btn active" aria-selected="true">
+                                <i class="fa-solid fa-right-to-bracket mr-1.5"></i> লগইন
+                            </button>
+                            <button id="tabRegister" onclick="switchTab('register')" onmouseenter="playSound('hover')" class="auth-tab-btn" aria-selected="false">
+                                <i class="fa-solid fa-user-plus mr-1.5"></i> রেজিস্ট্রেশন
+                            </button>
+                        </div>
+
+                        <!-- ============ LOGIN FORM ============ -->
+                        <div id="loginForm" class="auth-form-enter">
+                            <div class="mb-6">
+                                <h2 class="text-xl font-black text-white mb-1">স্বাগতম ফিরে!</h2>
+                                <p class="text-xs text-slate-400">আপনার অ্যাকাউন্টে লগইন করে শপিং চালিয়ে যান।</p>
+                            </div>
+
+                            <form onsubmit="handleLogin(event)" class="space-y-4">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-300 mb-1.5">মোবাইল নম্বর বা ইমেইল <span class="text-rose-400">*</span></label>
+                                    <div class="relative">
+                                        <input type="text" id="loginIdentifier" required placeholder="01XXXXXXXXX বা you@example.com" class="form-input">
+                                        <i class="fa-solid fa-user input-icon-left"></i>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <div class="flex justify-between items-center mb-1.5">
+                                        <label class="block text-xs font-bold text-slate-300">পাসওয়ার্ড <span class="text-rose-400">*</span></label>
+                                        <button type="button" onclick="showForgotPassword(event)" onmouseenter="playSound('hover')" class="text-[10px] font-bold text-emerald-400 hover:text-emerald-300 transition">পাসওয়ার্ড ভুলে গেছেন?</button>
+                                    </div>
+                                    <div class="relative">
+                                        <input type="password" id="loginPassword" required placeholder="••••••••" class="form-input">
+                                        <i class="fa-solid fa-lock input-icon-left"></i>
+                                        <i onclick="togglePassword('loginPassword', this)" onmouseenter="playSound('hover')" class="fa-solid fa-eye input-toggle-right"></i>
+                                    </div>
+                                </div>
+
+                                <div class="flex items-center justify-between pt-1">
+                                    <label class="flex items-center gap-2 cursor-pointer">
+                                        <input type="checkbox" id="rememberMe" class="accent-emerald-500 w-3.5 h-3.5">
+                                        <span class="text-[11px] text-slate-400">আমাকে মনে রাখুন</span>
+                                    </label>
+                                </div>
+
+                                <button type="submit" onmouseenter="playSound('hover')" class="magnetic-btn w-full py-4 bg-gradient-to-r from-emerald-500 via-teal-500 to-gold-500 text-slate-950 font-black text-sm rounded-xl shadow-xl shadow-emerald-500/20 flex items-center justify-center gap-2 mt-2">
+                                    <i class="fa-solid fa-right-to-bracket"></i>
+                                    <span>লগইন করুন</span>
+                                </button>
+                            </form>
+
+                            <!-- Divider -->
+                            <div class="flex items-center gap-3 my-6">
+                                <div class="flex-1 h-px bg-slate-800"></div>
+                                <span class="text-[10px] font-bold text-slate-500 uppercase">অথবা</span>
+                                <div class="flex-1 h-px bg-slate-800"></div>
+                            </div>
+
+                            <!-- Social login -->
+                            <div class="grid grid-cols-2 gap-3">
+                                <button onclick="socialLogin('google')" onmouseenter="playSound('hover')" class="social-btn flex items-center justify-center gap-2 py-3 bg-dark-950 border border-slate-800 rounded-xl hover:border-emerald-500/50 transition">
+                                    <i class="fa-brands fa-google text-red-400 text-sm"></i>
+                                    <span class="text-[11px] font-bold text-slate-300">Google</span>
+                                </button>
+                                <button onclick="socialLogin('facebook')" onmouseenter="playSound('hover')" class="social-btn flex items-center justify-center gap-2 py-3 bg-dark-950 border border-slate-800 rounded-xl hover:border-emerald-500/50 transition">
+                                    <i class="fa-brands fa-facebook text-blue-400 text-sm"></i>
+                                    <span class="text-[11px] font-bold text-slate-300">Facebook</span>
+                                </button>
+                            </div>
+
+                            <!-- Switch to register -->
+                            <p class="text-center text-[11px] text-slate-500 mt-6">
+                                অ্যাকাউন্ট নেই?
+                                <button onclick="switchTab('register')" onmouseenter="playSound('hover')" class="text-emerald-400 font-bold hover:underline">রেজিস্ট্রেশন করুন</button>
+                            </p>
+                        </div>
+
+                        <!-- ============ REGISTER FORM ============ -->
+                        <div id="registerForm" class="hidden">
+                            <div class="mb-6">
+                                <h2 class="text-xl font-black text-white mb-1">নতুন অ্যাকাউন্ট তৈরি করুন</h2>
+                                <p class="text-xs text-slate-400">মাত্র ৩০ সেকেন্ডে অ্যাকাউন্ট খুলুন এবং শপিং শুরু করুন।</p>
+                            </div>
+
+                            <form onsubmit="handleRegister(event)" class="space-y-4">
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-300 mb-1.5">পূর্ণ নাম <span class="text-rose-400">*</span></label>
+                                        <div class="relative">
+                                            <input type="text" id="regName" required placeholder="তানভীর আহমেদ" class="form-input">
+                                            <i class="fa-solid fa-user input-icon-left"></i>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-300 mb-1.5">মোবাইল নম্বর <span class="text-rose-400">*</span></label>
+                                        <div class="relative">
+                                            <input type="tel" id="regPhone" required pattern="[0-9]{11}" maxlength="11" placeholder="01XXXXXXXXX" class="form-input" oninput="formatPhone(this)">
+                                            <i class="fa-solid fa-phone input-icon-left"></i>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-300 mb-1.5">ইমেইল <span class="text-rose-400">*</span></label>
+                                    <div class="relative">
+                                        <input type="email" id="regEmail" required placeholder="you@example.com" class="form-input">
+                                        <i class="fa-solid fa-envelope input-icon-left"></i>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-300 mb-1.5">পাসওয়ার্ড <span class="text-rose-400">*</span></label>
+                                    <div class="relative">
+                                        <input type="password" id="regPassword" required placeholder="কমপক্ষে ৮ অক্ষর" class="form-input" oninput="checkStrength(this)">
+                                        <i class="fa-solid fa-lock input-icon-left"></i>
+                                        <i onclick="togglePassword('regPassword', this)" onmouseenter="playSound('hover')" class="fa-solid fa-eye input-toggle-right"></i>
+                                    </div>
+                                    <!-- Strength meter -->
+                                    <div class="flex gap-1.5 mt-2">
+                                        <div class="strength-bar" id="bar1"></div>
+                                        <div class="strength-bar" id="bar2"></div>
+                                        <div class="strength-bar" id="bar3"></div>
+                                        <div class="strength-bar" id="bar4"></div>
+                                    </div>
+                                    <p class="text-[10px] text-slate-500 mt-1.5" id="strengthText">পাসওয়ার্ড শক্তি: খালি</p>
+                                </div>
+
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-300 mb-1.5">পাসওয়ার্ড নিশ্চিত করুন <span class="text-rose-400">*</span></label>
+                                    <div class="relative">
+                                        <input type="password" id="regConfirm" required placeholder="আবার লিখুন" class="form-input">
+                                        <i class="fa-solid fa-lock input-icon-left"></i>
+                                        <i onclick="togglePassword('regConfirm', this)" onmouseenter="playSound('hover')" class="fa-solid fa-eye input-toggle-right"></i>
+                                    </div>
+                                    <p class="text-[10px] text-rose-400 mt-1.5 hidden" id="confirmError">পাসওয়ার্ড মিলছে না</p>
+                                </div>
+
+                                <div>
+                                    <label class="flex items-start gap-2 cursor-pointer">
+                                        <input type="checkbox" id="agreeTerms" required class="accent-emerald-500 w-3.5 h-3.5 mt-0.5">
+                                        <span class="text-[11px] text-slate-400 leading-relaxed">
+                                            আমি <a href="#" onclick="playSound('click'); return false;" class="text-emerald-400 font-bold hover:underline">শর্তাবলী</a> ও <a href="#" onclick="playSound('click'); return false;" class="text-emerald-400 font-bold hover:underline">প্রাইভেসি পলিসি</a> পড়েছি এবং সম্মত আছি।
+                                        </span>
+                                    </label>
+                                </div>
+
+                                <button type="submit" onmouseenter="playSound('hover')" class="magnetic-btn w-full py-4 bg-gradient-to-r from-emerald-500 via-teal-500 to-gold-500 text-slate-950 font-black text-sm rounded-xl shadow-xl shadow-emerald-500/20 flex items-center justify-center gap-2 mt-2">
+                                    <i class="fa-solid fa-user-plus"></i>
+                                    <span>অ্যাকাউন্ট তৈরি করুন</span>
+                                </button>
+                            </form>
+
+                            <!-- Divider -->
+                            <div class="flex items-center gap-3 my-6">
+                                <div class="flex-1 h-px bg-slate-800"></div>
+                                <span class="text-[10px] font-bold text-slate-500 uppercase">অথবা</span>
+                                <div class="flex-1 h-px bg-slate-800"></div>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-3">
+                                <button onclick="socialLogin('google')" onmouseenter="playSound('hover')" class="social-btn flex items-center justify-center gap-2 py-3 bg-dark-950 border border-slate-800 rounded-xl hover:border-emerald-500/50 transition">
+                                    <i class="fa-brands fa-google text-red-400 text-sm"></i>
+                                    <span class="text-[11px] font-bold text-slate-300">Google</span>
+                                </button>
+                                <button onclick="socialLogin('facebook')" onmouseenter="playSound('hover')" class="social-btn flex items-center justify-center gap-2 py-3 bg-dark-950 border border-slate-800 rounded-xl hover:border-emerald-500/50 transition">
+                                    <i class="fa-brands fa-facebook text-blue-400 text-sm"></i>
+                                    <span class="text-[11px] font-bold text-slate-300">Facebook</span>
+                                </button>
+                            </div>
+
+                            <p class="text-center text-[11px] text-slate-500 mt-6">
+                                ইতিমধ্যে অ্যাকাউন্ট আছে?
+                                <button onclick="switchTab('login')" onmouseenter="playSound('hover')" class="text-emerald-400 font-bold hover:underline">লগইন করুন</button>
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Mobile benefits (collapsed accordion) -->
+                    <div class="lg:hidden mt-5 glass-panel rounded-2xl border border-slate-800 p-5">
+                        <h3 class="font-bold text-white text-sm mb-3 flex items-center gap-2">
+                            <i class="fa-solid fa-gift text-gold-400"></i> অ্যাকাউন্ট খুললে যা পাবেন
+                        </h3>
+                        <ul class="space-y-2.5">
+                            <li class="flex items-center gap-2 text-[11px] text-slate-400"><i class="fa-solid fa-check text-emerald-400 text-[10px]"></i> দ্রুত চেকআউট</li>
+                            <li class="flex items-center gap-2 text-[11px] text-slate-400"><i class="fa-solid fa-check text-emerald-400 text-[10px]"></i> অর্ডার ট্র্যাকিং</li>
+                            <li class="flex items-center gap-2 text-[11px] text-slate-400"><i class="fa-solid fa-check text-emerald-400 text-[10px]"></i> উইশলিস্ট সেভ</li>
+                            <li class="flex items-center gap-2 text-[11px] text-slate-400"><i class="fa-solid fa-check text-emerald-400 text-[10px]"></i> এক্সক্লুসিভ অফার</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==================== OTP MODAL ==================== -->
+    <div id="otpModal" class="fixed inset-0 z-50 hidden bg-dark-950/90 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="glass-panel-glow w-full max-w-md rounded-3xl p-6 border border-emerald-500/50 relative shadow-2xl success-pop">
+            <button onclick="closeOtpModal()" onmouseenter="playSound('hover')" class="absolute top-4 right-4 text-slate-400 hover:text-white w-8 h-8 rounded-full bg-dark-950 border border-slate-800 flex items-center justify-center">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+
+            <div class="text-center mb-6">
+                <div class="w-16 h-16 mx-auto rounded-2xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 text-2xl mb-4 animate-float">
+                    <i class="fa-solid fa-shield-halved"></i>
+                </div>
+                <h2 class="text-xl font-black text-white mb-1">OTP যাচাই করুন</h2>
+                <p class="text-xs text-slate-400">আপনার মোবাইলে পাঠানো ৬ ডিজিটের কোড দিন</p>
+                <p class="text-[10px] text-emerald-400 font-bold mt-2">ডেমো OTP: <span class="font-tech">123456</span></p>
+            </div>
+
+            <div class="grid grid-cols-6 gap-2 mb-5" id="otpInputs">
+                <input type="text" maxlength="1" inputmode="numeric" class="otp-input" data-index="0" oninput="handleOtpInput(this)" onkeydown="handleOtpKeydown(event, this)">
+                <input type="text" maxlength="1" inputmode="numeric" class="otp-input" data-index="1" oninput="handleOtpInput(this)" onkeydown="handleOtpKeydown(event, this)">
+                <input type="text" maxlength="1" inputmode="numeric" class="otp-input" data-index="2" oninput="handleOtpInput(this)" onkeydown="handleOtpKeydown(event, this)">
+                <input type="text" maxlength="1" inputmode="numeric" class="otp-input" data-index="3" oninput="handleOtpInput(this)" onkeydown="handleOtpKeydown(event, this)">
+                <input type="text" maxlength="1" inputmode="numeric" class="otp-input" data-index="4" oninput="handleOtpInput(this)" onkeydown="handleOtpKeydown(event, this)">
+                <input type="text" maxlength="1" inputmode="numeric" class="otp-input" data-index="5" oninput="handleOtpInput(this)" onkeydown="handleOtpKeydown(event, this)">
+            </div>
+
+            <div class="text-center mb-4">
+                <p class="text-[11px] text-slate-500">কোড পাননি? <button id="resendBtn" onclick="resendOtp()" onmouseenter="playSound('hover')" class="text-emerald-400 font-bold hover:underline">আবার পাঠান</button></p>
+                <p id="resendTimer" class="text-[10px] text-slate-600 mt-1 hidden">আবার পাঠাতে পারবেন <span id="resendCountdown">৩০</span> সেকেন্ডে</p>
+            </div>
+
+            <button onclick="verifyOtp()" onmouseenter="playSound('hover')" class="magnetic-btn w-full py-4 bg-gradient-to-r from-emerald-500 via-teal-500 to-gold-500 text-slate-950 font-black text-sm rounded-xl shadow-xl shadow-emerald-500/20 flex items-center justify-center gap-2">
+                <i class="fa-solid fa-check"></i>
+                <span>যাচাই করুন</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== FORGOT PASSWORD MODAL ==================== -->
+    <div id="forgotModal" class="fixed inset-0 z-50 hidden bg-dark-950/90 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="glass-panel-glow w-full max-w-md rounded-3xl p-6 border border-gold-500/50 relative shadow-2xl success-pop">
+            <button onclick="closeForgotModal()" onmouseenter="playSound('hover')" class="absolute top-4 right-4 text-slate-400 hover:text-white w-8 h-8 rounded-full bg-dark-950 border border-slate-800 flex items-center justify-center">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+
+            <div class="text-center mb-5">
+                <div class="w-16 h-16 mx-auto rounded-2xl bg-gold-500/20 border border-gold-500/40 flex items-center justify-center text-gold-400 text-2xl mb-4">
+                    <i class="fa-solid fa-key"></i>
+                </div>
+                <h2 class="text-xl font-black text-white mb-1">পাসওয়ার্ড রিসেট</h2>
+                <p class="text-xs text-slate-400">আপনার মোবাইল নম্বর দিন, আমরা রিসেট লিঙ্ক পাঠাবো</p>
+            </div>
+
+            <div class="relative mb-4">
+                <input type="tel" id="forgotPhone" placeholder="01XXXXXXXXX" class="form-input" maxlength="11" oninput="formatPhone(this)">
+                <i class="fa-solid fa-phone input-icon-left"></i>
+            </div>
+
+            <button onclick="sendResetLink()" onmouseenter="playSound('hover')" class="magnetic-btn w-full py-4 bg-gradient-to-r from-gold-500 to-emerald-500 text-slate-950 font-black text-sm rounded-xl shadow-xl shadow-gold-500/20 flex items-center justify-center gap-2">
+                <i class="fa-solid fa-paper-plane"></i>
+                <span>রিসেট লিঙ্ক পাঠান</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== SUCCESS MODAL ==================== -->
+    <div id="successModal" class="fixed inset-0 z-50 hidden bg-dark-950/90 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="glass-panel-glow w-full max-w-md rounded-3xl p-8 border border-emerald-500/50 relative shadow-2xl success-pop text-center">
+            <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-emerald-500 via-gold-500 to-emerald-400"></div>
+
+            <div class="w-20 h-20 mx-auto rounded-full bg-emerald-500/20 border-2 border-emerald-500 flex items-center justify-center mb-5 animate-bounce">
+                <i class="fa-solid fa-check text-emerald-400 text-3xl"></i>
+            </div>
+
+            <h2 class="text-2xl font-black text-white mb-2" id="successTitle">সফল!</h2>
+            <p class="text-sm text-slate-400 mb-6" id="successText">আপনার অ্যাকাউন্টে স্বাগতম।</p>
+
+            <div class="inline-flex items-center gap-2 px-4 py-2 bg-dark-950 border border-emerald-500/30 rounded-xl mb-5">
+                <i class="fa-solid fa-user-circle text-emerald-400"></i>
+                <span class="text-xs font-tech font-bold text-emerald-400" id="successUser">tanvir@aurora.bd</span>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-center gap-2">
+                <a href="#" onclick="playSound('click'); return false;" class="inline-flex items-center gap-2 py-2.5 px-5 bg-gradient-to-r from-emerald-500 to-gold-500 text-slate-950 font-black text-xs rounded-xl shadow-lg shadow-emerald-500/20 hover:scale-105 transition">
+                    <i class="fa-solid fa-user"></i>
+                    <span>আমার প্রোফাইল</span>
+                </a>
+                <a href="#" onclick="playSound('hover'); return false;" class="inline-flex items-center gap-2 py-2.5 px-5 bg-dark-950 border border-emerald-500/40 text-emerald-400 font-bold text-xs rounded-xl hover:bg-emerald-500/10 transition">
+                    <i class="fa-solid fa-shopping-bag"></i>
+                    <span>শপিং করুন</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST -->
+    <div id="toastContainer" class="fixed bottom-6 right-6 z-[60] space-y-2 pointer-events-none"></div>
+
+    <script>
+        // ===== 1. Cursor particle trail =====
+        const canvas = document.getElementById('cursorCanvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+        window.addEventListener('resize', resizeCanvas); resizeCanvas();
+        window.addEventListener('mousemove', (e) => {
+            for (let i = 0; i < 2; i++) {
+                particles.push({ x: e.clientX, y: e.clientY, size: Math.random() * 4 + 1, color: Math.random() > 0.5 ? '#10b981' : '#f59e0b', alpha: 1, vx: (Math.random() - 0.5) * 1.5, vy: (Math.random() - 0.5) * 1.5 });
+            }
+        });
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach((p, index) => {
+                p.x += p.vx; p.y += p.vy; p.alpha -= 0.025;
+                ctx.save(); ctx.globalAlpha = p.alpha; ctx.fillStyle = p.color;
+                ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+                if (p.alpha <= 0) particles.splice(index, 1);
+            });
+            requestAnimationFrame(animateParticles);
+        }
+        animateParticles();
+
+        // ===== 2. Tilt + Magnetic =====
+        function initTiltCards() {
+            document.querySelectorAll('.tilt-card').forEach(card => {
+                if (card.dataset.tiltInit === '1') return;
+                card.dataset.tiltInit = '1';
+                card.addEventListener('mousemove', (e) => {
+                    const rect = card.getBoundingClientRect();
+                    const x = e.clientX - rect.left, y = e.clientY - rect.top;
+                    const cx = rect.width / 2, cy = rect.height / 2;
+                    card.style.transform = `perspective(1000px) rotateX(${((y - cy) / cy) * -10}deg) rotateY(${((x - cx) / cx) * 10}deg) scale3d(1.01, 1.01, 1.01)`;
+                    const flare = card.querySelector('.flare-overlay');
+                    if (flare) { flare.style.setProperty('--x', `${(x / rect.width) * 100}%`); flare.style.setProperty('--y', `${(y / rect.height) * 100}%`); }
+                });
+                card.addEventListener('mouseleave', () => { card.style.transform = `perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)`; });
+            });
+        }
+        function initMagneticButtons() {
+            document.querySelectorAll('.magnetic-btn').forEach(btn => {
+                if (btn.dataset.magInit === '1') return;
+                btn.dataset.magInit = '1';
+                btn.addEventListener('mousemove', (e) => {
+                    const rect = btn.getBoundingClientRect();
+                    const x = e.clientX - rect.left - rect.width / 2;
+                    const y = e.clientY - rect.top - rect.height / 2;
+                    btn.style.transform = `translate(${x * 0.2}px, ${y * 0.2}px)`;
+                });
+                btn.addEventListener('mouseleave', () => { btn.style.transform = `translate(0px, 0px)`; });
+            });
+        }
+
+        // ===== 3. Click ripple =====
+        window.addEventListener('click', (e) => {
+            playSound('pop');
+            const ripple = document.createElement('div');
+            ripple.className = 'click-ripple';
+            ripple.style.left = `${e.clientX - 20}px`; ripple.style.top = `${e.clientY - 20}px`;
+            ripple.style.width = '40px'; ripple.style.height = '40px';
+            document.body.appendChild(ripple);
+            setTimeout(() => ripple.remove(), 600);
+        });
+
+        // ===== 4. Reading progress =====
+        window.addEventListener('scroll', () => {
+            const s = window.scrollY, d = document.documentElement.scrollHeight - window.innerHeight;
+            document.getElementById('readingProgress').style.width = `${d > 0 ? (s / d) * 100 : 0}%`;
+        });
+
+        // ===== 5. TAB SWITCHING (Login / Register) =====
+        function switchTab(tab) {
+            playSound('click');
+            const indicator = document.getElementById('tabIndicator');
+            const loginBtn = document.getElementById('tabLogin');
+            const regBtn = document.getElementById('tabRegister');
+            const loginForm = document.getElementById('loginForm');
+            const regForm = document.getElementById('registerForm');
+
+            if (tab === 'login') {
+                indicator.classList.remove('to-right');
+                loginBtn.classList.add('active');
+                loginBtn.setAttribute('aria-selected', 'true');
+                regBtn.classList.remove('active');
+                regBtn.setAttribute('aria-selected', 'false');
+                regForm.classList.add('hidden');
+                loginForm.classList.remove('hidden');
+                loginForm.classList.remove('auth-form-enter');
+                void loginForm.offsetWidth;
+                loginForm.classList.add('auth-form-enter');
+            } else {
+                indicator.classList.add('to-right');
+                regBtn.classList.add('active');
+                regBtn.setAttribute('aria-selected', 'true');
+                loginBtn.classList.remove('active');
+                loginBtn.setAttribute('aria-selected', 'false');
+                loginForm.classList.add('hidden');
+                regForm.classList.remove('hidden');
+                regForm.classList.remove('auth-form-enter');
+                void regForm.offsetWidth;
+                regForm.classList.add('auth-form-enter');
+            }
+        }
+
+        // ===== 6. PASSWORD TOGGLE =====
+        function togglePassword(inputId, icon) {
+            playSound('hover');
+            const input = document.getElementById(inputId);
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.classList.remove('fa-eye');
+                icon.classList.add('fa-eye-slash');
+            } else {
+                input.type = 'password';
+                icon.classList.remove('fa-eye-slash');
+                icon.classList.add('fa-eye');
+            }
+        }
+
+        // ===== 7. PASSWORD STRENGTH =====
+        function checkStrength(input) {
+            const val = input.value;
+            const bars = [document.getElementById('bar1'), document.getElementById('bar2'), document.getElementById('bar3'), document.getElementById('bar4')];
+            const text = document.getElementById('strengthText');
+
+            bars.forEach(b => { b.classList.remove('strength-weak', 'strength-medium', 'strength-strong'); });
+
+            if (val.length === 0) {
+                text.textContent = 'পাসওয়ার্ড শক্তি: খালি';
+                text.className = 'text-[10px] text-slate-500 mt-1.5';
+                return;
+            }
+
+            let score = 0;
+            if (val.length >= 8) score++;
+            if (/[A-Z]/.test(val)) score++;
+            if (/[0-9]/.test(val)) score++;
+            if (/[^A-Za-z0-9]/.test(val)) score++;
+
+            const cls = score <= 1 ? 'strength-weak' : (score <= 2 ? 'strength-medium' : 'strength-strong');
+            for (let i = 0; i < score; i++) bars[i].classList.add(cls);
+
+            const labels = ['দুর্বল', 'দুর্বল', 'মাঝারি', 'ভালো', 'শক্তিশালী'];
+            const colors = ['text-rose-400', 'text-rose-400', 'text-amber-400', 'text-emerald-400', 'text-emerald-400'];
+            text.textContent = `পাসওয়ার্ড শক্তি: ${labels[score]}`;
+            text.className = `text-[10px] ${colors[score]} mt-1.5 font-bold`;
+        }
+
+        // ===== 8. PHONE FORMAT =====
+        function formatPhone(input) {
+            input.value = input.value.replace(/\D/g, '').slice(0, 11);
+        }
+
+        // ===== 9. LOGIN HANDLER =====
+        function handleLogin(e) {
+            e.preventDefault();
+            playSound('click');
+            const identifier = document.getElementById('loginIdentifier').value.trim();
+            const password = document.getElementById('loginPassword').value.trim();
+
+            if (!identifier || !password) {
+                playSound('error');
+                showToast('সব তথ্য পূরণ করুন', 'error');
+                return;
+            }
+
+            // Show loading
+            const btn = e.target.querySelector('button[type="submit"]');
+            const original = btn.innerHTML;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>লগইন হচ্ছে...</span>';
+            btn.disabled = true;
+
+            setTimeout(() => {
+                btn.innerHTML = original;
+                btn.disabled = false;
+                showSuccess('লগইন সফল!', 'আপনার অ্যাকাউন্টে স্বাগতম। শপিং চালিয়ে যান।', identifier);
+            }, 1200);
+        }
+
+        // ===== 10. REGISTER HANDLER =====
+        function handleRegister(e) {
+            e.preventDefault();
+            playSound('click');
+
+            const name = document.getElementById('regName').value.trim();
+            const phone = document.getElementById('regPhone').value.trim();
+            const email = document.getElementById('regEmail').value.trim();
+            const password = document.getElementById('regPassword').value.trim();
+            const confirm = document.getElementById('regConfirm').value.trim();
+            const agree = document.getElementById('agreeTerms').checked;
+            const confirmError = document.getElementById('confirmError');
+
+            confirmError.classList.add('hidden');
+
+            if (!name || !phone || !email || !password || !confirm) {
+                playSound('error');
+                showToast('সব তথ্য পূরণ করুন', 'error');
+                return;
+            }
+            if (phone.length !== 11) {
+                playSound('error');
+                showToast('সঠিক ১১ ডিজিটের মোবাইল নম্বর দিন', 'error');
+                return;
+            }
+            if (password !== confirm) {
+                playSound('error');
+                confirmError.classList.remove('hidden');
+                return;
+            }
+            if (!agree) {
+                playSound('error');
+                showToast('শর্তাবলীতে সম্মতি দিন', 'error');
+                return;
+            }
+
+            // Show OTP modal
+            playSound('win');
+            document.getElementById('otpModal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+            document.querySelectorAll('.otp-input').forEach(i => { i.value = ''; i.classList.remove('filled'); });
+            setTimeout(() => document.querySelector('.otp-input').focus(), 300);
+            startResendTimer();
+
+            // Store pending registration data
+            window.pendingRegistration = { name, phone, email, password };
+        }
+
+        // ===== 11. OTP INPUT =====
+        function handleOtpInput(input) {
+            playSound('type');
+            input.value = input.value.replace(/\D/g, '');
+            if (input.value) input.classList.add('filled');
+            else input.classList.remove('filled');
+
+            if (input.value && parseInt(input.dataset.index) < 5) {
+                const next = document.querySelector(`.otp-input[data-index="${parseInt(input.dataset.index) + 1}"]`);
+                if (next) next.focus();
+            }
+
+            // Auto-submit when all 6 filled
+            const all = Array.from(document.querySelectorAll('.otp-input')).map(i => i.value);
+            if (all.every(v => v.length === 1)) {
+                setTimeout(() => verifyOtp(), 300);
+            }
+        }
+        function handleOtpKeydown(e, input) {
+            if (e.key === 'Backspace' && !input.value && parseInt(input.dataset.index) > 0) {
+                const prev = document.querySelector(`.otp-input[data-index="${parseInt(input.dataset.index) - 1}"]`);
+                if (prev) prev.focus();
+            }
+        }
+
+        // ===== 12. VERIFY OTP =====
+        function verifyOtp() {
+            playSound('click');
+            const otp = Array.from(document.querySelectorAll('.otp-input')).map(i => i.value).join('');
+
+            if (otp.length !== 6) {
+                playSound('error');
+                showToast('৬ ডিজিটের OTP দিন', 'error');
+                return;
+            }
+
+            if (otp === '123456') {
+                playSound('win');
+                closeOtpModal();
+                const data = window.pendingRegistration || { email: 'you@aurora.bd' };
+                showSuccess('অ্যাকাউন্ট তৈরি সফল!', 'স্বাগতম! আপনার অ্যাকাউন্ট সক্রিয় করা হয়েছে।', data.email);
+            } else {
+                playSound('error');
+                document.querySelectorAll('.otp-input').forEach(i => i.classList.remove('filled'));
+                document.querySelectorAll('.otp-input').forEach(i => i.value = '');
+                document.querySelector('.otp-input').focus();
+                showToast('ভুল OTP! আবার চেষ্টা করুন', 'error');
+            }
+        }
+
+        function closeOtpModal() {
+            playSound('click');
+            document.getElementById('otpModal').classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+
+        // ===== 13. RESEND OTP =====
+        let resendInterval = null;
+        function startResendTimer() {
+            const btn = document.getElementById('resendBtn');
+            const timer = document.getElementById('resendTimer');
+            const countEl = document.getElementById('resendCountdown');
+            let count = 30;
+
+            btn.disabled = true;
+            btn.classList.add('opacity-50', 'cursor-not-allowed');
+            timer.classList.remove('hidden');
+            countEl.textContent = '৩০';
+
+            if (resendInterval) clearInterval(resendInterval);
+            resendInterval = setInterval(() => {
+                count--;
+                const bengaliDigits = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
+                countEl.textContent = count.toString().split('').map(d => bengaliDigits[parseInt(d)] || d).join('');
+                if (count <= 0) {
+                    clearInterval(resendInterval);
+                    btn.disabled = false;
+                    btn.classList.remove('opacity-50', 'cursor-not-allowed');
+                    timer.classList.add('hidden');
+                }
+            }, 1000);
+        }
+
+        function resendOtp() {
+            playSound('click');
+            showToast('নতুন OTP পাঠানো হয়েছে (ডেমো: 123456)', 'success');
+            startResendTimer();
+        }
+
+        // ===== 14. FORGOT PASSWORD =====
+        function showForgotPassword(e) {
+            e.preventDefault();
+            playSound('click');
+            document.getElementById('forgotModal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+        function closeForgotModal() {
+            playSound('click');
+            document.getElementById('forgotModal').classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+        function sendResetLink() {
+            playSound('click');
+            const phone = document.getElementById('forgotPhone').value.trim();
+            if (phone.length !== 11) {
+                playSound('error');
+                showToast('সঠিক ১১ ডিজিটের মোবাইল নম্বর দিন', 'error');
+                return;
+            }
+            closeForgotModal();
+            playSound('win');
+            showToast('রিসেট লিঙ্ক পাঠানো হয়েছে!', 'success');
+        }
+
+        // ===== 15. SOCIAL LOGIN =====
+        function socialLogin(provider) {
+            playSound('click');
+            const btn = event.currentTarget;
+            const original = btn.innerHTML;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin text-sm"></i><span class="text-[11px] font-bold text-slate-300">সংযোগ...</span>';
+            btn.disabled = true;
+
+            setTimeout(() => {
+                btn.innerHTML = original;
+                btn.disabled = false;
+                const label = provider === 'google' ? 'Google' : 'Facebook';
+                showSuccess(`${label} দিয়ে লগইন সফল!`, 'আপনার অ্যাকাউন্টে স্বাগতম।', `user@${provider}.com`);
+            }, 1200);
+        }
+
+        // ===== 16. SUCCESS MODAL =====
+        function showSuccess(title, text, user) {
+            playSound('win');
+            document.getElementById('successTitle').textContent = title;
+            document.getElementById('successText').textContent = text;
+            document.getElementById('successUser').textContent = user;
+            document.getElementById('successModal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+
+            if (typeof confetti === 'function') {
+                confetti({ particleCount: 150, spread: 90, origin: { y: 0.6 }, colors: ['#10b981', '#f59e0b', '#34d399', '#fbbf24'] });
+                setTimeout(() => confetti({ particleCount: 80, spread: 60, origin: { x: 0.2, y: 0.5 } }), 300);
+                setTimeout(() => confetti({ particleCount: 80, spread: 60, origin: { x: 0.8, y: 0.5 } }), 500);
+            }
+        }
+        function closeSuccessModal() {
+            playSound('click');
+            document.getElementById('successModal').classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+
+        // ===== 17. TOAST =====
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            const colors = {
+                success: { bg: 'bg-emerald-500/20', border: 'border-emerald-500/50', text: 'text-emerald-300', icon: 'fa-circle-check' },
+                error: { bg: 'bg-rose-500/20', border: 'border-rose-500/50', text: 'text-rose-300', icon: 'fa-circle-exclamation' }
+            };
+            const c = colors[type] || colors.success;
+            toast.className = `toast pointer-events-auto glass-panel-glow rounded-xl border ${c.border} ${c.bg} px-4 py-3 flex items-center gap-2.5 shadow-2xl min-w-[220px]`;
+            toast.innerHTML = `<i class="fa-solid ${c.icon} ${c.text} text-sm"></i><span class="text-xs font-bold text-white">${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.classList.add('toast-out');
+                setTimeout(() => toast.remove(), 350);
+            }, 3000);
+        }
+
+        // ===== 18. Modal backdrop / ESC close =====
+        document.getElementById('otpModal').addEventListener('click', (e) => { if (e.target.id === 'otpModal') closeOtpModal(); });
+        document.getElementById('forgotModal').addEventListener('click', (e) => { if (e.target.id === 'forgotModal') closeForgotModal(); });
+        document.getElementById('successModal').addEventListener('click', (e) => { if (e.target.id === 'successModal') closeSuccessModal(); });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeOtpModal(); closeForgotModal(); closeSuccessModal();
+            }
+        });
+
+        // Initialize
+        window.addEventListener('DOMContentLoaded', () => {
+            initTiltCards();
+            initMagneticButtons();
+        });
+    </script>
+</body>
+</html>
